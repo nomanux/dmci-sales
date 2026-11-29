@@ -132,3 +132,18 @@ export function TicketIcon({ className, play }: AnimatedIconProps) {
     </motion.svg>
   );
 }
+
+export function TagIcon({ className, play }: AnimatedIconProps) {
+  const state = usePlayState(play);
+  // The tag swings on its hole, like a price tag being flicked.
+  const tag: Variants = {
+    rest: { rotate: 0 },
+    play: { rotate: [0, -14, 9, -4, 0], transition: { duration: 0.55, ease: "easeInOut" } },
+  };
+  return (
+    <motion.svg className={className} {...svgProps} variants={tag} initial={false} animate={state} style={{ originX: "30%", originY: "30%" }}>
+      <path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z" />
+      <circle cx="7.5" cy="7.5" r=".5" fill="currentColor" />
+    </motion.svg>
+  );
+}

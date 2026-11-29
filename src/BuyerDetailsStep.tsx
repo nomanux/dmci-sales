@@ -1,4 +1,6 @@
 import {
+  createContext,
+  useContext,
   useEffect,
   useId,
   useRef,
@@ -13,6 +15,7 @@ import DatePicker from "./DatePicker";
 import Input from "./Input";
 import Select, { type SelectOption } from "./Select";
 import StepHeader from "./StepHeader";
+import StepHeaderV3 from "./StepHeaderV3";
 import { SelfieCamera, usePhoneOrientation } from "./selfieCapture";
 import { IdUploadPanel } from "./IdentityVerificationStep";
 import { ChevronDownIcon, ChevronUpIcon, XIcon } from "./icons";
@@ -1348,6 +1351,7 @@ function GuardianInformation() {
  * auto-capture camera as the Live Selfie step.
  */
 function CoBuyerSelfie({ index }: { index: number }) {
+  const coParty = useContext(CoPartyContext);
   // Phones start on Upload (the camera there needs the phone turned sideways).
   const { isPhone } = usePhoneOrientation();
   const [method, setMethod] = useState<"upload" | "camera">(isPhone ? "upload" : "camera");
@@ -1414,7 +1418,7 @@ function CoBuyerSelfie({ index }: { index: number }) {
   return (
     <div className="flex flex-col gap-4 rounded-2xl bg-gray-50 px-2 py-3 md:p-4">
       <h4 className="m-0 flex gap-1 text-base font-semibold leading-6 text-gray-900">
-        Co-Buyer #{index} Selfie with Valid ID
+        {coParty} #{index} Selfie with Valid ID
         <span className="text-brand-600">*</span>
       </h4>
 
@@ -1480,7 +1484,7 @@ function CoBuyerSelfie({ index }: { index: number }) {
         <div className="flex flex-col gap-2">
           <img
             src={photo}
-            alt={`Co-buyer #${index} selfie holding their ID`}
+            alt={`${coParty} #${index} selfie holding their ID`}
             className="block aspect-video w-full rounded-xl object-cover"
           />
           <button
@@ -1524,7 +1528,11 @@ function CoBuyerSelfie({ index }: { index: number }) {
   );
 }
 
+/** What the extra people are called: "Co-Buyer" (sales) or "Co-lessee" (MyDMCI lease). */
+const CoPartyContext = createContext("Co-Buyer");
+
 function CoBuyerFields({ index }: { index: number }) {
+  const coParty = useContext(CoPartyContext);
   const [civilStatus, setCivilStatus] = useState<string>();
   const [idUploaded, setIdUploaded] = useState(false);
   return (
@@ -1547,7 +1555,7 @@ function CoBuyerFields({ index }: { index: number }) {
         />
       </div>
       <IdUploadCard
-        title={`Co-Buyer #${index} ID (Front Side)`}
+        title={`${coParty} #${index} ID (Front Side)`}
         className="bg-gray-50"
         onReadyChange={setIdUploaded}
         compact
@@ -1749,7 +1757,14 @@ const AWARENESS_SOURCES = [
 /* Step                                                                */
 /* ------------------------------------------------------------------ */
 
-export default function BuyerDetailsStep() {
+export default function BuyerDetailsStep({
+  variant = "buyer",
+}: {
+  /** "lessee": the MyDMCI lease form — no client type, mailing source, reason,
+   *  awareness, representative or PEP parts, and co-buyers become co-lessees. */
+  variant?: "buyer" | "lessee";
+} = {}) {
+  const lessee = variant === "lessee";
   const [clientType, setClientType] = useState<"individual" | "company">(
     "individual",
   );
@@ -1816,16 +1831,27 @@ export default function BuyerDetailsStep() {
   ];
 
   return (
-    <section className="form-lg w-full h-fit bg-white rounded-none md:rounded-[16px] flex flex-col border border-[#e4e8f0]">
-      <StepHeader
-        title="Client/Company Representative"
-        className="px-4 md:px-8 pt-6 pb-6"
-      >
+    <CoPartyContext.Provider value={lessee ? "Co-lessee" : "Co-Buyer"}>
+    <div className="form-lg w-full flex flex-col">
+    {/* The lessee form puts its title above the card, like step 1. */}
+    {lessee && (
+      <StepHeaderV3 hideStep step={2} total={9} title="Lessee Personal Data and Contact" className="px-4 pt-4 pb-6 md:px-0 md:pt-0">
         Enter your personal information as it appears on your official records.
-      </StepHeader>
+      </StepHeaderV3>
+    )}
+    <section className="form-lg w-full h-fit bg-white rounded-none md:rounded-[16px] flex flex-col border border-[#e4e8f0]">
+      {!lessee && (
+        <StepHeader
+          title="Client/Company Representative"
+          className="px-4 md:px-8 pt-6 pb-6"
+        >
+          Enter your personal information as it appears on your official records.
+        </StepHeader>
+      )}
 
-      <div className="px-4 md:px-8 pb-6 flex flex-col gap-8">
-        {/* Client Type Selection */}
+      <div className={`px-4 md:px-8 pb-6 flex flex-col gap-8 ${lessee ? "pt-6" : ""}`}>
+        {/* Client Type Selection (sales only) */}
+        {!lessee && (
         <div
           role="radiogroup"
           aria-label="Client type"
@@ -1880,6 +1906,7 @@ export default function BuyerDetailsStep() {
             );
           })}
         </div>
+        )}
 
         <div className="flex flex-col gap-6">
           {/* Personal Details */}
@@ -1947,13 +1974,16 @@ export default function BuyerDetailsStep() {
           <div className="flex flex-col gap-5">
             <div className="flex flex-col gap-3">
               <SectionHeading title="Preferred Mailing Address" />
+              {!lessee && (
               <p className="m-0 rounded-lg border border-gray-100 bg-gray-50 px-4 py-2 text-sm leading-5 text-gray-700">
                 <span className="font-semibold text-error-600">Note:</span> The
                 buyer shall ensure he/she is able to update DMCI Homes through
                 Customer Care in case of any changes to his/her contact
                 information.
               </p>
+              )}
             </div>
+            {!lessee && (
             <Field label="Preferred Mailing Address Source" required>
               <RadioGroup
                 label="Preferred mailing address source"
@@ -1963,6 +1993,7 @@ export default function BuyerDetailsStep() {
                 onChange={setMailingSource}
               />
             </Field>
+            )}
             <div className={GRID_2}>
               <Field label="Preferred Mailing Address" required>
                 <RadioGroup
@@ -2002,7 +2033,9 @@ export default function BuyerDetailsStep() {
           </div>
           <Divider />
 
-          {/* Reason For Buying */}
+          {/* Reason For Buying and Source Of Awareness (sales only) */}
+          {!lessee && (
+          <>
           <div className="flex flex-col gap-5">
             <SectionHeading
               title="Reason For Buying"
@@ -2066,6 +2099,8 @@ export default function BuyerDetailsStep() {
             </div>
           </div>
           <Divider />
+          </>
+          )}
 
           {civilStatus === "Married" && (
             <>
@@ -2082,11 +2117,11 @@ export default function BuyerDetailsStep() {
           )}
 
           {/* Co-Buyers */}
-          <GroupPanel title="Co-Buyer Information (Optional)">
+          <GroupPanel title={lessee ? "Co-lessee Information" : "Co-Buyer Information (Optional)"}>
             {coBuyers.ids.map((id, i) => (
               <EntryCard
                 key={id}
-                title={`Co-Buyer #${i + 1}`}
+                title={`${lessee ? "Co-lessee" : "Co-Buyer"} #${i + 1}`}
                 onRemove={() => coBuyers.remove(id)}
               >
                 <CoBuyerFields index={i + 1} />
@@ -2094,14 +2129,20 @@ export default function BuyerDetailsStep() {
             ))}
             <AddEntryButton
               label={
-                coBuyers.ids.length > 0 ? "Additional Co-buyer" : "Add Co-buyer"
+                lessee
+                  ? coBuyers.ids.length > 0 ? "Additional lessee" : "Add Co-lessee"
+                  : coBuyers.ids.length > 0 ? "Additional Co-buyer" : "Add Co-buyer"
               }
               onClick={coBuyers.add}
             />
             {coBuyers.ids.length > 0 && (
-              <ConfirmBox label="I confirm that all co-buyer details provided are accurate." />
+              <ConfirmBox label={`I confirm that all ${lessee ? "co-lessee" : "co-buyer"} details provided are accurate.`} />
             )}
           </GroupPanel>
+
+          {/* Representative and Political Exposure (sales only) */}
+          {!lessee && (
+          <>
           <Divider />
 
           {/* Representative */}
@@ -2166,8 +2207,12 @@ export default function BuyerDetailsStep() {
               <ConfirmBox label="This is to certify that all information indicated above PEP questions are true and correct." />
             </GroupPanel>
           )}
+          </>
+          )}
         </div>
       </div>
     </section>
+    </div>
+    </CoPartyContext.Provider>
   );
 }

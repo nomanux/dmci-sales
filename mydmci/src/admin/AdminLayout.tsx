@@ -97,6 +97,10 @@ const NAV_SECTIONS: { heading: string; items: NavItem[] }[] = [
 const NAV_ROUTES: Partial<Record<AdminNavKey, string>> = {
   "rto-applications": "admin",
   "reservation-ops": "admin/reservation-ops",
+  "docs-in": "admin/docs-in",
+  "credit-review": "admin/credit-review",
+  "lease-contracts": "admin/lease-contracts",
+  turnover: "admin/turnover",
 };
 
 function Sidebar({ active }: { active: AdminNavKey }) {

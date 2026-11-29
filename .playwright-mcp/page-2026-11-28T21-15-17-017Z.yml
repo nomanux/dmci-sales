@@ -1,0 +1,159 @@
+- generic [ref=f24e3]:
+  - complementary [ref=f24e4]:
+    - generic [ref=f24e5]:
+      - generic [ref=f24e6]:
+        - button "Go to dashboard" [ref=f24e8] [cursor=pointer]:
+          - generic [ref=f24e9]: D
+        - navigation [ref=f24e10]:
+          - button "Dashboard" [ref=f24e11] [cursor=pointer]
+          - button "Properties" [ref=f24e18] [cursor=pointer]
+          - button "Commissions" [ref=f24e24] [cursor=pointer]
+          - button "Computation Sheet" [ref=f24e29] [cursor=pointer]
+          - button "Clients" [ref=f24e33] [cursor=pointer]
+          - button "Lottery Event" [ref=f24e41] [cursor=pointer]
+          - button "RTO & Leasing" [ref=f24e45] [cursor=pointer]
+      - button "Account menu" [ref=f24e51] [cursor=pointer]:
+        - generic [ref=f24e52]: JA
+  - generic [ref=f24e53]:
+    - banner [ref=f24e54]:
+      - generic [ref=f24e55]:
+        - button "Toggle navigation" [pressed] [ref=f24e56] [cursor=pointer]
+        - navigation "Breadcrumb" [ref=f24e58]:
+          - button "Dashboard" [ref=f24e60] [cursor=pointer]
+          - generic [ref=f24e61]: RTO & Leasing
+          - button "Client Invites" [ref=f24e68] [cursor=pointer]
+          - generic [ref=f24e69]: Invite Details
+      - generic [ref=f24e73]:
+        - generic [ref=f24e74]:
+          - generic [ref=f24e212]:
+            - generic [ref=f24e78]: 03:15:10 AM
+            - generic [aria-hidden] [ref=f24e213]:
+              - generic [ref=f24e214]: "0"
+              - generic [ref=f24e216]: "3"
+              - generic [ref=f24e218]: ":"
+              - generic [ref=f24e220]: "1"
+              - generic [ref=f24e222]: "5"
+              - generic [ref=f24e224]: ":"
+              - generic [ref=f24e226]: "1"
+              - generic [ref=f24e228]: "0"
+              - generic [ref=f24e232]: A
+              - generic [ref=f24e234]: M
+          - generic [ref=f24e79]: "|"
+          - generic [ref=f24e236]: Nov 29, 2026
+        - button "DPDI DMCI Project Developers Inc." [ref=f24e80] [cursor=pointer]:
+          - generic [ref=f24e81]: DPDI
+          - generic [ref=f24e82]: DMCI Project Developers Inc.
+    - main [ref=f24e83]:
+      - generic [ref=f24e84]:
+        - generic [ref=f24e85]:
+          - generic [ref=f24e86]:
+            - generic [ref=f24e87]:
+              - button "Back to Client Invites" [ref=f24e88] [cursor=pointer]
+              - heading "Invite Details" [level=1] [ref=f24e91]
+              - generic [ref=f24e92]: Link sent · Awaiting TIS
+            - paragraph [ref=f24e94]: Invite ID INV-2026-00418
+          - generic [ref=f24e95]:
+            - generic [ref=f24e96]:
+              - generic [ref=f24e97]:
+                - generic [ref=f24e98]:
+                  - heading "Link Activity" [level=2] [ref=f24e99]
+                  - button "Copy link" [ref=f24e100] [cursor=pointer]
+                - generic [ref=f24e101]:
+                  - list [ref=f24e102]:
+                    - listitem [ref=f24e103]:
+                      - img "Done" [ref=f24e105]
+                      - generic [ref=f24e108]:
+                        - generic [ref=f24e109]: Invite Created
+                        - generic [ref=f24e110]: Nov 05, 2026 · 11:29 AM · Olivia Rhye
+                    - listitem [ref=f24e111]:
+                      - img "Done" [ref=f24e113]
+                      - generic [ref=f24e116]:
+                        - generic [ref=f24e117]: Link sent to client
+                        - generic [ref=f24e118]: Nov 05, 2026 · 11:33 AM · olivia@bjitgroup.com
+                    - listitem [ref=f24e119]:
+                      - img "In progress" [ref=f24e120]
+                      - generic [ref=f24e122]:
+                        - generic [ref=f24e123]: TIS Submission
+                        - generic [ref=f24e124]: Waiting for the client to submit
+                  - generic [ref=f24e125]:
+                    - paragraph [ref=f24e126]: Link expires in
+                    - paragraph [ref=f24e127]: 23h 23m
+                    - paragraph [ref=f24e130]: Jan 3, 2025 11:00 AM
+              - generic [ref=f24e131]:
+                - heading "Invitation Details" [level=2] [ref=f24e132]
+                - generic [ref=f24e133]:
+                  - generic [ref=f24e134]:
+                    - term [ref=f24e135]: Application Type
+                    - definition [ref=f24e136]:
+                      - generic [ref=f24e137]:
+                        - generic [ref=f24e138]: Rent-To-Own
+                        - generic [ref=f24e139]: · DMCI owned
+                  - generic [ref=f24e140]:
+                    - term [ref=f24e141]: Project
+                    - definition [ref=f24e142]: Flair Towers
+                  - generic [ref=f24e143]:
+                    - term [ref=f24e144]: Floor
+                    - definition [ref=f24e145]: 12th Floor
+                  - generic [ref=f24e146]:
+                    - term [ref=f24e147]: Unit
+                    - definition [ref=f24e148]: Tower A · Unit
+                  - generic [ref=f24e149]:
+                    - term [ref=f24e150]: Parking Slot
+                    - definition [ref=f24e151]: P2-045 · Basement 2
+                  - generic [ref=f24e152]:
+                    - term [ref=f24e153]: Unit Dress-up
+                    - definition [ref=f24e154]: Standard
+                  - generic [ref=f24e155]:
+                    - term [ref=f24e156]: Lease Term
+                    - definition [ref=f24e157]: 12 months
+                  - generic [ref=f24e158]:
+                    - term [ref=f24e159]: Payment Terms
+                    - definition [ref=f24e160]: Monthly
+                  - generic [ref=f24e161]:
+                    - term [ref=f24e162]: Lease Start Date
+                    - definition [ref=f24e163]: 10/12/2025
+                  - generic [ref=f24e164]:
+                    - term [ref=f24e165]: Client Email
+                    - definition [ref=f24e166]: olivia@bjitgroup.com
+            - generic [ref=f24e167]:
+              - generic [ref=f24e168]:
+                - generic [ref=f24e169]:
+                  - heading "Client Link" [level=2] [ref=f24e170]
+                  - generic [ref=f24e171]: Active
+                - generic [ref=f24e174]:
+                  - img "QR code for https://mydmcihomes.com/apply/INV-2026-00418" [ref=f24e176]
+                  - generic [ref=f24e178]:
+                    - generic [ref=f24e179]: Link
+                    - textbox "Client link" [ref=f24e180]: mydmcihomes.com/apply/INV-2026-00418
+                    - generic [ref=f24e181]: Sent by email to olivia@bjitgroup.com
+                  - generic [ref=f24e182]:
+                    - button "Copy Link" [ref=f24e183] [cursor=pointer]
+                    - link "View Email" [active] [ref=f24e184] [cursor=pointer]:
+                      - /url: http://localhost:5174/mydmci/mail
+                  - paragraph [ref=f24e185]: Expires Jan 3, 2025 11:00 AM. No need to resend while the link is active.
+              - generic [ref=f24e186]:
+                - generic [ref=f24e187]:
+                  - heading "From D365 (read only)" [level=2] [ref=f24e188]
+                  - paragraph [ref=f24e189]: Pulled for the selected unit and parking
+                  - generic [ref=f24e190]:
+                    - generic [ref=f24e191]:
+                      - term [ref=f24e192]: Lease Rate/Month
+                      - definition [ref=f24e193]: PHP 25,000
+                    - generic [ref=f24e194]:
+                      - term [ref=f24e195]: Parking Rate/Month
+                      - definition [ref=f24e196]: PHP 3,500
+                    - generic [ref=f24e197]:
+                      - term [ref=f24e198]: Reservation Fee (1 month)
+                      - definition [ref=f24e199]: PHP 28,500
+                    - generic [ref=f24e200]:
+                      - term [ref=f24e201]: Security Deposit (2 months)
+                      - definition [ref=f24e202]: PHP 3,500
+                    - generic [ref=f24e203]:
+                      - term [ref=f24e204]: Utility Bill Deposit
+                      - definition [ref=f24e205]: PHP 5,000
+                - generic [ref=f24e206]:
+                  - heading "Link rules" [level=2] [ref=f24e207]
+                  - paragraph [ref=f24e208]: Expires 1 day after sending. You can edit or cancel until the TIS is submitted. If another client submits a TIS for this unit first, this link shows "unit no longer available".
+        - generic [ref=f24e209]:
+          - button "Cancel" [ref=f24e210] [cursor=pointer]
+          - button "Edit Invite" [ref=f24e211] [cursor=pointer]

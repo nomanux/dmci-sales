@@ -1,0 +1,7 @@
+[     981ms] [INFO] %cDownload the React DevTools for a better development experience: https://reactjs.org/link/react-devtools font-weight:bold @ http://localhost:5174/mydmci/@fs/Users/My%20PC/D%20Drive/Gitgub%20Projects/dmci-sales/node_modules/.vite/deps/chunk-FD5SMSK5.js?v=f0864b20:21609
+[ 2118613ms] [LOG] [vite] server connection lost. Polling for restart... @ http://localhost:5174/mydmci/@vite/client:964
+[ 2120473ms] [INFO] %cDownload the React DevTools for a better development experience: https://reactjs.org/link/react-devtools font-weight:bold @ http://localhost:5174/mydmci/@fs/Users/My%20PC/D%20Drive/Gitgub%20Projects/dmci-sales/node_modules/.vite/deps/chunk-FD5SMSK5.js?v=f0864b20:21609
+[ 4398619ms] [LOG] [vite] server connection lost. Polling for restart... @ http://localhost:5174/mydmci/@vite/client:964
+[ 4399229ms] [INFO] %cDownload the React DevTools for a better development experience: https://reactjs.org/link/react-devtools font-weight:bold @ http://localhost:5174/mydmci/@fs/Users/My%20PC/D%20Drive/Gitgub%20Projects/dmci-sales/node_modules/.vite/deps/chunk-FD5SMSK5.js?v=f0864b20:21609
+[22629386ms] [ERROR] Failed to load resource: the server responded with a status of 500 (Internal Server Error) @ http://localhost:5174/mydmci/src/apply/TisFormPage.tsx?t=1795750447971:1
+[22629443ms] [ERROR] [vite] Failed to reload /src/apply/TisFormPage.tsx. This could be due to syntax errors or importing non-existent modules. (see errors above) @ http://localhost:5174/mydmci/@vite/client:882

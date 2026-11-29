@@ -1,4 +1,11 @@
-import type { ReactNode } from "react";
+import { createContext, useContext, type ReactNode } from "react";
+
+/**
+ * "banner" (default): the v4 gradient banner with icon and progress ring.
+ * "system": the current system's plain centred title and subtitle, used when
+ * the page shows its own top stepper (e.g. the MyDMCI lessee RA form).
+ */
+export const StepHeaderStyleContext = createContext<"banner" | "system">("banner");
 import { Building03Icon, Camera01Icon, File01Icon, IdIcon, Shield01Icon, SquareLock02Icon, TaskDone01Icon, UserIcon } from "hugeicons-react";
 
 /**
@@ -45,6 +52,15 @@ export default function StepHeaderV3({
   /** Icon override, for flows whose step numbers differ from ICONS. */
   icon?: typeof Building03Icon;
 }) {
+  const style = useContext(StepHeaderStyleContext);
+  if (style === "system") {
+    return (
+      <div className={`flex flex-col items-center py-5 text-center ${className}`}>
+        <h1 className="m-0 pb-3 text-2xl font-bold leading-8 text-[#07389d]">{title}</h1>
+        {children && <p className="m-0 max-w-[768px] text-base leading-6 text-[#374151]">{children}</p>}
+      </div>
+    );
+  }
   if (plain) {
     return (
       <div className={className}>

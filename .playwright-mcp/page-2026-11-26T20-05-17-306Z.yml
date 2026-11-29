@@ -1,0 +1,97 @@
+- generic [ref=f18e3]:
+  - banner [ref=f18e4]:
+    - generic [ref=f18e5]: Mail
+    - generic [ref=f18e9]: Search mail
+    - generic [ref=f18e10]: J
+  - generic [ref=f18e11]:
+    - navigation "Folders" [ref=f18e12]:
+      - generic [ref=f18e13]:
+        - text: Inbox
+        - generic [ref=f18e14]: "1"
+      - generic [ref=f18e15]: Starred
+      - generic [ref=f18e16]: Sent
+      - generic [ref=f18e17]: Drafts
+      - generic [ref=f18e18]: Archive
+    - region "Inbox" [ref=f18e19]:
+      - generic [ref=f18e20]:
+        - generic [ref=f18e21]:
+          - text: myDMCIHomes
+          - generic [ref=f18e22]: Oct 5
+        - generic [ref=f18e23]: Your Regular Leasing application link
+        - generic [ref=f18e24]: Your seller has generated a secure QR code / link…
+      - generic [ref=f18e25]:
+        - generic [ref=f18e26]:
+          - text: Account notices
+          - generic [ref=f18e27]: Oct 2
+        - generic [ref=f18e28]: Your monthly statement is ready
+        - generic [ref=f18e29]: View your statement for October…
+      - generic [ref=f18e30]:
+        - generic [ref=f18e31]:
+          - text: Newsletter
+          - generic [ref=f18e32]: Sep 28
+        - generic [ref=f18e33]: 5 tips for moving into a new home
+        - generic [ref=f18e34]: Planning a move? Here's a short checklist…
+    - main [ref=f18e35]:
+      - generic [ref=f18e36]:
+        - heading "Your Regular Leasing application link" [level=1] [ref=f18e37]
+        - generic [ref=f18e38]:
+          - generic [ref=f18e39]: M
+          - generic [ref=f18e40]:
+            - generic [ref=f18e41]:
+              - text: myDMCIHomes <no-reply@mydmcihomes.com>
+              - generic [ref=f18e42]: to john@example.com
+            - generic [ref=f18e43]: Mon, Oct 5, 2026, 9:41 AM
+        - article [ref=f18e45]:
+          - generic "DMCI Homes" [ref=f18e47]
+          - generic [ref=f18e48]:
+            - generic [ref=f18e49]:
+              - paragraph [ref=f18e50]: Hello,
+              - paragraph [ref=f18e51]:
+                - text: Your seller has generated a secure
+                - strong [ref=f18e52]: QR code / link
+                - text: for your
+                - strong [ref=f18e53]: Regular Leasing
+                - text: application. Scan the QR code or use the button below to open it.
+            - generic [ref=f18e54]:
+              - generic [ref=f18e55]:
+                - generic [ref=f18e56]: "Link Status:"
+                - generic [ref=f18e57]: Expired
+              - paragraph [ref=f18e58]: "Expired on: November 4, 2026"
+            - paragraph [ref=f18e59]: "Please review your lease details below. These were entered by your seller and cannot be edited from the link:"
+            - generic [ref=f18e60]:
+              - paragraph [ref=f18e61]:
+                - generic [ref=f18e62]: "Application Type:"
+                - generic [ref=f18e63]: Regular Leasing – DMCI owned
+              - paragraph [ref=f18e64]:
+                - generic [ref=f18e65]: "Project:"
+                - text: Tower A
+              - paragraph [ref=f18e66]:
+                - generic [ref=f18e67]: "Unit:"
+                - text: Unit 1204
+              - paragraph [ref=f18e68]:
+                - generic [ref=f18e69]: "Lease Term:"
+                - text: 12 months
+              - paragraph [ref=f18e70]:
+                - generic [ref=f18e71]: "Lease Rate:"
+                - generic [ref=f18e72]: PHP 25,000
+              - paragraph [ref=f18e73]:
+                - generic [ref=f18e74]: "Parking Slot No.:"
+                - text: P-105
+              - paragraph [ref=f18e75]:
+                - generic [ref=f18e76]: "Unit Dress Up:"
+                - text: Standard
+            - generic [ref=f18e77]:
+              - strong [ref=f18e78]: This link has expired.
+              - text: Please contact your seller to send you a new link.
+            - paragraph [ref=f18e79]:
+              - text: If you have any questions or require further assistance regarding your leasing link, please feel free to reach out to our support team at
+              - link "customercare@dmcihomes.com" [ref=f18e80] [cursor=pointer]:
+                - /url: mailto:customercare@dmcihomes.com
+              - text: or call
+              - link "8555 7700" [ref=f18e81] [cursor=pointer]:
+                - /url: tel:+63285557700
+              - text: .
+            - paragraph [ref=f18e82]: Best Regards,myDMCIHomes Team
+          - generic [ref=f18e83]:
+            - paragraph [ref=f18e84]: You are receiving this mail because a seller generated a leasing link on your behalf through the myDMCIHomes platform. This also shows that you agree to our Terms of use and Privacy Policies.
+            - paragraph [ref=f18e85]: © 2026 myDMCIHomes. All rights reserved.

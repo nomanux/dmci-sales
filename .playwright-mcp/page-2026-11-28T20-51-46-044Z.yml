@@ -1,0 +1,207 @@
+- generic [ref=f17e3]:
+  - complementary [ref=f17e4]:
+    - generic [ref=f17e5]:
+      - generic [ref=f17e6]:
+        - button "Go to dashboard" [ref=f17e8] [cursor=pointer]:
+          - generic [ref=f17e9]: D
+        - navigation [ref=f17e10]:
+          - button "Dashboard" [ref=f17e11] [cursor=pointer]
+          - button "Properties" [ref=f17e18] [cursor=pointer]
+          - button "Commissions" [ref=f17e24] [cursor=pointer]
+          - button "Computation Sheet" [ref=f17e29] [cursor=pointer]
+          - button "Clients" [ref=f17e33] [cursor=pointer]
+          - button "Lottery Event" [ref=f17e41] [cursor=pointer]
+          - button "RTO & Leasing" [ref=f17e45] [cursor=pointer]
+      - button "Account menu" [ref=f17e51] [cursor=pointer]:
+        - generic [ref=f17e52]: JA
+  - generic [ref=f17e53]:
+    - banner [ref=f17e54]:
+      - generic [ref=f17e55]:
+        - button "Toggle navigation" [pressed] [ref=f17e56] [cursor=pointer]
+        - navigation "Breadcrumb" [ref=f17e58]:
+          - button "Dashboard" [ref=f17e60] [cursor=pointer]
+          - generic [ref=f17e61]: RTO & Leasing
+          - generic [ref=f17e65]: TIS
+      - generic [ref=f17e69]:
+        - generic [ref=f17e70]: "|"
+        - button "DPDI DMCI Project Developers Inc." [ref=f17e76] [cursor=pointer]:
+          - generic [ref=f17e77]: DPDI
+          - generic [ref=f17e78]: DMCI Project Developers Inc.
+    - main [ref=f17e79]:
+      - generic [ref=f17e80]:
+        - generic [ref=f17e82]:
+          - heading "TIS" [level=1] [ref=f17e83]
+          - paragraph [ref=f17e84]: 10 invitation available.
+        - generic [ref=f17e86]:
+          - button "Search Filters" [ref=f17e87] [cursor=pointer]
+          - generic [ref=f17e92]:
+            - generic [ref=f17e93]:
+              - generic [ref=f17e94]: Client Name
+              - textbox "Enter client name" [ref=f17e96]
+            - generic [ref=f17e97]:
+              - generic [ref=f17e98]: Project or Unit
+              - textbox "Enter project or unit" [ref=f17e100]
+            - generic [ref=f17e101]:
+              - generic [ref=f17e102]: Unit Status
+              - button "All Status" [ref=f17e104] [cursor=pointer]
+            - generic [ref=f17e108]:
+              - button "Reset" [ref=f17e109] [cursor=pointer]
+              - button "Search" [ref=f17e113] [cursor=pointer]
+        - generic [ref=f17e118]:
+          - generic [ref=f17e120]:
+            - button "All (10)" [ref=f17e121] [cursor=pointer]
+            - button "RTO (4)" [ref=f17e123] [cursor=pointer]
+            - 'button "Leasing: DMCI owned (3)" [ref=f17e124] [cursor=pointer]'
+            - 'button "Leasing: non-DMCI owned (3)" [ref=f17e125] [cursor=pointer]'
+          - generic [ref=f17e126]:
+            - generic [ref=f17e127]: Done
+            - generic [ref=f17e129]: Current
+            - generic [ref=f17e131]: Not Started
+            - generic [ref=f17e133]: "Stages: TIS · RA · RF · Documents · Credit · Contract · Move-in"
+          - table [ref=f17e135]:
+            - rowgroup [ref=f17e136]:
+              - row [ref=f17e137]:
+                - columnheader "TIS No." [ref=f17e138]
+                - columnheader "Client" [ref=f17e139]
+                - columnheader "Type" [ref=f17e140]
+                - columnheader "Project · Unit" [ref=f17e141]
+                - columnheader "Unit Status" [ref=f17e142]
+                - columnheader "Progress" [ref=f17e143]
+                - columnheader "Current Stage" [ref=f17e144]
+                - columnheader "Updated" [ref=f17e145]
+                - columnheader "Actions" [ref=f17e146]
+            - rowgroup [ref=f17e147]:
+              - row [ref=f17e148]:
+                - cell "TIS-0001" [ref=f17e149]
+                - cell "John Doe" [ref=f17e150]
+                - cell "RTO" [ref=f17e151]
+                - cell "Tower A · Unit" [ref=f17e153]
+                - cell "Hold for Lease" [ref=f17e154]
+                - cell [ref=f17e156]:
+                  - img "1 of 7 stages done" [ref=f17e157]
+                - cell "Reservation Agreement" [ref=f17e165]
+                - cell "Jan 3, 2025 11:00 AM" [ref=f17e166]
+                - cell [ref=f17e167]:
+                  - button "View TIS-0001" [ref=f17e169] [cursor=pointer]: View
+              - row [ref=f17e173]:
+                - cell "TIS-0002" [ref=f17e174]
+                - cell "Mary Reyes" [ref=f17e175]
+                - 'cell "Leasing: DMCI owned" [ref=f17e176]'
+                - cell "Tower A · Unit 2" [ref=f17e178]
+                - cell "For Lease" [ref=f17e179]
+                - cell [ref=f17e181]:
+                  - img "3 of 7 stages done" [ref=f17e182]
+                - cell "Documents Credit" [ref=f17e190]
+                - cell "Jan 11, 2025 11:00 AM" [ref=f17e191]
+                - cell [ref=f17e192]:
+                  - button "View TIS-0002" [ref=f17e194] [cursor=pointer]: View
+              - row [ref=f17e198]:
+                - cell "TIS-0003" [ref=f17e199]
+                - cell "Sarah Wilson" [ref=f17e200]
+                - 'cell "Leasing: non-DMCI owned" [ref=f17e201]'
+                - cell "Tower A · Unit 4" [ref=f17e203]
+                - cell "Leased" [ref=f17e204]
+                - cell [ref=f17e206]:
+                  - img "6 of 7 stages done" [ref=f17e207]
+                - cell "Move-in" [ref=f17e215]
+                - cell "Jan 9, 2025 11:00 AM" [ref=f17e216]
+                - cell [ref=f17e217]:
+                  - button "View TIS-0003" [ref=f17e219] [cursor=pointer]: View
+              - row [ref=f17e223]:
+                - cell "TIS-0004" [ref=f17e224]
+                - cell "Chris Brown" [ref=f17e225]
+                - cell "RTO" [ref=f17e226]
+                - cell "Tower B · Unit 1" [ref=f17e228]
+                - cell "Maintenance" [ref=f17e229]
+                - cell [ref=f17e231]:
+                  - img "4 of 7 stages done" [ref=f17e232]
+                - cell "Deactivated" [ref=f17e240]
+                - cell "Jan 12, 2025 11:00 AM" [ref=f17e241]
+                - cell [ref=f17e242]:
+                  - button "View TIS-0004" [ref=f17e244] [cursor=pointer]: View
+              - row [ref=f17e248]:
+                - cell "TIS-0005" [ref=f17e249]
+                - cell "Michael Smith" [ref=f17e250]
+                - 'cell "Leasing: DMCI owned" [ref=f17e251]'
+                - cell "Tower A · Unit 1" [ref=f17e253]
+                - cell "Leased" [ref=f17e254]
+                - cell [ref=f17e256]:
+                  - img "7 of 7 stages done" [ref=f17e257]
+                - cell "Moved-in" [ref=f17e265]
+                - cell "Jan 8, 2025 11:00 AM" [ref=f17e266]
+                - cell [ref=f17e267]:
+                  - button "View TIS-0005" [ref=f17e269] [cursor=pointer]: View
+              - row [ref=f17e273]:
+                - cell "TIS-0006" [ref=f17e274]
+                - cell "Alice Johnson" [ref=f17e275]
+                - 'cell "Leasing: non-DMCI owned" [ref=f17e276]'
+                - cell "Tower C · Unit 1" [ref=f17e278]
+                - cell "Hold for Lease" [ref=f17e279]
+                - cell [ref=f17e281]:
+                  - img "1 of 7 stages done" [ref=f17e282]
+                - cell "Reservation Agreement" [ref=f17e290]
+                - cell "Jan 10, 2025 11:00 AM" [ref=f17e291]
+                - cell [ref=f17e292]:
+                  - button "View TIS-0006" [ref=f17e294] [cursor=pointer]: View
+              - row [ref=f17e298]:
+                - cell "TIS-0007" [ref=f17e299]
+                - cell "Linda Taylor" [ref=f17e300]
+                - cell "RTO" [ref=f17e301]
+                - cell "Tower B · Unit 2" [ref=f17e303]
+                - cell "For Lease" [ref=f17e304]
+                - cell [ref=f17e306]:
+                  - img "3 of 7 stages done" [ref=f17e307]
+                - cell "Documents Credit" [ref=f17e315]
+                - cell "Jan 6, 2025 11:00 AM" [ref=f17e316]
+                - cell [ref=f17e317]:
+                  - button "View TIS-0007" [ref=f17e319] [cursor=pointer]: View
+              - row [ref=f17e323]:
+                - cell "TIS-0008" [ref=f17e324]
+                - cell "Emily Davis" [ref=f17e325]
+                - 'cell "Leasing: DMCI owned" [ref=f17e326]'
+                - cell "Tower A · Unit 3" [ref=f17e328]
+                - cell "Leased" [ref=f17e329]
+                - cell [ref=f17e331]:
+                  - img "6 of 7 stages done" [ref=f17e332]
+                - cell "Move-in" [ref=f17e340]
+                - cell "Jan 7, 2025 11:00 AM" [ref=f17e341]
+                - cell [ref=f17e342]:
+                  - button "View TIS-0008" [ref=f17e344] [cursor=pointer]: View
+              - row [ref=f17e348]:
+                - cell "TIS-0009" [ref=f17e349]
+                - cell "John Doe" [ref=f17e350]
+                - cell "RTO" [ref=f17e351]
+                - cell "Tower B · Unit 3" [ref=f17e353]
+                - cell "Maintenance" [ref=f17e354]
+                - cell [ref=f17e356]:
+                  - img "4 of 7 stages done" [ref=f17e357]
+                - cell "Deactivated" [ref=f17e365]
+                - cell "Jan 4, 2025 11:00 AM" [ref=f17e366]
+                - cell [ref=f17e367]:
+                  - button "View TIS-0009" [ref=f17e369] [cursor=pointer]: View
+              - row [ref=f17e373]:
+                - cell "TIS-0010" [ref=f17e374]
+                - cell "David Martinez" [ref=f17e375]
+                - 'cell "Leasing: non-DMCI owned" [ref=f17e376]'
+                - cell "Tower C · Unit 2" [ref=f17e378]
+                - cell "Hold for Lease" [ref=f17e379]
+                - cell [ref=f17e381]:
+                  - img "1 of 7 stages done" [ref=f17e382]
+                - cell "Reservation Agreement" [ref=f17e390]
+                - cell "Jan 5, 2025 11:00 AM" [ref=f17e391]
+                - cell [ref=f17e392]:
+                  - button "View TIS-0010" [ref=f17e394] [cursor=pointer]: View
+          - generic [ref=f17e398]:
+            - generic [ref=f17e399]:
+              - generic [ref=f17e400]: Total 85 items
+              - button "Previous page" [ref=f17e401] [cursor=pointer]
+              - button "1" [ref=f17e404] [cursor=pointer]
+              - generic [ref=f17e405]: •••
+              - button "5" [ref=f17e406] [cursor=pointer]
+              - button "6" [ref=f17e407] [cursor=pointer]
+              - button "7" [ref=f17e408] [cursor=pointer]
+              - button "8" [ref=f17e409] [cursor=pointer]
+              - button "9" [ref=f17e410] [cursor=pointer]
+              - button "Next page" [ref=f17e411] [cursor=pointer]
+            - button "Rows per page" [ref=f17e416] [cursor=pointer]:
+              - generic [ref=f17e417]: 10 / page

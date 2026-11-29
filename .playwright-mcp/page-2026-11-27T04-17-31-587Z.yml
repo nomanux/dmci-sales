@@ -1,0 +1,45 @@
+- generic [ref=f6e3]:
+  - banner [ref=f6e4]:
+    - img "DMCI Homes" [ref=f6e7]
+  - generic [ref=f6e9]:
+    - paragraph [ref=f6e10]: 4/8 steps
+    - progressbar "Reservation Agreement progress" [ref=f6e11]
+  - main [ref=f6e21]:
+    - generic [ref=f6e23]:
+      - generic [ref=f6e24]:
+        - heading "Capture Live Selfie with ID" [level=1] [ref=f6e25]
+        - paragraph [ref=f6e26]: Take a live selfie holding your ID. Make sure your face and ID are clear.
+      - generic [ref=f6e28]:
+        - list "Selfie examples" [ref=f6e29]:
+          - listitem [ref=f6e30]:
+            - 'img "Wrong: too far from the camera" [ref=f6e31]'
+          - listitem [ref=f6e32]:
+            - 'img "Wrong: wearing sunglasses" [ref=f6e33]'
+          - listitem [ref=f6e34]:
+            - 'img "Wrong: face turned away" [ref=f6e35]'
+          - listitem [ref=f6e36]:
+            - 'img "Wrong: overexposed" [ref=f6e37]'
+          - listitem [ref=f6e38]:
+            - 'img "Correct: face and ID clear" [ref=f6e39]'
+        - generic [ref=f6e40]:
+          - generic [ref=f6e41]:
+            - generic [ref=f6e43]:
+              - generic [ref=f6e46]:
+                - paragraph [ref=f6e47]: Camera Access Required
+                - paragraph [ref=f6e48]: To verify your identity, we need access to your camera to take a live selfie.
+              - button "Allow Camera Access" [ref=f6e49] [cursor=pointer]
+            - generic [ref=f6e50]:
+              - paragraph [ref=f6e51]: "Important:"
+              - list [ref=f6e52]:
+                - listitem [ref=f6e53]: Ensure the face on your ID matches your live selfie.
+                - listitem [ref=f6e54]: Ensure the ID belongs to you and that you are the person holding it in the selfie.
+          - region "Your uploaded government issued ID" [ref=f6e55]:
+            - paragraph [ref=f6e56]: Your Uploaded Government Issued ID
+            - img "Your uploaded ID" [ref=f6e57]
+            - paragraph [ref=f6e58]: Uploaded earlier and used to verify your identity.
+  - contentinfo [ref=f6e59]:
+    - generic [ref=f6e60]:
+      - button "Previous" [ref=f6e61] [cursor=pointer]
+      - generic [ref=f6e62]:
+        - button "Save as draft" [ref=f6e63] [cursor=pointer]
+        - button "Next" [ref=f6e64] [cursor=pointer]

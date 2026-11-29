@@ -17,6 +17,11 @@ import UnitAvailabilityDetailsLegacy from "./UnitAvailabilityDetailsLegacy";
 import UnitHoldingList from "./UnitHoldingList";
 import UnitHoldingDetails from "./UnitHoldingDetails";
 import ClientsList from "./ClientsList";
+import ClientInvitesList from "./ClientInvitesList";
+import TisList from "./TisList";
+import CreateInvitePage from "./CreateInvitePage";
+import InviteDetails from "./InviteDetails";
+import TisDetails from "./TisDetails";
 import AdvanceCommissionList from "./AdvanceCommissionList";
 import AdvanceCommissionDetails from "./AdvanceCommissionDetails";
 import RegularCommissionList from "./RegularCommissionList";
@@ -89,6 +94,16 @@ function Screens() {
       return <ForComplianceDetails />;
     case "lottery-registration":
       return <LotteryRegistrationList />;
+    case "client-invites":
+      return <ClientInvitesList />;
+    case "create-invite":
+      return <CreateInvitePage />;
+    case "invite-details":
+      return <InviteDetails />;
+    case "tis":
+      return <TisList />;
+    case "tis-details":
+      return <TisDetails />;
     case "lottery-unit-picker":
       return <LotteryUnitPicker />;
     case "computation-sheet":

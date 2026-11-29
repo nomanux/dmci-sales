@@ -1,15 +1,17 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import Button from "./Button";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import RepresentativeDetailsStepV4, { type SectionNav } from "./RepresentativeDetailsStepV4";
 import BuyerPropertyStepV4 from "./BuyerPropertyStepV4";
+import BuyerDetailsStep from "./BuyerDetailsStep";
 import IdentityVerificationStepV4 from "./IdentityVerificationStepV4";
 import AdditionalDocumentsStepV4 from "./AdditionalDocumentsStepV4";
 import TermsStepV4 from "./TermsStepV4";
 import DataPrivacyStepV4 from "./DataPrivacyStepV4";
 import ConsentStepV4 from "./ConsentStepV4";
 import ReviewStepV4 from "./ReviewStepV4";
-import StepHeaderV3 from "./StepHeaderV3";
+import StepHeaderV3, { StepHeaderStyleContext } from "./StepHeaderV3";
+import plainDmciLogoUrl from "./assets/dmci-logo.svg";
 import ExamplePhotoPreview, { type ExamplePhoto } from "./ExamplePhotoPreview";
 import {
   COUNTDOWN_DELAY_MS,
@@ -270,7 +272,31 @@ function readStepFromUrl(): number {
   return STEPS_WITH_CONTENT.includes(step) ? step : BUYER_PROPERTY_STEP;
 }
 
-export default function RAFormV4() {
+/**
+ * layout "v4" (default): the sales RA form with the sidebar stepper and banner headers.
+ * layout "system": the current system's look used by the MyDMCI lessee flow: plain
+ * DMCI logo, top "n/8 steps" bar, centred step titles, and no Additional
+ * documents step (8 steps). Step content is the same in both.
+ */
+export default function RAFormV4({
+  layout = "v4",
+  onSubmitted,
+  renderIdentityStep,
+  renderSelfieStep,
+  renderPrivacyStep,
+}: {
+  layout?: "v4" | "system";
+  /** Replaces the ID upload step (MyDMCI passes its "Verify Your Identity" step); report readiness via onReadyChange. */
+  renderIdentityStep?: (onReadyChange: (ready: boolean) => void) => ReactNode;
+  /** Replaces the live selfie step (MyDMCI passes its "Capture Live Selfie with ID" step). */
+  renderSelfieStep?: () => ReactNode;
+  /** Replaces the data privacy step (MyDMCI passes its older "Data Privacy Policy" design). */
+  renderPrivacyStep?: (onReadyChange: (ready: boolean) => void) => ReactNode;
+  /** Called after Submit on the last step. */
+  onSubmitted?: () => void;
+} = {}) {
+  const system = layout === "system";
+  const flowSteps = system ? STEPS_WITH_CONTENT.filter((s) => s !== DOCUMENTS_STEP) : STEPS_WITH_CONTENT;
   // Step 2's sections, shown as sub-items under it in the stepper.
   const [sectionNav, setSectionNav] = useState<SectionNav | null>(null);
   // Phones: the full step list opens as a panel under the top bar.
@@ -303,7 +329,11 @@ export default function RAFormV4() {
   const [faceFit, setFaceFit] = useState<FaceFit>("none");
   const faceDetected = faceFit === "ok";
   const [idHeld, setIdHeld] = useState(false);
-  const [currentStep, setCurrentStep] = useState(readStepFromUrl);
+  // The system layout has no Additional documents step; an old ?step=documents link opens Terms.
+  const [currentStep, setCurrentStep] = useState(() => {
+    const s = readStepFromUrl();
+    return system && s === DOCUMENTS_STEP ? TERMS_STEP : s;
+  });
   // Mirror the step into the URL. replaceState keeps the router's history
   // depth, so browser Back still leaves the form rather than stepping through it.
   useEffect(() => {
@@ -322,7 +352,8 @@ export default function RAFormV4() {
   // Step 8: final confirmation gates Submit; submitted locks the button.
   const [reviewReady, setReviewReady] = useState(false);
   const [submitted, setSubmitted] = useState(false);
-  const onSelfieStep = currentStep === SELFIE_STEP;
+  // A replacement selfie step runs its own camera, so the built-in one stays off.
+  const onSelfieStep = currentStep === SELFIE_STEP && !renderSelfieStep;
 
   const [rotateFailed, setRotateFailed] = useState(false);
   const phoneCameraBlocked = isPhone && (isPortrait || !isExpanded);
@@ -624,19 +655,21 @@ export default function RAFormV4() {
 
   const mainRef = useRef<HTMLElement>(null);
   const goToStep = (step: number) => {
-    if (!STEPS_WITH_CONTENT.includes(step)) return;
+    if (!flowSteps.includes(step)) return;
     setIsExpanded(false);
     setCurrentStep(step);
     // Each step opens at its top (on phones the page scrolls, so Next is
     // pressed from the bottom of the previous step).
     mainRef.current?.scrollTo({ top: 0 });
   };
-  const stepPosition = STEPS_WITH_CONTENT.indexOf(currentStep);
-  const previousStep = STEPS_WITH_CONTENT[stepPosition - 1];
-  const nextStep = STEPS_WITH_CONTENT[stepPosition + 1];
+  const stepPosition = flowSteps.indexOf(currentStep);
+  const previousStep = flowSteps[stepPosition - 1];
+  const nextStep = flowSteps[stepPosition + 1];
   // Steps that must be completed before Next unlocks, with the hint shown beside it.
-  const nextBlockedHint =
-    currentStep === IDENTITY_STEP && !identityReady
+  // MyDMCI (system layout) never blocks Next: every step can be skipped.
+  const nextBlockedHint = system
+    ? null
+    : currentStep === IDENTITY_STEP && !identityReady
       ? "Upload your ID to continue"
       : currentStep === TERMS_STEP && !termsReady
         ? "Agree to the terms to continue"
@@ -650,14 +683,17 @@ export default function RAFormV4() {
   const nextBlocked = nextBlockedHint !== null;
   const handlePrevious = () => goToStep(previousStep);
   const incompleteSections =
-    currentStep === BUYER_DETAILS_STEP && sectionNav ? sectionNav.items.filter((it) => !it.done) : [];
+    !system && currentStep === BUYER_DETAILS_STEP && sectionNav ? sectionNav.items.filter((it) => !it.done) : [];
   const handleNext = () => {
     if (incompleteSections.length) {
       setGuardOpen(true);
       return;
     }
     setGuardOpen(false);
-    if (currentStep === REVIEW_STEP) setSubmitted(true);
+    if (currentStep === REVIEW_STEP) {
+      setSubmitted(true);
+      onSubmitted?.();
+    }
     else if (nextStep !== undefined) goToStep(nextStep);
   };
   const nextLabel =
@@ -829,6 +865,7 @@ export default function RAFormV4() {
 
   return (
     <MotionConfig reducedMotion="user">
+    <StepHeaderStyleContext.Provider value={system ? "system" : "banner"}>
     <div
       className="flex flex-col h-[100dvh] w-full font-sans overflow-hidden bg-gray-50"
       style={{ "--footer-h": footerHeight + "px" } as CSSProperties}
@@ -838,16 +875,39 @@ export default function RAFormV4() {
           <div className="flex items-center">
             <img
               className="h-8 w-auto"
-              src={dmciLogoUrl}
-              alt="DMCI Homes Sales"
+              src={system ? plainDmciLogoUrl : dmciLogoUrl}
+              alt={system ? "DMCI Homes" : "DMCI Homes Sales"}
             />
           </div>
         </div>
       </header>
 
+      {/* System layout: "n/8 steps" with one segment per step, above the content. */}
+      {system && (
+        <div className="flex flex-shrink-0 justify-center bg-white px-4 py-5">
+          <div className="flex w-full max-w-[768px] flex-col gap-3">
+            <p className="m-0 text-sm leading-5 text-[#111827]">
+              {stepPosition + 1}/{flowSteps.length} steps
+            </p>
+            <div
+              role="progressbar"
+              aria-label="Reservation Agreement progress"
+              aria-valuemin={1}
+              aria-valuemax={flowSteps.length}
+              aria-valuenow={stepPosition + 1}
+              className="flex gap-1.5"
+            >
+              {flowSteps.map((s, i) => (
+                <span key={s} className={`h-1.5 flex-1 rounded-full ${i <= stepPosition ? "bg-[#0a4dd7]" : "bg-[#f3f4f6]"}`} />
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
       <div className="flex-1 min-h-0 flex flex-col md:flex-row justify-center items-start gap-0 md:gap-4 md:px-4 md:py-3">
         {/* Phones: current step bar; tap to open the full step list. Step 2 adds scrollable section chips. */}
-        <div className="relative z-20 w-full flex-shrink-0 border-0 border-b border-solid border-gray-200 bg-white md:hidden">
+        <div className={`relative z-20 w-full flex-shrink-0 border-0 border-b border-solid border-gray-200 bg-white md:hidden ${system ? "hidden" : ""}`}>
           <motion.button
             type="button"
             onClick={() => setMobileStepsOpen((o) => !o)}
@@ -942,7 +1002,7 @@ export default function RAFormV4() {
           </AnimatePresence>
         </div>
 
-        <aside className="hidden md:flex flex-shrink-0 min-h-0 w-[240px] self-stretch overflow-y-auto [scrollbar-width:none]">
+        <aside className={`hidden ${system ? "" : "md:flex"} flex-shrink-0 min-h-0 w-[240px] self-stretch overflow-y-auto [scrollbar-width:none]`}>
           <nav aria-label="Reservation steps" className="flex w-full flex-col gap-3 self-start py-6 pr-2">
             <div className="flex items-baseline justify-between px-2 text-xs leading-4">
               <span className="font-medium text-gray-900">Reservation</span>
@@ -957,7 +1017,7 @@ export default function RAFormV4() {
         {/* self-stretch (and flex-1 when stacked on mobile) pins main to the
             viewport height so long steps scroll inside it; under the row's
             items-start it would otherwise grow to its content and get clipped. */}
-        <main ref={mainRef} className="w-full md:w-[56rem] md:pl-12 min-h-0 max-md:flex-1 self-stretch flex justify-center items-start overflow-y-auto pb-[var(--footer-h)] [scrollbar-width:thin] [scrollbar-color:#cbd5e1_transparent]">
+        <main ref={mainRef} className={`w-full ${system ? "md:w-[64rem]" : "md:w-[56rem] md:pl-12"} min-h-0 max-md:flex-1 self-stretch flex justify-center items-start overflow-y-auto pb-[var(--footer-h)] [scrollbar-width:thin] [scrollbar-color:#cbd5e1_transparent]`}>
           {/* Fill-height steps scroll inside their card, so the wrapper is pinned
               to the viewport. Step 2 scrolls the page instead: its wrapper must
               grow with it, or main's footer padding lands mid-content and the
@@ -969,20 +1029,23 @@ export default function RAFormV4() {
             <BuyerPropertyStepV4 />
           </div>
           <div className={currentStep === BUYER_DETAILS_STEP ? "contents" : "hidden"}>
-            <RepresentativeDetailsStepV4 onNavChange={setSectionNav} />
+            {/* MyDMCI lease form: the lessee version of the full-page form (Figma "Lessee Personal Data and Contact"). */}
+            {system ? <BuyerDetailsStep variant="lessee" /> : <RepresentativeDetailsStepV4 onNavChange={setSectionNav} />}
           </div>
           {currentStep === BUYER_PROPERTY_STEP || currentStep === BUYER_DETAILS_STEP ? null : currentStep === IDENTITY_STEP ? (
-            <IdentityVerificationStepV4 onReadyChange={setIdentityReady} />
+            renderIdentityStep ? renderIdentityStep(setIdentityReady) : <IdentityVerificationStepV4 onReadyChange={setIdentityReady} />
           ) : currentStep === DOCUMENTS_STEP ? (
             <AdditionalDocumentsStepV4 />
           ) : currentStep === TERMS_STEP ? (
             <TermsStepV4 onReadyChange={setTermsReady} />
           ) : currentStep === PRIVACY_STEP ? (
-            <DataPrivacyStepV4 onReadyChange={setPrivacyReady} />
+            renderPrivacyStep ? renderPrivacyStep(setPrivacyReady) : <DataPrivacyStepV4 onReadyChange={setPrivacyReady} />
           ) : currentStep === CONSENT_STEP ? (
             <ConsentStepV4 onReadyChange={setConsentReady} />
           ) : currentStep === REVIEW_STEP ? (
             <ReviewStepV4 onEdit={goToStep} onReadyChange={setReviewReady} />
+          ) : renderSelfieStep ? (
+            renderSelfieStep()
           ) : (
             <section className="rd-v3 w-full md:max-h-full flex flex-col px-4 pt-4 md:px-0 md:pt-0">
               <StepHeaderV3 hideStep
@@ -1737,6 +1800,7 @@ export default function RAFormV4() {
         />
       )}
     </div>
+    </StepHeaderStyleContext.Provider>
     </MotionConfig>
   );
 }

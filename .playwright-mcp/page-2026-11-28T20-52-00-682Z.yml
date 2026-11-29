@@ -1,0 +1,122 @@
+- generic [ref=f17e420]:
+  - complementary [ref=f17e421]:
+    - generic [ref=f17e422]:
+      - generic [ref=f17e423]:
+        - button "Go to dashboard" [ref=f17e425] [cursor=pointer]:
+          - generic [ref=f17e426]: D
+        - navigation [ref=f17e427]:
+          - button "Dashboard" [ref=f17e428] [cursor=pointer]
+          - button "Properties" [ref=f17e435] [cursor=pointer]
+          - button "Commissions" [ref=f17e441] [cursor=pointer]
+          - button "Computation Sheet" [ref=f17e446] [cursor=pointer]
+          - button "Clients" [ref=f17e450] [cursor=pointer]
+          - button "Lottery Event" [ref=f17e458] [cursor=pointer]
+          - button "RTO & Leasing" [ref=f17e462] [cursor=pointer]
+      - button "Account menu" [ref=f17e468] [cursor=pointer]:
+        - generic [ref=f17e469]: JA
+  - generic [ref=f17e470]:
+    - banner [ref=f17e471]:
+      - generic [ref=f17e472]:
+        - button "Toggle navigation" [pressed] [ref=f17e473] [cursor=pointer]
+        - navigation "Breadcrumb" [ref=f17e475]:
+          - button "Dashboard" [ref=f17e477] [cursor=pointer]
+          - generic [ref=f17e478]: RTO & Leasing
+          - button "TIS" [ref=f17e485] [cursor=pointer]
+          - generic [ref=f17e486]: TIS-0002
+      - generic [ref=f17e490]:
+        - generic [ref=f17e491]:
+          - generic [ref=f17e495]:
+            - generic [ref=f17e496]: 02:51:58 AM
+            - generic [aria-hidden] [ref=f17e497]:
+              - generic [ref=f17e498]: "0"
+              - generic [ref=f17e500]: "2"
+              - generic [ref=f17e502]: ":"
+              - generic [ref=f17e504]: "5"
+              - generic [ref=f17e506]: "1"
+              - generic [ref=f17e508]: ":"
+              - generic [ref=f17e510]: "5"
+              - generic [ref=f17e512]: "8"
+              - generic [ref=f17e516]: A
+              - generic [ref=f17e518]: M
+          - generic [ref=f17e520]: "|"
+          - generic [ref=f17e521]: Nov 29, 2026
+        - button "DPDI DMCI Project Developers Inc." [ref=f17e522] [cursor=pointer]:
+          - generic [ref=f17e523]: DPDI
+          - generic [ref=f17e524]: DMCI Project Developers Inc.
+    - main [ref=f17e525]:
+      - generic [ref=f17e526]:
+        - generic [ref=f17e527]:
+          - button "Back to TIS list" [ref=f17e528] [cursor=pointer]
+          - heading "TIS-0002 · Mary Reyes" [level=1] [ref=f17e531]
+          - generic [ref=f17e532]: "Leasing: DMCI owned"
+          - generic [ref=f17e533]: For Lease
+        - generic [ref=f17e534]:
+          - generic [ref=f17e535]:
+            - heading "Progress" [level=2] [ref=f17e536]
+            - list [ref=f17e537]:
+              - listitem [ref=f17e538]:
+                - img "Done" [ref=f17e540]
+                - generic [ref=f17e543]:
+                  - generic [ref=f17e544]: TIS Submitted
+                  - generic [ref=f17e545]: Nov 05, 2026 · 3:52 PM · Unit held · Synced to D365
+              - listitem [ref=f17e546]:
+                - img "Done" [ref=f17e548]
+                - generic [ref=f17e551]:
+                  - generic [ref=f17e552]: Reservation Agreement Signed
+                  - generic [ref=f17e553]: Nov 05, 2026 · 4:10 PM
+              - listitem [ref=f17e554]:
+                - img "Done" [ref=f17e556]
+                - generic [ref=f17e559]:
+                  - generic [ref=f17e560]: Reservation Fee Paid
+                  - generic [ref=f17e561]: Nov 05, 2026 · Online · PR-0002 · Hold no longer expires
+              - listitem [ref=f17e562]:
+                - img "In progress" [ref=f17e564]
+                - generic [ref=f17e566]:
+                  - generic [ref=f17e567]: Documents
+                  - generic [ref=f17e568]: In review · 3 of 5 received
+              - listitem [ref=f17e569]:
+                - img "In progress" [ref=f17e571]
+                - generic [ref=f17e573]:
+                  - generic [ref=f17e574]: Credit Review
+                  - generic [ref=f17e575]: In progress
+              - listitem [ref=f17e576]:
+                - img "Not started" [ref=f17e578]
+                - generic [ref=f17e580]:
+                  - generic [ref=f17e581]: Deposit and Lease Contract
+                  - generic [ref=f17e582]: Not started
+              - listitem [ref=f17e583]:
+                - img "Not started" [ref=f17e584]
+                - generic [ref=f17e586]:
+                  - generic [ref=f17e587]: Move-in
+                  - generic [ref=f17e588]: Date not set
+          - generic [ref=f17e589]:
+            - generic [ref=f17e590]:
+              - heading "Lease Details" [level=2] [ref=f17e591]
+              - generic [ref=f17e592]:
+                - generic [ref=f17e593]:
+                  - term [ref=f17e594]: Unit
+                  - definition [ref=f17e595]: Tower A · Unit 2
+                - generic [ref=f17e596]:
+                  - term [ref=f17e597]: Parking
+                  - definition [ref=f17e598]: None
+                - generic [ref=f17e599]:
+                  - term [ref=f17e600]: Dress-up
+                  - definition [ref=f17e601]: Bare
+                - generic [ref=f17e602]:
+                  - term [ref=f17e603]: Term
+                  - definition [ref=f17e604]: 12 months · Monthly
+                - generic [ref=f17e605]:
+                  - term [ref=f17e606]: Lease Start
+                  - definition [ref=f17e607]: Jan 01, 2027
+                - generic [ref=f17e608]:
+                  - term [ref=f17e609]: Lease Rate
+                  - definition [ref=f17e610]: PHP 30,000 / mo
+            - generic [ref=f17e611]:
+              - heading "Client" [level=2] [ref=f17e612]
+              - generic [ref=f17e613]:
+                - generic [ref=f17e614]:
+                  - term [ref=f17e615]: Email
+                  - definition [ref=f17e616]: mary.reyes@example.com
+                - generic [ref=f17e617]:
+                  - term [ref=f17e618]: Mobile
+                  - definition [ref=f17e619]: 0917 000 0000

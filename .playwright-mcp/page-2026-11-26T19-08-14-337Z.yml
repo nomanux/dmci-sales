@@ -1,0 +1,227 @@
+- generic [ref=f7e3]:
+  - navigation "Admin" [ref=f7e4]:
+    - generic [ref=f7e5]:
+      - link "DMCI Homes" [ref=f7e6] [cursor=pointer]:
+        - /url: /mydmci/admin
+      - generic [ref=f7e7]:
+        - generic [ref=f7e8]:
+          - paragraph [ref=f7e9]: GENERAL
+          - list [ref=f7e10]:
+            - listitem [ref=f7e11]:
+              - button "Dashboard" [ref=f7e12] [cursor=pointer]
+            - listitem [ref=f7e14]:
+              - button "User Management" [ref=f7e15] [cursor=pointer]
+            - listitem [ref=f7e17]:
+              - button "Role Management" [ref=f7e18] [cursor=pointer]
+            - listitem [ref=f7e20]:
+              - button "myDMCIHomes Users" [ref=f7e21] [cursor=pointer]
+            - listitem [ref=f7e23]:
+              - button "Change Request" [ref=f7e24] [cursor=pointer]
+            - listitem [ref=f7e26]:
+              - button "Payment Histories" [ref=f7e27] [cursor=pointer]
+            - listitem [ref=f7e29]:
+              - button "Payment Configuration" [ref=f7e30] [cursor=pointer]
+            - listitem [ref=f7e32]:
+              - button "Notification Hub" [ref=f7e33] [cursor=pointer]
+            - listitem [ref=f7e35]:
+              - button "Audit Logs" [ref=f7e36] [cursor=pointer]
+            - listitem [ref=f7e38]:
+              - button "Widget Management" [ref=f7e39] [cursor=pointer]
+            - listitem [ref=f7e41]:
+              - button "Survey Management" [ref=f7e42] [cursor=pointer]
+            - listitem [ref=f7e44]:
+              - button "Analytics Management" [ref=f7e45] [cursor=pointer]
+            - listitem [ref=f7e47]:
+              - button "Blast Management" [ref=f7e48] [cursor=pointer]
+            - listitem [ref=f7e50]:
+              - button "Registration Assistance" [ref=f7e51] [cursor=pointer]
+        - generic [ref=f7e53]:
+          - paragraph [ref=f7e54]: RTO / Leasing
+          - list [ref=f7e55]:
+            - listitem [ref=f7e56]:
+              - button "RTO Applications" [ref=f7e57] [cursor=pointer]
+            - listitem [ref=f7e59]:
+              - button "Reservation Operations" [ref=f7e60] [cursor=pointer]
+            - listitem [ref=f7e62]:
+              - button "Docs-in Review" [ref=f7e63] [cursor=pointer]
+            - listitem [ref=f7e65]:
+              - button "Credit Review" [ref=f7e66] [cursor=pointer]
+            - listitem [ref=f7e68]:
+              - button "Lease Contracts" [ref=f7e69] [cursor=pointer]
+            - listitem [ref=f7e71]:
+              - button "Turnover Schedule" [ref=f7e72] [cursor=pointer]
+    - generic [ref=f7e75]:
+      - generic [ref=f7e76]: OR
+      - generic [ref=f7e78]:
+        - generic [ref=f7e79]: Olivia Rhye
+        - generic [ref=f7e80]: Admin
+      - button "Account menu" [ref=f7e81] [cursor=pointer]
+  - generic [ref=f7e82]:
+    - banner [ref=f7e83]:
+      - button "Hide menu" [expanded] [ref=f7e84] [cursor=pointer]
+      - list "Breadcrumb" [ref=f7e85]:
+        - listitem [ref=f7e86]:
+          - generic [ref=f7e87]: Dashboard
+        - listitem [ref=f7e88]:
+          - generic [ref=f7e89]: Turnover Schedule
+    - main [ref=f7e90]:
+      - generic [ref=f7e91]:
+        - generic [ref=f7e92]:
+          - generic [ref=f7e93]:
+            - heading "Turnover Schedule" [level=1] [ref=f7e94]
+            - paragraph [ref=f7e95]: 5 items are available
+          - generic [ref=f7e96]:
+            - generic [ref=f7e97]:
+              - generic [ref=f7e98]: Search Turnover Schedule
+              - searchbox "Search Turnover Schedule" [ref=f7e99]
+            - button "Filter" [ref=f7e100] [cursor=pointer]
+            - button "Export" [ref=f7e101] [cursor=pointer]
+        - generic [ref=f7e102]:
+          - tablist "Application type" [ref=f7e103]:
+            - tab "All 5" [selected] [ref=f7e104] [cursor=pointer]:
+              - text: All
+              - generic [ref=f7e105]: "5"
+            - tab "RTO 3" [ref=f7e106] [cursor=pointer]:
+              - text: RTO
+              - generic [ref=f7e107]: "3"
+            - 'tab "Leasing: DMCI owned 1" [ref=f7e108] [cursor=pointer]':
+              - text: "Leasing: DMCI owned"
+              - generic [ref=f7e109]: "1"
+            - 'tab "Leasing: non-DMCI owned 1" [ref=f7e110] [cursor=pointer]':
+              - text: "Leasing: non-DMCI owned"
+              - generic [ref=f7e111]: "1"
+          - table [ref=f7e113]:
+            - rowgroup [ref=f7e124]:
+              - row [ref=f7e125]:
+                - columnheader "Application" [ref=f7e126]
+                - columnheader "Client" [ref=f7e127]
+                - columnheader "Type" [ref=f7e128]
+                - columnheader "Unit" [ref=f7e129]
+                - columnheader "Contract" [ref=f7e130]
+                - columnheader "Clearance" [ref=f7e131]
+                - columnheader "Turnover date" [ref=f7e132]
+                - columnheader "Status" [ref=f7e133]
+                - columnheader "Action" [ref=f7e134]
+            - rowgroup [ref=f7e135]:
+              - row [ref=f7e136]:
+                - cell "TIS-0005" [ref=f7e137]
+                - cell "Ben Tan" [ref=f7e138]
+                - cell "RTO" [ref=f7e139]
+                - cell "Unit 1101" [ref=f7e141]
+                - cell "Signed" [ref=f7e142]
+                - cell "In progress" [ref=f7e144]
+                - cell "Not set" [ref=f7e146]
+                - cell "Not set" [ref=f7e147]
+                - cell [ref=f7e149]:
+                  - button "Set turnover date for TIS-0005" [active] [ref=f7e150] [cursor=pointer]:
+                    - generic [ref=f7e151]: Set date
+              - row [ref=f7e152]:
+                - cell "TIS-0007" [ref=f7e153]
+                - cell "Eva Lim" [ref=f7e154]
+                - cell "DMCI owned" [ref=f7e155]
+                - cell "Unit 0612" [ref=f7e157]
+                - cell "Signed" [ref=f7e158]
+                - cell "Cleared" [ref=f7e160]
+                - cell "Nov 15, 2026" [ref=f7e162]
+                - cell "Scheduled" [ref=f7e163]
+                - cell [ref=f7e165]:
+                  - button "Edit turnover date for TIS-0007" [ref=f7e166] [cursor=pointer]:
+                    - generic [ref=f7e167]: Edit
+              - row [ref=f7e168]:
+                - cell "TIS-0008" [ref=f7e169]
+                - cell "Gil Yap" [ref=f7e170]
+                - cell "non-DMCI" [ref=f7e171]
+                - cell "Unit 0901" [ref=f7e173]
+                - cell "Signed" [ref=f7e174]
+                - cell "Cleared" [ref=f7e176]
+                - cell "Nov 20, 2026" [ref=f7e178]
+                - cell "Scheduled" [ref=f7e179]
+                - cell [ref=f7e181]:
+                  - button "Edit turnover date for TIS-0008" [ref=f7e182] [cursor=pointer]:
+                    - generic [ref=f7e183]: Edit
+              - row [ref=f7e184]:
+                - cell "TIS-0012" [ref=f7e185]
+                - cell "Rita Co" [ref=f7e186]
+                - cell "RTO" [ref=f7e187]
+                - cell "Unit 0720" [ref=f7e189]
+                - cell "Signed" [ref=f7e190]
+                - cell "In progress" [ref=f7e192]
+                - cell "Not set" [ref=f7e194]
+                - cell "Not set" [ref=f7e195]
+                - cell [ref=f7e197]:
+                  - button "Set turnover date for TIS-0012" [ref=f7e198] [cursor=pointer]:
+                    - generic [ref=f7e199]: Set date
+              - row [ref=f7e200]:
+                - cell "TIS-0022" [ref=f7e201]
+                - cell "Paolo Reyes" [ref=f7e202]
+                - cell "RTO" [ref=f7e203]
+                - cell "Unit 0508" [ref=f7e205]
+                - cell "Signed" [ref=f7e206]
+                - cell "Cleared" [ref=f7e208]
+                - cell "Not set" [ref=f7e210]
+                - cell "Not set" [ref=f7e211]
+                - cell [ref=f7e213]:
+                  - button "Set turnover date for TIS-0022" [ref=f7e214] [cursor=pointer]:
+                    - generic [ref=f7e215]: Set date
+          - navigation "Pagination" [ref=f7e216]:
+            - generic [ref=f7e217]:
+              - generic [ref=f7e218]: Total 5 items
+              - button "Previous page" [disabled] [ref=f7e219]
+              - button "1" [ref=f7e220] [cursor=pointer]
+              - button "Next page" [disabled] [ref=f7e221]
+            - generic [ref=f7e222]:
+              - generic [ref=f7e223]: Rows per page
+              - combobox "Rows per page" [ref=f7e224] [cursor=pointer]:
+                - option "10 / page" [selected]
+                - option "20 / page"
+                - option "50 / page"
+      - dialog "Set turnover date" [ref=f7e226]:
+        - generic [ref=f7e227]:
+          - generic [ref=f7e228]:
+            - generic [ref=f7e229]:
+              - heading "Set turnover date" [level=2] [ref=f7e230]
+              - generic [ref=f7e231]: Not set
+            - paragraph [ref=f7e232]: TIS-0005 · Ben Tan · Unit 1101
+          - button "Close turnover date" [ref=f7e233] [cursor=pointer]
+        - generic [ref=f7e234]:
+          - generic [ref=f7e235]:
+            - heading "Application details" [level=3] [ref=f7e236]
+            - generic [ref=f7e237]:
+              - generic [ref=f7e238]:
+                - term [ref=f7e239]: Client
+                - definition [ref=f7e240]: Ben Tan
+              - generic [ref=f7e241]:
+                - term [ref=f7e242]: Type
+                - definition [ref=f7e243]:
+                  - generic [ref=f7e244]: RTO
+              - generic [ref=f7e245]:
+                - term [ref=f7e246]: Unit
+                - definition [ref=f7e247]: Unit 1101
+              - generic [ref=f7e248]:
+                - term [ref=f7e249]: Lease contract
+                - definition [ref=f7e250]: LC-0003 · Signed
+          - generic [ref=f7e251]:
+            - heading "Turnover date" [level=3] [ref=f7e252]
+            - generic [ref=f7e253]:
+              - generic [ref=f7e254]:
+                - generic [ref=f7e255]:
+                  - text: Date
+                  - generic [aria-hidden] [ref=f7e256]: "*"
+                - textbox "Date" [ref=f7e258]
+              - generic [ref=f7e259]:
+                - generic [ref=f7e260]:
+                  - text: Time
+                  - generic [aria-hidden] [ref=f7e261]: "*"
+                - textbox "Time" [ref=f7e263]: 10:00
+            - generic [ref=f7e264]:
+              - generic [ref=f7e265]: Remarks
+              - textbox "Remarks" [ref=f7e266]:
+                - /placeholder: Optional note for the client, for example where to meet
+            - generic [ref=f7e267] [cursor=pointer]:
+              - checkbox "Show the date in the client portal The client gets an email and in-app notice, and the date appears on their dashboard." [checked] [ref=f7e268]
+              - generic [ref=f7e270]:
+                - generic [ref=f7e271]: Show the date in the client portal
+                - generic [ref=f7e272]: The client gets an email and in-app notice, and the date appears on their dashboard.
+        - generic [ref=f7e273]:
+          - button "Cancel" [ref=f7e274] [cursor=pointer]
+          - button "Save date" [disabled] [ref=f7e275]

@@ -1,0 +1,44 @@
+[     288ms] [INFO] %cDownload the React DevTools for a better development experience: https://reactjs.org/link/react-devtools font-weight:bold @ http://localhost:5173/node_modules/.vite/deps/chunk-JLB5MZ4H.js?v=b8d4f6f3:21607
+[     721ms] [LOG] path /rto-leasing/client-invites/create @ http://localhost:5173/src/main.tsx?t=1795899287630:24
+[  640215ms] Error: useNavigation must be used within a NavigationProvider
+    at useNavigation (http://localhost:5173/src/NavigationContext.tsx?t=1795899287630:140:11)
+    at Screens (http://localhost:5173/src/App.tsx?t=1795899287630:60:21)
+    at renderWithHooks (http://localhost:5173/node_modules/.vite/deps/chunk-JLB5MZ4H.js?v=b8d4f6f3:11594:26)
+    at mountIndeterminateComponent (http://localhost:5173/node_modules/.vite/deps/chunk-JLB5MZ4H.js?v=b8d4f6f3:14972:21)
+    at beginWork (http://localhost:5173/node_modules/.vite/deps/chunk-JLB5MZ4H.js?v=b8d4f6f3:15960:22)
+    at HTMLUnknownElement.callCallback2 (http://localhost:5173/node_modules/.vite/deps/chunk-JLB5MZ4H.js?v=b8d4f6f3:3678:22)
+    at Object.invokeGuardedCallbackDev (http://localhost:5173/node_modules/.vite/deps/chunk-JLB5MZ4H.js?v=b8d4f6f3:3703:24)
+    at invokeGuardedCallback (http://localhost:5173/node_modules/.vite/deps/chunk-JLB5MZ4H.js?v=b8d4f6f3:3737:39)
+    at beginWork$1 (http://localhost:5173/node_modules/.vite/deps/chunk-JLB5MZ4H.js?v=b8d4f6f3:19816:15)
+    at performUnitOfWork (http://localhost:5173/node_modules/.vite/deps/chunk-JLB5MZ4H.js?v=b8d4f6f3:19249:20)
+[  640601ms] Error: useNavigation must be used within a NavigationProvider
+    at useNavigation (http://localhost:5173/src/NavigationContext.tsx?t=1795899287630:140:11)
+    at Screens (http://localhost:5173/src/App.tsx?t=1795899287630:60:21)
+    at renderWithHooks (http://localhost:5173/node_modules/.vite/deps/chunk-JLB5MZ4H.js?v=b8d4f6f3:11594:26)
+    at mountIndeterminateComponent (http://localhost:5173/node_modules/.vite/deps/chunk-JLB5MZ4H.js?v=b8d4f6f3:14972:21)
+    at beginWork (http://localhost:5173/node_modules/.vite/deps/chunk-JLB5MZ4H.js?v=b8d4f6f3:15960:22)
+    at HTMLUnknownElement.callCallback2 (http://localhost:5173/node_modules/.vite/deps/chunk-JLB5MZ4H.js?v=b8d4f6f3:3678:22)
+    at Object.invokeGuardedCallbackDev (http://localhost:5173/node_modules/.vite/deps/chunk-JLB5MZ4H.js?v=b8d4f6f3:3703:24)
+    at invokeGuardedCallback (http://localhost:5173/node_modules/.vite/deps/chunk-JLB5MZ4H.js?v=b8d4f6f3:3737:39)
+    at beginWork$1 (http://localhost:5173/node_modules/.vite/deps/chunk-JLB5MZ4H.js?v=b8d4f6f3:19816:15)
+    at performUnitOfWork (http://localhost:5173/node_modules/.vite/deps/chunk-JLB5MZ4H.js?v=b8d4f6f3:19249:20)
+[  640859ms] [ERROR] The above error occurred in the <Screens> component:
+
+    at Screens (http://localhost:5173/src/App.tsx?t=1795899287630:60:21)
+    at NavigationProvider (http://localhost:5173/src/NavigationContext.tsx?t=1795899942073:97:38)
+    at App
+    at Root
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries. @ http://localhost:5173/node_modules/.vite/deps/chunk-JLB5MZ4H.js?v=b8d4f6f3:14078
+[  641003ms] Error: useNavigation must be used within a NavigationProvider
+    at useNavigation (http://localhost:5173/src/NavigationContext.tsx?t=1795899287630:140:11)
+    at Screens (http://localhost:5173/src/App.tsx?t=1795899287630:60:21)
+    at renderWithHooks (http://localhost:5173/node_modules/.vite/deps/chunk-JLB5MZ4H.js?v=b8d4f6f3:11594:26)
+    at mountIndeterminateComponent (http://localhost:5173/node_modules/.vite/deps/chunk-JLB5MZ4H.js?v=b8d4f6f3:14972:21)
+    at beginWork (http://localhost:5173/node_modules/.vite/deps/chunk-JLB5MZ4H.js?v=b8d4f6f3:15960:22)
+    at beginWork$1 (http://localhost:5173/node_modules/.vite/deps/chunk-JLB5MZ4H.js?v=b8d4f6f3:19804:22)
+    at performUnitOfWork (http://localhost:5173/node_modules/.vite/deps/chunk-JLB5MZ4H.js?v=b8d4f6f3:19249:20)
+    at workLoopSync (http://localhost:5173/node_modules/.vite/deps/chunk-JLB5MZ4H.js?v=b8d4f6f3:19188:13)
+    at renderRootSync (http://localhost:5173/node_modules/.vite/deps/chunk-JLB5MZ4H.js?v=b8d4f6f3:19167:15)
+    at recoverFromConcurrentError (http://localhost:5173/node_modules/.vite/deps/chunk-JLB5MZ4H.js?v=b8d4f6f3:18784:28)

@@ -1,0 +1,72 @@
+- generic [ref=f7e3]:
+  - banner [ref=f7e4]:
+    - img "DMCI Homes" [ref=f7e7]
+  - generic [ref=f7e9]:
+    - paragraph [ref=f7e10]: 6/8 steps
+    - progressbar "Reservation Agreement progress" [ref=f7e11]
+  - main [ref=f7e21]:
+    - generic [ref=f7e23]:
+      - generic [ref=f7e24]:
+        - heading "Data Privacy Policy" [level=1] [ref=f7e25]
+        - paragraph [ref=f7e26]: Please read the Data Privacy Policy carefully before processing next step.
+      - generic [ref=f7e28]:
+        - generic [ref=f7e29]:
+          - generic [ref=f7e30]:
+            - heading "Reservation Guidelines:" [level=2] [ref=f7e31]
+            - list [ref=f7e32]:
+              - listitem [ref=f7e33]: The Reservation Agreement applies to the specified property and duration only as reserved by the prospect client / lessee (CLIENT for brevity). Failure of the Lessee
+              - listitem [ref=f7e34]: This Reservation Agreement should be accompanied with an accomplished Tenant Information Sheet.
+              - listitem [ref=f7e35]: It is understood and agreed that I/we cannot assign or transfer the reservation to a third party unless consented to or duly agreed upon, in writing, by the LESSOR
+              - listitem [ref=f7e36]: The reservation and this agreement shall not valid and binding unless approved by the LESSOR (DMCI PDI) and that corresponding reservation fee has been settled. Unless approved, this agreement shall not be considered as a consummated closed lease. I/We hereby agree and acknowledge that the LESSOR (DMCI PDI) has the right to disapprove, cancel and rescind this agreement for whatsoever cause or reasons at any time before the execution of Lease Contract / Lease Contract with Option to Purchase by giving written notice of its intention to do so. If the disapproval, cancellation or rescission is due to the fault, delay or negligence of the CLIENT, the LESSOR shall not be obligated to refund all payments made to it by the CLIENT. In the absence of such client's fault, delay or negligence, the LESSOR (DMCI PDI) may refund the reservation fee, without interest or damages.
+              - listitem [ref=f7e37]: I/We hereby further understand that any representation/s or warranty/ies made to me/us by the agent who handled this lease transaction that is/are not embodied herein shall not be binding on the lessor unless (i) such representation/s or warranty/ies are in writing and confirmed by the representative/s of the lessor and (ii) such representation/s or warranty/ies are in accordance with policies, pronouncements and guidelines of the LESSOR (DMCI PDI).
+              - listitem [ref=f7e38]: This agreement shall not be considered as changed, modified, altered, or in any way amended by acts of tolerance of the LESSOR (DMCI PDI) unless such changes, modifications or amendments are made in writing and duly signed by the authorized officers.
+              - listitem [ref=f7e39]: Acknowledgement Receipt of this form is attached below.
+              - listitem [ref=f7e40]: Client shall provide necessary documents needed for reservation.
+            - paragraph [ref=f7e41]: "CLIENT ACKNOWLEDGEMENT: By accomplishing this Reservation Agreement, I agree to the Privacy Policy and I am giving the DMCI Project Developers, Incorporated (DMCI Homes) and through Sales and Leasing Offices, my consent to use my personal information to: facilitate my transactions and related activities regarding the product and/or services and all matters arising out of the said transaction."
+          - generic [ref=f7e42]:
+            - heading "Conforme" [level=2] [ref=f7e43]
+            - list [ref=f7e44]:
+              - listitem [ref=f7e45]:
+                - generic [ref=f7e46]:
+                  - generic [ref=f7e47]: Mr. Juan Dela Cruz Sr.
+                  - generic [ref=f7e48]: Client/lessee
+                - generic [ref=f7e49]:
+                  - generic [ref=f7e50]: Primary Lessee
+                  - generic [ref=f7e51]: Signed on Jul 15, 2026 · 10:42 AM
+              - listitem [ref=f7e52]:
+                - generic [ref=f7e53]:
+                  - generic [ref=f7e54]: Mrs. Maria Dela Cruz
+                  - generic [ref=f7e55]: Client/lessee
+                - generic [ref=f7e56]:
+                  - generic [ref=f7e57]: "Spouse/Co-Lessee: (If applicable)"
+                  - generic [ref=f7e58]: Not Signed
+          - separator [ref=f7e59]
+          - generic [ref=f7e60]:
+            - heading "PROCESSOR/APPROVER:" [level=2] [ref=f7e61]
+            - list [ref=f7e62]:
+              - listitem [ref=f7e63]:
+                - generic [ref=f7e64]:
+                  - generic [ref=f7e65]: Ms. Ana Reyes
+                  - generic [ref=f7e66]: Primary agent / Immediate superior or manager
+                - generic [ref=f7e67]:
+                  - generic [ref=f7e68]: "Noted / Witnessed by:"
+                  - generic [ref=f7e69]: Signed on Jul 15, 2026 · 10:42 AM
+              - listitem [ref=f7e70]:
+                - generic [ref=f7e71]:
+                  - generic [ref=f7e72]: Mr. Carlo Santos
+                  - generic [ref=f7e73]: DMCI PDI representative/admin
+                - generic [ref=f7e74]:
+                  - generic [ref=f7e75]: "Processed by:"
+                  - generic [ref=f7e76]: Not Signed
+        - paragraph [ref=f7e77]:
+          - strong [ref=f7e78]: "Note:"
+          - text: Check/s are not considered payment until proceeds thereof have been actually received by DMCI PDI (DMCI Homes). Cash reservations can be accepted either in Head Office, Sales Office Cashier. Except for reservation fees, sellers are not allowed to accept cash. PHOTOCOPY of the duly accomplished Reservation Agreement can be provided to the client.
+        - generic [ref=f7e79] [cursor=pointer]:
+          - checkbox "I agree to the DMCI Homes Privacy Policy as guided by RA10173 or the Data Privacy Act of 2012." [ref=f7e80]
+          - text: I agree to the DMCI Homes Privacy Policy as guided by RA10173 or the Data Privacy Act of 2012.
+  - contentinfo [ref=f7e81]:
+    - generic [ref=f7e82]:
+      - button "Previous" [ref=f7e83] [cursor=pointer]
+      - generic [ref=f7e84]:
+        - button "Save as draft" [ref=f7e85] [cursor=pointer]
+        - button "Next" [ref=f7e86] [cursor=pointer]

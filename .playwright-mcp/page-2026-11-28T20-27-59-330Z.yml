@@ -1,0 +1,227 @@
+- generic [ref=f14e3]:
+  - complementary [ref=f14e4]:
+    - generic [ref=f14e5]:
+      - generic [ref=f14e6]:
+        - button "Go to dashboard" [ref=f14e8] [cursor=pointer]:
+          - generic [ref=f14e9]: D
+        - navigation [ref=f14e10]:
+          - button "Dashboard" [ref=f14e11] [cursor=pointer]
+          - button "Properties" [ref=f14e18] [cursor=pointer]
+          - button "Commissions" [ref=f14e24] [cursor=pointer]
+          - button "Computation Sheet" [ref=f14e29] [cursor=pointer]
+          - button "Clients" [ref=f14e33] [cursor=pointer]
+          - button "Lottery Event" [ref=f14e41] [cursor=pointer]
+          - button "RTO & Leasing" [ref=f14e45] [cursor=pointer]
+      - button "Account menu" [ref=f14e51] [cursor=pointer]:
+        - generic [ref=f14e52]: JA
+  - generic [ref=f14e53]:
+    - banner [ref=f14e54]:
+      - generic [ref=f14e55]:
+        - button "Toggle navigation" [pressed] [ref=f14e56] [cursor=pointer]
+        - navigation "Breadcrumb" [ref=f14e58]:
+          - button "Dashboard" [ref=f14e60] [cursor=pointer]
+          - generic [ref=f14e61]: RTO & Leasing
+          - generic [ref=f14e65]: Client Invites
+      - generic [ref=f14e69]:
+        - generic [ref=f14e70]: "|"
+        - button "DPDI DMCI Project Developers Inc." [ref=f14e76] [cursor=pointer]:
+          - generic [ref=f14e77]: DPDI
+          - generic [ref=f14e78]: DMCI Project Developers Inc.
+    - main [ref=f14e79]:
+      - generic [ref=f14e80]:
+        - generic [ref=f14e82]:
+          - generic [ref=f14e83]:
+            - heading "Client Invites" [level=1] [ref=f14e84]
+            - paragraph [ref=f14e85]: 12 invitation available.
+          - button "Create Invite" [ref=f14e86] [cursor=pointer]
+        - generic [ref=f14e89]:
+          - button "Search Filters" [ref=f14e90] [cursor=pointer]
+          - generic [ref=f14e95]:
+            - generic [ref=f14e96]:
+              - generic [ref=f14e97]: Client Email
+              - textbox "Enter client email" [ref=f14e99]
+            - generic [ref=f14e100]:
+              - generic [ref=f14e101]: Project or Unit
+              - textbox "Enter project or unit" [ref=f14e103]
+            - generic [ref=f14e104]:
+              - generic [ref=f14e105]: Status
+              - button "All Status" [ref=f14e107] [cursor=pointer]
+            - generic [ref=f14e111]:
+              - button "Reset" [ref=f14e112] [cursor=pointer]
+              - button "Search" [ref=f14e116] [cursor=pointer]
+        - generic [ref=f14e121]:
+          - generic [ref=f14e123]:
+            - button "All (12)" [ref=f14e124] [cursor=pointer]
+            - button "RTO (4)" [ref=f14e126] [cursor=pointer]
+            - 'button "Leasing: DMCI owned (4)" [ref=f14e127] [cursor=pointer]'
+            - 'button "Leasing: non-DMCI owned (4)" [ref=f14e128] [cursor=pointer]'
+          - table [ref=f14e130]:
+            - rowgroup [ref=f14e131]:
+              - row [ref=f14e132]:
+                - columnheader "Client Email" [ref=f14e133]
+                - columnheader "Type" [ref=f14e134]
+                - columnheader "Project · Unit" [ref=f14e135]
+                - columnheader "Lease rate / mo" [ref=f14e136]
+                - columnheader "Sent" [ref=f14e137]
+                - columnheader "Expires" [ref=f14e138]
+                - columnheader "Status" [ref=f14e139]
+                - columnheader "Actions" [ref=f14e140]
+            - rowgroup [ref=f14e141]:
+              - row [ref=f14e142]:
+                - cell "olivia@bjitgroup.com" [ref=f14e143]
+                - cell "RTO" [ref=f14e144]
+                - cell "Tower A · Unit" [ref=f14e146]
+                - cell "PHP 25,000" [ref=f14e147]
+                - cell "Jan 3, 2025 11:00 AM" [ref=f14e148]
+                - cell "Jan 3, 2025 11:00 AM" [ref=f14e149]
+                - cell "Active" [ref=f14e150]
+                - cell [ref=f14e152]:
+                  - generic [ref=f14e153]:
+                    - button "View invite for olivia@bjitgroup.com" [ref=f14e154] [cursor=pointer]: View
+                    - button "Resend invite to olivia@bjitgroup.com" [ref=f14e158] [cursor=pointer]: Resend
+              - row [ref=f14e162]:
+                - cell "emily@bjitgroup.com" [ref=f14e163]
+                - 'cell "Leasing: DMCI owned" [ref=f14e164]'
+                - cell "Tower A · Unit 2" [ref=f14e166]
+                - cell "PHP 40,000" [ref=f14e167]
+                - cell "Jan 11, 2025 11:00 AM" [ref=f14e168]
+                - cell "Jan 11, 2025 11:00 AM" [ref=f14e169]
+                - cell "TIS Submitted" [ref=f14e170]
+                - cell [ref=f14e172]:
+                  - generic [ref=f14e173]:
+                    - button "View invite for emily@bjitgroup.com" [ref=f14e174] [cursor=pointer]: View
+                    - button "Resend invite to emily@bjitgroup.com" [ref=f14e178] [cursor=pointer]: Resend
+              - row [ref=f14e182]:
+                - cell "jacob@bjitgroup.com" [ref=f14e183]
+                - 'cell "Leasing: non-DMCI owned" [ref=f14e184]'
+                - cell "Tower A · Unit 4" [ref=f14e186]
+                - cell "PHP 55,000" [ref=f14e187]
+                - cell "Jan 9, 2025 11:00 AM" [ref=f14e188]
+                - cell "Jan 9, 2025 11:00 AM" [ref=f14e189]
+                - cell "Expired" [ref=f14e190]
+                - cell [ref=f14e192]:
+                  - generic [ref=f14e193]:
+                    - button "View invite for jacob@bjitgroup.com" [ref=f14e194] [cursor=pointer]: View
+                    - button "Resend invite to jacob@bjitgroup.com" [ref=f14e198] [cursor=pointer]: Resend
+              - row [ref=f14e202]:
+                - cell "noah@bjitgroup.com" [ref=f14e203]
+                - cell "RTO" [ref=f14e204]
+                - cell "Tower B · Unit 1" [ref=f14e206]
+                - cell "PHP 70,000" [ref=f14e207]
+                - cell "Jan 12, 2025 11:00 AM" [ref=f14e208]
+                - cell "Jan 12, 2025 11:00 AM" [ref=f14e209]
+                - cell "Unit Taken" [ref=f14e210]
+                - cell [ref=f14e212]:
+                  - generic [ref=f14e213]:
+                    - button "View invite for noah@bjitgroup.com" [ref=f14e214] [cursor=pointer]: View
+                    - button "Resend invite to noah@bjitgroup.com" [ref=f14e218] [cursor=pointer]: Resend
+              - row [ref=f14e222]:
+                - cell "ethan@bjitgroup.com" [ref=f14e223]
+                - 'cell "Leasing: DMCI owned" [ref=f14e224]'
+                - cell "Tower A · Unit 1" [ref=f14e226]
+                - cell "PHP 30,000" [ref=f14e227]
+                - cell "Jan 8, 2025 11:00 AM" [ref=f14e228]
+                - cell "Jan 8, 2025 11:00 AM" [ref=f14e229]
+                - cell "Cancelled" [ref=f14e230]
+                - cell [ref=f14e232]:
+                  - generic [ref=f14e233]:
+                    - button "View invite for ethan@bjitgroup.com" [ref=f14e234] [cursor=pointer]: View
+                    - button "Resend invite to ethan@bjitgroup.com" [ref=f14e238] [cursor=pointer]: Resend
+              - row [ref=f14e242]:
+                - cell "ava@bjitgroup.com" [ref=f14e243]
+                - 'cell "Leasing: non-DMCI owned" [ref=f14e244]'
+                - cell "Tower C · Unit 1" [ref=f14e246]
+                - cell "PHP 35,000" [ref=f14e247]
+                - cell "Jan 10, 2025 11:00 AM" [ref=f14e248]
+                - cell "Jan 10, 2025 11:00 AM" [ref=f14e249]
+                - cell "Active" [ref=f14e250]
+                - cell [ref=f14e252]:
+                  - generic [ref=f14e253]:
+                    - button "View invite for ava@bjitgroup.com" [ref=f14e254] [cursor=pointer]: View
+                    - button "Resend invite to ava@bjitgroup.com" [ref=f14e258] [cursor=pointer]: Resend
+              - row [ref=f14e262]:
+                - cell "isabella@bjitgroup.com" [ref=f14e263]
+                - cell "RTO" [ref=f14e264]
+                - cell "Tower B · Unit 2" [ref=f14e266]
+                - cell "PHP 45,000" [ref=f14e267]
+                - cell "Jan 6, 2025 11:00 AM" [ref=f14e268]
+                - cell "Jan 6, 2025 11:00 AM" [ref=f14e269]
+                - cell "TIS Submitted" [ref=f14e270]
+                - cell [ref=f14e272]:
+                  - generic [ref=f14e273]:
+                    - button "View invite for isabella@bjitgroup.com" [ref=f14e274] [cursor=pointer]: View
+                    - button "Resend invite to isabella@bjitgroup.com" [ref=f14e278] [cursor=pointer]: Resend
+              - row [ref=f14e282]:
+                - cell "liam@bjitgroup.com" [ref=f14e283]
+                - 'cell "Leasing: DMCI owned" [ref=f14e284]'
+                - cell "Tower A · Unit 3" [ref=f14e286]
+                - cell "PHP 50,000" [ref=f14e287]
+                - cell "Jan 7, 2025 11:00 AM" [ref=f14e288]
+                - cell "Jan 7, 2025 11:00 AM" [ref=f14e289]
+                - cell "Expired" [ref=f14e290]
+                - cell [ref=f14e292]:
+                  - generic [ref=f14e293]:
+                    - button "View invite for liam@bjitgroup.com" [ref=f14e294] [cursor=pointer]: View
+                    - button "Resend invite to liam@bjitgroup.com" [ref=f14e298] [cursor=pointer]: Resend
+              - row [ref=f14e302]:
+                - cell "sophia@bjitgroup.com" [ref=f14e303]
+                - cell "RTO" [ref=f14e304]
+                - cell "Tower B · Unit 3" [ref=f14e306]
+                - cell "PHP 60,000" [ref=f14e307]
+                - cell "Jan 4, 2025 11:00 AM" [ref=f14e308]
+                - cell "Jan 4, 2025 11:00 AM" [ref=f14e309]
+                - cell "Unit Taken" [ref=f14e310]
+                - cell [ref=f14e312]:
+                  - generic [ref=f14e313]:
+                    - button "View invite for sophia@bjitgroup.com" [ref=f14e314] [cursor=pointer]: View
+                    - button "Resend invite to sophia@bjitgroup.com" [ref=f14e318] [cursor=pointer]: Resend
+              - row [ref=f14e322]:
+                - cell "liam@techinnovate.com" [ref=f14e323]
+                - 'cell "Leasing: non-DMCI owned" [ref=f14e324]'
+                - cell "Tower C · Unit 2" [ref=f14e326]
+                - cell "PHP 80,000" [ref=f14e327]
+                - cell "Jan 5, 2025 11:00 AM" [ref=f14e328]
+                - cell "Jan 5, 2025 11:00 AM" [ref=f14e329]
+                - cell "TIS Submitted" [ref=f14e330]
+                - cell [ref=f14e332]:
+                  - generic [ref=f14e333]:
+                    - button "View invite for liam@techinnovate.com" [ref=f14e334] [cursor=pointer]: View
+                    - button "Resend invite to liam@techinnovate.com" [ref=f14e338] [cursor=pointer]: Resend
+              - row [ref=f14e342]:
+                - cell "emma@designhub.com" [ref=f14e343]
+                - 'cell "Leasing: non-DMCI owned" [ref=f14e344]'
+                - cell "Tower D · Unit 1" [ref=f14e346]
+                - cell "PHP 90,000" [ref=f14e347]
+                - cell "Jan 13, 2025 11:00 AM" [ref=f14e348]
+                - cell "Jan 13, 2025 11:00 AM" [ref=f14e349]
+                - cell "Expired" [ref=f14e350]
+                - cell [ref=f14e352]:
+                  - generic [ref=f14e353]:
+                    - button "View invite for emma@designhub.com" [ref=f14e354] [cursor=pointer]: View
+                    - button "Resend invite to emma@designhub.com" [ref=f14e358] [cursor=pointer]: Resend
+              - row [ref=f14e362]:
+                - cell "mason@bjitgroup.com" [ref=f14e363]
+                - 'cell "Leasing: DMCI owned" [ref=f14e364]'
+                - cell "Tower D · Unit 2" [ref=f14e366]
+                - cell "PHP 42,000" [ref=f14e367]
+                - cell "Jan 14, 2025 11:00 AM" [ref=f14e368]
+                - cell "Jan 14, 2025 11:00 AM" [ref=f14e369]
+                - cell "Active" [ref=f14e370]
+                - cell [ref=f14e372]:
+                  - generic [ref=f14e373]:
+                    - button "View invite for mason@bjitgroup.com" [ref=f14e374] [cursor=pointer]: View
+                    - button "Resend invite to mason@bjitgroup.com" [ref=f14e378] [cursor=pointer]: Resend
+          - generic [ref=f14e382]:
+            - generic [ref=f14e383]:
+              - generic [ref=f14e384]: Total 85 items
+              - button "Previous page" [ref=f14e385] [cursor=pointer]
+              - button "1" [ref=f14e388] [cursor=pointer]
+              - generic [ref=f14e389]: •••
+              - button "5" [ref=f14e390] [cursor=pointer]
+              - button "6" [ref=f14e391] [cursor=pointer]
+              - button "7" [ref=f14e392] [cursor=pointer]
+              - button "8" [ref=f14e393] [cursor=pointer]
+              - button "9" [ref=f14e394] [cursor=pointer]
+              - button "Next page" [ref=f14e395] [cursor=pointer]
+            - button "Rows per page" [ref=f14e400] [cursor=pointer]:
+              - generic [ref=f14e401]: 10 / page

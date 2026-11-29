@@ -1,0 +1,129 @@
+- generic [ref=f9e88]:
+  - banner [ref=f9e89]:
+    - generic [ref=f9e90]:
+      - generic [ref=f9e91]:
+        - link "DMCI Homes" [ref=f9e92] [cursor=pointer]:
+          - /url: /mydmci/applications
+        - navigation "Main" [ref=f9e93]:
+          - button "Dashboard" [ref=f9e94] [cursor=pointer]
+          - link "Applications" [ref=f9e95] [cursor=pointer]:
+            - /url: /mydmci/applications
+          - button "Accounts" [ref=f9e96] [cursor=pointer]
+          - button "Profile" [ref=f9e97] [cursor=pointer]
+          - button "Official Receipts" [ref=f9e98] [cursor=pointer]
+          - button "Bills" [ref=f9e99] [cursor=pointer]
+      - generic [ref=f9e100]:
+        - generic [ref=f9e101]:
+          - generic [ref=f9e102]: JD
+          - generic [ref=f9e104]:
+            - generic [ref=f9e105]: John Doe
+            - generic [ref=f9e106]: john@example.com
+        - button "Account menu" [ref=f9e107] [cursor=pointer]
+  - main [ref=f9e108]:
+    - generic [ref=f9e109]:
+      - navigation "Breadcrumb" [ref=f9e110]:
+        - link "Applications" [ref=f9e111] [cursor=pointer]:
+          - /url: /mydmci/applications
+        - generic [aria-hidden] [ref=f9e112]: /
+        - generic [ref=f9e113]: TIS-0003
+      - generic [ref=f9e114]:
+        - button "Back to applications" [ref=f9e115] [cursor=pointer]
+        - heading "TIS-0003 · Andea, Unit 0815" [level=1] [ref=f9e116]
+        - generic [ref=f9e117]: RTO
+        - generic [ref=f9e118]: Developer account (DMCI owned)
+      - generic [ref=f9e119]:
+        - generic [ref=f9e120]:
+          - tablist "Application sections" [ref=f9e121]:
+            - tab "Requirements" [selected] [ref=f9e122] [cursor=pointer]
+            - tab "Lease contract" [ref=f9e123] [cursor=pointer]
+            - 'tab "Docs-in: Original Copies" [ref=f9e124] [cursor=pointer]'
+          - tabpanel "Requirements" [ref=f9e125]:
+            - generic [ref=f9e126]:
+              - alert [ref=f9e127]:
+                - generic [ref=f9e128]:
+                  - paragraph [ref=f9e129]: 1 document needs your action
+                  - paragraph [ref=f9e130]: Upload a new Valid IDs file so DICD can finish the review.
+              - generic [ref=f9e131]:
+                - generic [ref=f9e132]:
+                  - heading "Requirements" [level=3] [ref=f9e133]
+                  - paragraph [ref=f9e134]: You submit in stages. Upload each document when you have it.
+                - table [ref=f9e136]:
+                  - rowgroup [ref=f9e142]:
+                    - row [ref=f9e143]:
+                      - columnheader "Document" [ref=f9e144]
+                      - columnheader "Status" [ref=f9e145]
+                      - columnheader "Remarks" [ref=f9e146]
+                      - columnheader "Action" [ref=f9e147]
+                  - rowgroup [ref=f9e148]:
+                    - row [ref=f9e149]:
+                      - cell "Reservation fee (proof of payment)" [ref=f9e150]
+                      - cell "Submitted" [ref=f9e151]
+                      - cell "-" [ref=f9e153]
+                      - cell [ref=f9e154]:
+                        - button "Replace Reservation fee (proof of payment)" [ref=f9e155] [cursor=pointer]: Replace
+                    - row [ref=f9e156]:
+                      - cell "Reservation Agreement" [ref=f9e157]
+                      - cell "Sufficient" [ref=f9e158]
+                      - cell "-" [ref=f9e160]
+                      - cell [ref=f9e161]:
+                        - button "View Reservation Agreement" [ref=f9e162] [cursor=pointer]: View
+                    - row [ref=f9e163]:
+                      - cell "Valid IDs with 3 specimen signatures" [ref=f9e164]
+                      - cell "Deficient" [ref=f9e165]
+                      - 'cell "DICD: Second id is expired. Please upload a valid one" [ref=f9e167]'
+                      - cell [ref=f9e168]:
+                        - button "Upload Valid IDs with 3 specimen signatures" [ref=f9e169] [cursor=pointer]: Upload
+                    - row [ref=f9e170]:
+                      - cell "Tenant Information Sheet" [ref=f9e171]
+                      - cell "Sufficient" [ref=f9e172]
+                      - cell "-" [ref=f9e174]
+                      - cell [ref=f9e175]:
+                        - button "View Tenant Information Sheet" [ref=f9e176] [cursor=pointer]: View
+        - generic [ref=f9e178]:
+          - generic [ref=f9e179]:
+            - heading "Progress" [level=2] [ref=f9e180]
+            - paragraph [ref=f9e181]: Step 5 of 8
+          - list [ref=f9e182]:
+            - listitem [ref=f9e183]:
+              - generic [ref=f9e186]:
+                - generic [ref=f9e187]:
+                  - text: Application submitted
+                  - generic [ref=f9e188]: (done)
+                - generic [ref=f9e189]: Tenant Information Sheet received
+            - listitem [ref=f9e190]:
+              - generic [ref=f9e193]:
+                - generic [ref=f9e194]:
+                  - text: Reservation Agreement signed
+                  - generic [ref=f9e195]: (done)
+                - generic [ref=f9e196]: RA synced to your account
+            - listitem [ref=f9e197]:
+              - generic [ref=f9e200]:
+                - generic [ref=f9e201]:
+                  - text: Reservation paid
+                  - generic [ref=f9e202]: (done)
+                - generic [ref=f9e203]: Payment cleared
+            - listitem [ref=f9e204]:
+              - generic [ref=f9e207]:
+                - generic [ref=f9e208]:
+                  - text: Documents review
+                  - generic [ref=f9e209]: (done)
+                - generic [ref=f9e210]: Reviewed by DICD
+            - listitem [ref=f9e211]:
+              - generic [ref=f9e215]:
+                - generic [ref=f9e216]:
+                  - text: Credit review
+                  - generic [ref=f9e217]: (current step)
+                - generic [ref=f9e218]: Reviewed by Credit and Collection
+                - generic [ref=f9e219]: In progress
+            - listitem [ref=f9e220]:
+              - generic [ref=f9e223]:
+                - generic [ref=f9e224]: Contract and deposits
+                - generic [ref=f9e226]: Opens after credit approval
+            - listitem [ref=f9e227]:
+              - generic [ref=f9e230]:
+                - generic [ref=f9e231]: Original copies
+                - generic [ref=f9e233]: Hand in your original documents
+            - listitem [ref=f9e234]:
+              - generic [ref=f9e236]:
+                - generic [ref=f9e237]: Turnover date set
+                - generic [ref=f9e239]: Property care or Leasing sets the date

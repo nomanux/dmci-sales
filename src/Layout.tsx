@@ -114,6 +114,7 @@ import {
   FileTextIcon,
   UsersIcon,
   TicketIcon,
+  TagIcon,
   type AnimatedIconProps,
 } from "./AnimatedNavIcons";
 import {
@@ -146,7 +147,8 @@ export type NavKey =
   | "commissions"
   | "computation"
   | "clients"
-  | "lottery";
+  | "lottery"
+  | "rto-leasing";
 
 interface NavLeaf {
   key: NavKey;
@@ -747,6 +749,21 @@ export default function Layout({
           label: "Lottery",
           onClick: (e?: React.MouseEvent) =>
             go({ screen: "lottery-unit-picker" }, e),
+        },
+      ],
+    },
+    {
+      key: "rto-leasing",
+      label: "RTO & Leasing",
+      icon: TagIcon,
+      items: [
+        {
+          label: "Client Invites",
+          onClick: (e?: React.MouseEvent) => go({ screen: "client-invites" }, e),
+        },
+        {
+          label: "TIS",
+          onClick: (e?: React.MouseEvent) => go({ screen: "tis" }, e),
         },
       ],
     },

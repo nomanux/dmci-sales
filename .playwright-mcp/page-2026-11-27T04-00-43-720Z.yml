@@ -1,0 +1,430 @@
+- generic [ref=f3e3]:
+  - banner [ref=f3e4]:
+    - img "DMCI Homes" [ref=f3e7]
+  - generic [ref=f3e9]:
+    - paragraph [ref=f3e10]: 2/8 steps
+    - progressbar "Reservation Agreement progress" [ref=f3e11]
+  - main [ref=f3e21]:
+    - generic [ref=f3e24]:
+      - generic [ref=f3e25]:
+        - heading "Lessee Personal Data and Contact" [level=1] [ref=f3e26]
+        - paragraph [ref=f3e27]: Enter your personal information as it appears on your official records.
+      - generic [ref=f3e30]:
+        - generic [ref=f3e31]:
+          - heading "Personal Details" [level=3] [ref=f3e34]
+          - generic [ref=f3e35]:
+            - generic [ref=f3e36]:
+              - generic [ref=f3e37]:
+                - text: Prefix
+                - generic [ref=f3e38]: "*"
+              - button "Prefix" [ref=f3e40] [cursor=pointer]:
+                - generic [ref=f3e41]: Select one
+            - generic [ref=f3e44]:
+              - generic [ref=f3e45]:
+                - text: First Name
+                - generic [ref=f3e46]: "*"
+              - textbox "First Name" [ref=f3e48]:
+                - /placeholder: Enter first name
+            - generic [ref=f3e49]:
+              - generic [ref=f3e50]: Middle Name
+              - textbox "Middle Name" [ref=f3e52]:
+                - /placeholder: Enter middle name
+              - generic [ref=f3e53] [cursor=pointer]:
+                - checkbox "No Middle Name" [ref=f3e54]
+                - generic [ref=f3e55]: No Middle Name
+            - generic [ref=f3e56]:
+              - generic [ref=f3e57]:
+                - text: Last Name
+                - generic [ref=f3e58]: "*"
+              - textbox "Last Name" [ref=f3e60]:
+                - /placeholder: Enter last name
+            - generic [ref=f3e61]:
+              - generic [ref=f3e62]: Suffix
+              - button "Suffix" [ref=f3e64] [cursor=pointer]:
+                - generic [ref=f3e65]: Select suffix
+            - generic [ref=f3e68]:
+              - generic [ref=f3e69]:
+                - text: Date of Birth
+                - generic [ref=f3e70]: "*"
+              - button "Date of Birth" [ref=f3e72] [cursor=pointer]:
+                - generic [ref=f3e73]: MM/DD/YYYY
+            - generic [ref=f3e76]:
+              - generic [ref=f3e77]:
+                - text: Religion
+                - generic [ref=f3e78]: "*"
+              - textbox "Religion" [ref=f3e80]:
+                - /placeholder: Enter religion
+            - generic [ref=f3e81]:
+              - generic [ref=f3e82]:
+                - text: Civil Status
+                - generic [ref=f3e83]: "*"
+              - button "Civil Status" [ref=f3e85] [cursor=pointer]:
+                - generic [ref=f3e86]: Select one
+            - generic [ref=f3e89]:
+              - generic [ref=f3e90]:
+                - text: Nationality
+                - generic [ref=f3e91]: "*"
+              - button "Nationality" [ref=f3e93] [cursor=pointer]:
+                - generic [ref=f3e94]: Select one
+              - paragraph [ref=f3e97]: Where you come from (Origin/ethnicity)
+            - generic [ref=f3e98]:
+              - generic [ref=f3e99]:
+                - text: Citizenship
+                - generic [ref=f3e100]: "*"
+              - button "Citizenship" [ref=f3e102] [cursor=pointer]:
+                - generic [ref=f3e103]: Select one
+            - generic [ref=f3e106]:
+              - generic [ref=f3e107]:
+                - text: Gender
+                - generic [ref=f3e108]: "*"
+              - button "Gender" [ref=f3e110] [cursor=pointer]:
+                - generic [ref=f3e111]: Select one
+        - separator [ref=f3e114]
+        - generic [ref=f3e115]:
+          - heading "Birth Place Information" [level=3] [ref=f3e118]
+          - generic [ref=f3e119]:
+            - generic [ref=f3e120]:
+              - generic [ref=f3e121]:
+                - text: Country
+                - generic [ref=f3e122]: "*"
+              - button "Country" [ref=f3e124] [cursor=pointer]:
+                - generic [ref=f3e125]: Select one
+            - generic [ref=f3e128]:
+              - generic [ref=f3e129]:
+                - text: State/Province
+                - generic [ref=f3e130]: "*"
+              - textbox "State/Province" [ref=f3e132]:
+                - /placeholder: Enter state/province
+            - generic [ref=f3e133]:
+              - generic [ref=f3e134]:
+                - text: City/Municipality
+                - generic [ref=f3e135]: "*"
+              - textbox "City/Municipality" [ref=f3e137]:
+                - /placeholder: Enter city/municipality
+        - separator [ref=f3e138]
+        - generic [ref=f3e139]:
+          - heading "Contact Information" [level=3] [ref=f3e142]
+          - generic [ref=f3e143]:
+            - generic [ref=f3e144]:
+              - generic [ref=f3e145]:
+                - text: Email Address 1
+                - generic [ref=f3e146]: "*"
+              - textbox "Email Address 1" [ref=f3e147]:
+                - /placeholder: demomail@gmail.com
+            - generic [ref=f3e148]:
+              - generic [ref=f3e149]: Email Address 2
+              - textbox "Email Address 2" [ref=f3e150]:
+                - /placeholder: demomail@gmail.com
+            - generic [ref=f3e151]:
+              - generic [ref=f3e152]:
+                - text: Mobile Number 1
+                - generic [ref=f3e153]: "*"
+              - generic [ref=f3e154]:
+                - combobox "Mobile Number 1 country code" [ref=f3e164] [cursor=pointer]:
+                  - option "🇵🇭 PH +63" [selected]
+                  - option "🇺🇸 US +1"
+                  - option "🇸🇬 SG +65"
+                  - option "🇦🇪 AE +971"
+                  - option "🇯🇵 JP +81"
+                - textbox "Mobile Number 1" [ref=f3e166]:
+                  - /placeholder: +63 (900) 000-0000
+            - generic [ref=f3e167]:
+              - generic [ref=f3e168]: Mobile Number 2
+              - generic [ref=f3e169]:
+                - combobox "Mobile Number 2 country code" [ref=f3e179] [cursor=pointer]:
+                  - option "🇵🇭 PH +63" [selected]
+                  - option "🇺🇸 US +1"
+                  - option "🇸🇬 SG +65"
+                  - option "🇦🇪 AE +971"
+                  - option "🇯🇵 JP +81"
+                - textbox "Mobile Number 2" [ref=f3e181]:
+                  - /placeholder: +63 (900) 000-0000
+            - generic [ref=f3e182]:
+              - generic [ref=f3e183]: Landline
+              - generic [ref=f3e184]:
+                - combobox "Landline country code" [ref=f3e194] [cursor=pointer]:
+                  - option "🇵🇭 PH +63" [selected]
+                  - option "🇺🇸 US +1"
+                  - option "🇸🇬 SG +65"
+                  - option "🇦🇪 AE +971"
+                  - option "🇯🇵 JP +81"
+                - textbox "Landline" [ref=f3e196]:
+                  - /placeholder: +63 (900) 000-0000
+        - separator [ref=f3e197]
+        - generic [ref=f3e198]:
+          - heading "Present Address" [level=3] [ref=f3e201]
+          - generic [ref=f3e202]:
+            - generic [ref=f3e203]:
+              - generic [ref=f3e204]:
+                - text: Country
+                - generic [ref=f3e205]: "*"
+              - button "Country" [ref=f3e207] [cursor=pointer]:
+                - generic [ref=f3e208]: Select one
+            - generic [ref=f3e211]:
+              - generic [ref=f3e212]:
+                - text: State/Province
+                - generic [ref=f3e213]: "*"
+              - textbox "State/Province" [ref=f3e215]:
+                - /placeholder: Enter state/province
+            - generic [ref=f3e216]:
+              - generic [ref=f3e217]:
+                - text: City/Municipality
+                - generic [ref=f3e218]: "*"
+              - textbox "City/Municipality" [ref=f3e220]:
+                - /placeholder: Enter city/municipality
+            - generic [ref=f3e221]:
+              - generic [ref=f3e222]:
+                - text: Barangay
+                - generic [ref=f3e223]: "*"
+              - textbox "Barangay" [ref=f3e225]:
+                - /placeholder: Enter barangay
+            - generic [ref=f3e226]:
+              - generic [ref=f3e227]:
+                - text: House No./Building/Street
+                - generic [ref=f3e228]: "*"
+              - textbox "House No./Building/Street" [ref=f3e230]:
+                - /placeholder: Enter house no./building/street
+            - generic [ref=f3e231]:
+              - generic [ref=f3e232]:
+                - text: Zip Code
+                - generic [ref=f3e233]: "*"
+              - textbox "Zip Code" [ref=f3e235]:
+                - /placeholder: Enter zip code
+        - separator [ref=f3e236]
+        - generic [ref=f3e237]:
+          - generic [ref=f3e239]:
+            - heading "Home Address" [level=3] [ref=f3e240]
+            - generic [ref=f3e241] [cursor=pointer]:
+              - checkbox "Same as present address" [ref=f3e242]
+              - generic [ref=f3e243]: Same as present address
+          - generic [ref=f3e244]:
+            - generic [ref=f3e245]:
+              - generic [ref=f3e246]:
+                - text: Country
+                - generic [ref=f3e247]: "*"
+              - button "Country" [ref=f3e249] [cursor=pointer]:
+                - generic [ref=f3e250]: Select one
+            - generic [ref=f3e253]:
+              - generic [ref=f3e254]:
+                - text: State/Province
+                - generic [ref=f3e255]: "*"
+              - textbox "State/Province" [ref=f3e257]:
+                - /placeholder: Enter state/province
+            - generic [ref=f3e258]:
+              - generic [ref=f3e259]:
+                - text: City/Municipality
+                - generic [ref=f3e260]: "*"
+              - textbox "City/Municipality" [ref=f3e262]:
+                - /placeholder: Enter city/municipality
+            - generic [ref=f3e263]:
+              - generic [ref=f3e264]:
+                - text: Barangay
+                - generic [ref=f3e265]: "*"
+              - textbox "Barangay" [ref=f3e267]:
+                - /placeholder: Enter barangay
+            - generic [ref=f3e268]:
+              - generic [ref=f3e269]:
+                - text: House No./Building/Street
+                - generic [ref=f3e270]: "*"
+              - textbox "House No./Building/Street" [ref=f3e272]:
+                - /placeholder: Enter house no./building/street
+            - generic [ref=f3e273]:
+              - generic [ref=f3e274]:
+                - text: Zip Code
+                - generic [ref=f3e275]: "*"
+              - textbox "Zip Code" [ref=f3e277]:
+                - /placeholder: Enter zip code
+        - separator [ref=f3e278]
+        - generic [ref=f3e279]:
+          - heading "Home Ownership" [level=3] [ref=f3e282]
+          - generic [ref=f3e283]:
+            - generic [ref=f3e284]:
+              - generic [ref=f3e285]:
+                - text: Ownership Category
+                - generic [ref=f3e286]: "*"
+              - button "Ownership Category" [ref=f3e288] [cursor=pointer]:
+                - generic [ref=f3e289]: Select one
+            - generic [ref=f3e292]:
+              - generic [ref=f3e293]:
+                - text: Length of Stay (In year)
+                - generic [ref=f3e294]: "*"
+              - spinbutton "Length of Stay (In year)" [ref=f3e295]
+        - separator [ref=f3e296]
+        - generic [ref=f3e297]:
+          - generic [ref=f3e298]:
+            - heading "Occupation Information" [level=3] [ref=f3e300]
+            - paragraph [ref=f3e301]: Identify the client's employment status or profession.
+          - generic [ref=f3e302]:
+            - generic [ref=f3e303]:
+              - generic [ref=f3e304]:
+                - text: Selected Occupation
+                - generic [ref=f3e305]: "*"
+              - button "Selected Occupation" [ref=f3e307] [cursor=pointer]:
+                - generic [ref=f3e308]: Employed
+              - paragraph [ref=f3e311]: This selection will determine which additional fields are required.
+            - generic [ref=f3e312]:
+              - generic [ref=f3e313]:
+                - text: Tax Identification Number
+                - generic [ref=f3e314]: "*"
+              - textbox "Tax Identification Number" [ref=f3e316]:
+                - /placeholder: Enter tax identification number
+          - generic [ref=f3e317]:
+            - generic [ref=f3e318]:
+              - heading "Business and Employment Information." [level=3] [ref=f3e320]
+              - paragraph [ref=f3e321]: Please provide details about your employer or business.
+            - generic [ref=f3e322]:
+              - generic [ref=f3e323]:
+                - generic [ref=f3e324]:
+                  - text: Employer/Practice/Business Name
+                  - generic [ref=f3e325]: "*"
+                - textbox "Employer/Practice/Business Name" [ref=f3e327]:
+                  - /placeholder: Enter company or business name
+              - generic [ref=f3e328]:
+                - generic [ref=f3e329]:
+                  - text: Job Title
+                  - generic [ref=f3e330]: "*"
+                - textbox "Job Title" [ref=f3e332]:
+                  - /placeholder: Enter job title
+              - generic [ref=f3e333]:
+                - generic [ref=f3e334]:
+                  - text: Industry/Sector
+                  - generic [ref=f3e335]: "*"
+                - button "Industry/Sector" [ref=f3e337] [cursor=pointer]:
+                  - generic [ref=f3e338]: Select one
+              - generic [ref=f3e341]:
+                - generic [ref=f3e342]:
+                  - text: Please Specify “Other” Industry/Sector
+                  - generic [ref=f3e343]: "*"
+                - textbox "Please Specify “Other” Industry/Sector" [disabled] [ref=f3e344]:
+                  - /placeholder: Enter industry/sector name
+              - generic [ref=f3e345]:
+                - generic [ref=f3e346]:
+                  - text: Base of Occupation
+                  - generic [ref=f3e347]: "*"
+                - button "Base of Occupation" [ref=f3e349] [cursor=pointer]:
+                  - generic [ref=f3e350]: Select one
+                - paragraph [ref=f3e353]: Identifies work location scope
+              - generic [ref=f3e354]:
+                - generic [ref=f3e355]:
+                  - text: Employee Salary/Income Bracket
+                  - generic [ref=f3e356]: "*"
+                - button "Employee Salary/Income Bracket" [ref=f3e358] [cursor=pointer]:
+                  - generic [ref=f3e359]: Select one
+              - generic [ref=f3e362]:
+                - generic [ref=f3e363]:
+                  - text: Length of Work (In year)
+                  - generic [ref=f3e364]: "*"
+                - spinbutton "Length of Work (In year)" [ref=f3e365]
+              - generic [ref=f3e366]:
+                - generic [ref=f3e367]:
+                  - text: Level of Designation
+                  - generic [ref=f3e368]: "*"
+                - button "Level of Designation" [ref=f3e370] [cursor=pointer]:
+                  - generic [ref=f3e371]: Select one
+              - generic [ref=f3e374]:
+                - generic [ref=f3e375]:
+                  - text: Professional Practice
+                  - generic [ref=f3e376]: "*"
+                - textbox "Professional Practice" [ref=f3e378]:
+                  - /placeholder: Enter professional practice
+          - generic [ref=f3e379]:
+            - heading "Office Address Information" [level=3] [ref=f3e382]
+            - generic [ref=f3e383]:
+              - generic [ref=f3e384]:
+                - generic [ref=f3e385]:
+                  - text: Country
+                  - generic [ref=f3e386]: "*"
+                - button "Country" [ref=f3e388] [cursor=pointer]:
+                  - generic [ref=f3e389]: Select one
+              - generic [ref=f3e392]:
+                - generic [ref=f3e393]:
+                  - text: State/Province
+                  - generic [ref=f3e394]: "*"
+                - textbox "State/Province" [ref=f3e396]:
+                  - /placeholder: Enter state/province
+              - generic [ref=f3e397]:
+                - generic [ref=f3e398]:
+                  - text: City/Municipality
+                  - generic [ref=f3e399]: "*"
+                - textbox "City/Municipality" [ref=f3e401]:
+                  - /placeholder: Enter city/municipality
+              - generic [ref=f3e402]:
+                - generic [ref=f3e403]:
+                  - text: Barangay
+                  - generic [ref=f3e404]: "*"
+                - textbox "Barangay" [ref=f3e406]:
+                  - /placeholder: Enter barangay
+              - generic [ref=f3e407]:
+                - generic [ref=f3e408]:
+                  - text: No./Floor/Room
+                  - generic [ref=f3e409]: "*"
+                - textbox "No./Floor/Room" [ref=f3e411]:
+                  - /placeholder: Enter no./floor/room
+              - generic [ref=f3e412]:
+                - generic [ref=f3e413]:
+                  - text: House No./Building/Street
+                  - generic [ref=f3e414]: "*"
+                - textbox "House No./Building/Street" [ref=f3e416]:
+                  - /placeholder: Enter house no./building/street
+              - generic [ref=f3e417]:
+                - generic [ref=f3e418]:
+                  - text: Zip Code
+                  - generic [ref=f3e419]: "*"
+                - textbox "Zip Code" [ref=f3e421]:
+                  - /placeholder: Enter zip code
+              - generic [ref=f3e422]:
+                - generic [ref=f3e423]:
+                  - text: Office Contact Number
+                  - generic [ref=f3e424]: "*"
+                - generic [ref=f3e425]:
+                  - combobox "Office Contact Number country code" [ref=f3e435] [cursor=pointer]:
+                    - option "🇵🇭 PH +63" [selected]
+                    - option "🇺🇸 US +1"
+                    - option "🇸🇬 SG +65"
+                    - option "🇦🇪 AE +971"
+                    - option "🇯🇵 JP +81"
+                  - textbox "Office Contact Number" [ref=f3e437]:
+                    - /placeholder: +63 (900) 000-0000
+        - separator [ref=f3e438]
+        - generic [ref=f3e439]:
+          - heading "Preferred Mailing Address" [level=3] [ref=f3e443]
+          - generic [ref=f3e444]:
+            - generic [ref=f3e445]:
+              - generic [ref=f3e446]:
+                - text: Preferred Mailing Address
+                - generic [ref=f3e447]: "*"
+              - radiogroup "Preferred mailing address" [ref=f3e448]:
+                - generic [ref=f3e449] [cursor=pointer]:
+                  - radio "Home Address" [checked] [ref=f3e450]
+                  - text: Home Address
+                - generic [ref=f3e453] [cursor=pointer]:
+                  - radio "Office Address" [ref=f3e454]
+                  - text: Office Address
+                - generic [ref=f3e457] [cursor=pointer]:
+                  - radio "Present Address for Buyers Abroad" [ref=f3e458]
+                  - text: Present Address for Buyers Abroad
+            - generic [ref=f3e461]:
+              - generic [ref=f3e462]:
+                - text: Preferred Mailing Method
+                - generic [ref=f3e463]: "*"
+              - radiogroup "Preferred mailing method" [ref=f3e464]:
+                - generic [ref=f3e465] [cursor=pointer]:
+                  - radio "Email" [ref=f3e466]
+                  - text: Email
+                - generic [ref=f3e469] [cursor=pointer]:
+                  - radio "Courier" [checked] [ref=f3e470]
+                  - text: Courier
+          - generic [ref=f3e473]:
+            - generic [ref=f3e474]: Special Mailing instruction
+            - textbox "Special mailing instruction" [ref=f3e475]:
+              - /placeholder: Write instructions...
+        - separator [ref=f3e476]
+        - generic [ref=f3e477]:
+          - heading "Co-lessee Information" [level=3] [ref=f3e480]
+          - button "Add Co-lessee" [ref=f3e481] [cursor=pointer]
+  - contentinfo [ref=f3e482]:
+    - generic [ref=f3e483]:
+      - button "Previous" [ref=f3e484] [cursor=pointer]
+      - generic [ref=f3e485]:
+        - button "Save as draft" [ref=f3e486] [cursor=pointer]
+        - button "Next" [ref=f3e487] [cursor=pointer]

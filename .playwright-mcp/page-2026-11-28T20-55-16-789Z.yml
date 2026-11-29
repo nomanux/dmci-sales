@@ -1,0 +1,137 @@
+- generic [ref=f18e3]:
+  - complementary [ref=f18e4]:
+    - generic [ref=f18e5]:
+      - generic [ref=f18e6]:
+        - button "Go to dashboard" [ref=f18e8] [cursor=pointer]:
+          - generic [ref=f18e9]: D
+        - navigation [ref=f18e10]:
+          - button "Dashboard" [ref=f18e11] [cursor=pointer]
+          - button "Properties" [ref=f18e18] [cursor=pointer]
+          - button "Commissions" [ref=f18e24] [cursor=pointer]
+          - button "Computation Sheet" [ref=f18e29] [cursor=pointer]
+          - button "Clients" [ref=f18e33] [cursor=pointer]
+          - button "Lottery Event" [ref=f18e41] [cursor=pointer]
+          - button "RTO & Leasing" [ref=f18e45] [cursor=pointer]
+      - button "Account menu" [ref=f18e51] [cursor=pointer]:
+        - generic [ref=f18e52]: JA
+  - generic [ref=f18e53]:
+    - banner [ref=f18e54]:
+      - generic [ref=f18e55]:
+        - button "Toggle navigation" [pressed] [ref=f18e56] [cursor=pointer]
+        - navigation "Breadcrumb" [ref=f18e58]:
+          - button "Dashboard" [ref=f18e60] [cursor=pointer]
+          - generic [ref=f18e61]: RTO & Leasing
+          - generic [ref=f18e65]: Client Invites
+      - generic [ref=f18e69]:
+        - generic [ref=f18e70]:
+          - generic [ref=f18e74]:
+            - generic [ref=f18e75]: 02:55:07 AM
+            - generic [aria-hidden] [ref=f18e76]:
+              - generic [ref=f18e77]: "0"
+              - generic [ref=f18e79]: "2"
+              - generic [ref=f18e81]: ":"
+              - generic [ref=f18e83]: "5"
+              - generic [ref=f18e85]: "5"
+              - generic [ref=f18e87]: ":"
+              - generic [ref=f18e89]: "0"
+              - generic [ref=f18e91]: "7"
+              - generic [ref=f18e95]: A
+              - generic [ref=f18e97]: M
+          - generic [ref=f18e99]: "|"
+          - generic [ref=f18e100]: Nov 29, 2026
+        - button "DPDI DMCI Project Developers Inc." [ref=f18e101] [cursor=pointer]:
+          - generic [ref=f18e102]: DPDI
+          - generic [ref=f18e103]: DMCI Project Developers Inc.
+    - main [ref=f18e104]:
+      - generic [ref=f18e105]:
+        - generic [ref=f18e106]:
+          - generic [ref=f18e107]:
+            - button "Back to Client Invites" [ref=f18e108] [cursor=pointer]
+            - heading "Create Client Invite" [level=1] [ref=f18e111]
+          - generic [ref=f18e112]:
+            - generic [ref=f18e113]:
+              - heading "Invitation Details" [level=2] [ref=f18e114]
+              - generic [ref=f18e115]:
+                - group "Application Type" [ref=f18e116]:
+                  - generic [ref=f18e118]:
+                    - generic [ref=f18e119] [cursor=pointer]:
+                      - radio "Rent-To-Own DMCI owned" [checked] [ref=f18e120]
+                      - generic [ref=f18e123]:
+                        - generic [ref=f18e124]: Rent-To-Own
+                        - generic [ref=f18e125]: DMCI owned
+                    - generic [ref=f18e126] [cursor=pointer]:
+                      - radio "Regular Leasing DMCI owned" [ref=f18e127]
+                      - generic [ref=f18e129]:
+                        - generic [ref=f18e130]: Regular Leasing
+                        - generic [ref=f18e131]: DMCI owned
+                    - generic [ref=f18e132] [cursor=pointer]:
+                      - radio "Regular Leasing non-DMCI owned (enrolled)" [ref=f18e133]
+                      - generic [ref=f18e135]:
+                        - generic [ref=f18e136]: Regular Leasing
+                        - generic [ref=f18e137]: non-DMCI owned (enrolled)
+                - generic [ref=f18e138]:
+                  - generic [ref=f18e139]:
+                    - generic [ref=f18e140]: Project *
+                    - button "Project" [ref=f18e142] [cursor=pointer]:
+                      - generic [ref=f18e143]: Select one
+                  - generic [ref=f18e146]:
+                    - generic [ref=f18e147]: Floor *
+                    - button "Floor" [ref=f18e149] [cursor=pointer]:
+                      - generic [ref=f18e150]: Select one
+                  - generic [ref=f18e153]:
+                    - generic [ref=f18e154]: Unit *
+                    - button "Unit" [ref=f18e156] [cursor=pointer]:
+                      - generic [ref=f18e157]: Select one
+                    - generic [ref=f18e160]: Units flagged for lease only
+                  - generic [ref=f18e161]:
+                    - generic [ref=f18e162]: Parking Slot (Optional)
+                    - button "Parking Slot" [ref=f18e164] [cursor=pointer]:
+                      - generic [ref=f18e165]: Select one
+                  - generic [ref=f18e168]:
+                    - generic [ref=f18e169]: Unit Dress-up
+                    - button "Unit Dress-up" [ref=f18e171] [cursor=pointer]:
+                      - generic [ref=f18e172]: Select one
+                  - generic [ref=f18e175]:
+                    - generic [ref=f18e176]: Lease Term
+                    - button "Lease Term" [ref=f18e178] [cursor=pointer]:
+                      - generic [ref=f18e179]: Select one
+                    - generic [ref=f18e182]: From the RTO term list
+                  - generic [ref=f18e183]:
+                    - generic [ref=f18e184]: Payment Terms
+                    - button "Payment Terms" [ref=f18e186] [cursor=pointer]:
+                      - generic [ref=f18e187]: Select one
+                    - generic [ref=f18e190]: Monthly only MVP
+                  - generic [ref=f18e191]:
+                    - generic [ref=f18e192]: Lease Start Date *
+                    - button "Lease Start Date" [ref=f18e194] [cursor=pointer]:
+                      - generic [ref=f18e195]: MM/DD/YYYY
+                  - generic [ref=f18e198]:
+                    - generic [ref=f18e199]: Client Email *
+                    - textbox "Client Email" [ref=f18e200]:
+                      - /placeholder: client@example.com
+            - generic [ref=f18e201]:
+              - generic [ref=f18e202]:
+                - heading "From D365 (read only)" [level=2] [ref=f18e203]
+                - paragraph [ref=f18e204]: Pulled for the selected unit and parking
+                - generic [ref=f18e205]:
+                  - generic [ref=f18e206]:
+                    - term [ref=f18e207]: Lease Rate/Month
+                    - definition [ref=f18e208]: —
+                  - generic [ref=f18e209]:
+                    - term [ref=f18e210]: Parking Rate/Month
+                    - definition [ref=f18e211]: —
+                  - generic [ref=f18e212]:
+                    - term [ref=f18e213]: Reservation Fee (1 month)
+                    - definition [ref=f18e214]: —
+                  - generic [ref=f18e215]:
+                    - term [ref=f18e216]: Security Deposit (2 months)
+                    - definition [ref=f18e217]: —
+                  - generic [ref=f18e218]:
+                    - term [ref=f18e219]: Utility Bill Deposit
+                    - definition [ref=f18e220]: —
+              - generic [ref=f18e221]:
+                - heading "Link rules" [level=2] [ref=f18e222]
+                - paragraph [ref=f18e223]: Expires 1 day after sending. You can edit or cancel until the TIS is submitted. If another client submits a TIS for this unit first, this link shows "unit no longer available".
+        - generic [ref=f18e224]:
+          - button "Cancel" [ref=f18e225] [cursor=pointer]
+          - button "Generate and Send" [ref=f18e226] [cursor=pointer]

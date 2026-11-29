@@ -36,6 +36,11 @@ export type Screen =
   | "compliance-details"
   | "lottery-registration"
   | "lottery-unit-picker"
+  | "client-invites"
+  | "create-invite"
+  | "invite-details"
+  | "tis"
+  | "tis-details"
   | "payment-method"
   | "ra-form"
   | "capture-selfie-track"
@@ -94,6 +99,11 @@ const SCREEN_PATHS: Record<Screen, string> = {
   "compliance-details": "/commission/compliance/details",
   "lottery-registration": "/lottery/registration",
   "lottery-unit-picker": "/lottery/unit-picker",
+  "client-invites": "/rto-leasing/client-invites",
+  "create-invite": "/rto-leasing/client-invites/create",
+  "invite-details": "/rto-leasing/client-invites/details",
+  tis: "/rto-leasing/tis",
+  "tis-details": "/rto-leasing/tis/details",
   "payment-method": "/payment-method",
   // The 8-step CRF/RA track: v1 at /ra-form1, v2 (a copy to iterate on) at
   // /ra-form2. The older single-file RA form moved to /ra-form-legacy.

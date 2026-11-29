@@ -3,6 +3,7 @@
 const TONES = {
   brand: "border-[#8cadf2] bg-[#e8effe] text-[#1448b3]",
   purple: "border-[#d9d6fe] bg-[#f4f3ff] text-[#5925dc]",
+  indigo: "border-[#c7d7fe] bg-[#eef4ff] text-[#3538cd]",
   warning: "border-[#fedf89] bg-[#fffaeb] text-[#b54708]",
   blue: "border-[#b9e6fe] bg-[#f0f9ff] text-[#026aa2]",
   success: "border-[#abefc6] bg-[#ecfdf3] text-[#067647]",

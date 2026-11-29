@@ -1,0 +1,115 @@
+- generic [ref=e295]:
+  - navigation "Admin" [ref=e296]:
+    - generic [ref=e297]:
+      - link "DMCI Homes" [ref=e298] [cursor=pointer]:
+        - /url: /mydmci/admin
+      - generic [ref=e299]:
+        - generic [ref=e300]:
+          - paragraph [ref=e301]: GENERAL
+          - list [ref=e302]:
+            - listitem [ref=e303]:
+              - button "Dashboard" [ref=e304] [cursor=pointer]
+            - listitem [ref=e306]:
+              - button "User Management" [ref=e307] [cursor=pointer]
+            - listitem [ref=e309]:
+              - button "Role Management" [ref=e310] [cursor=pointer]
+            - listitem [ref=e312]:
+              - button "myDMCIHomes Users" [ref=e313] [cursor=pointer]
+            - listitem [ref=e315]:
+              - button "Change Request" [ref=e316] [cursor=pointer]
+            - listitem [ref=e318]:
+              - button "Payment Histories" [ref=e319] [cursor=pointer]
+            - listitem [ref=e321]:
+              - button "Payment Configuration" [ref=e322] [cursor=pointer]
+            - listitem [ref=e324]:
+              - button "Notification Hub" [ref=e325] [cursor=pointer]
+            - listitem [ref=e327]:
+              - button "Audit Logs" [ref=e328] [cursor=pointer]
+            - listitem [ref=e330]:
+              - button "Widget Management" [ref=e331] [cursor=pointer]
+            - listitem [ref=e333]:
+              - button "Survey Management" [ref=e334] [cursor=pointer]
+            - listitem [ref=e336]:
+              - button "Analytics Management" [ref=e337] [cursor=pointer]
+            - listitem [ref=e339]:
+              - button "Blast Management" [ref=e340] [cursor=pointer]
+            - listitem [ref=e342]:
+              - button "Registration Assistance" [ref=e343] [cursor=pointer]
+        - generic [ref=e345]:
+          - paragraph [ref=e346]: RTO / Leasing
+          - list [ref=e347]:
+            - listitem [ref=e348]:
+              - button "RTO Applications" [ref=e349] [cursor=pointer]
+            - listitem [ref=e351]:
+              - button "Reservation Operations" [ref=e352] [cursor=pointer]
+            - listitem [ref=e354]:
+              - button "Docs-in Review" [ref=e355] [cursor=pointer]
+            - listitem [ref=e357]:
+              - button "Credit Review" [ref=e358] [cursor=pointer]
+            - listitem [ref=e360]:
+              - button "Lease Contracts" [ref=e361] [cursor=pointer]
+            - listitem [ref=e363]:
+              - button "Turnover Schedule" [ref=e364] [cursor=pointer]
+    - generic [ref=e367]:
+      - generic [ref=e368]: OR
+      - generic [ref=e370]:
+        - generic [ref=e371]: Olivia Rhye
+        - generic [ref=e372]: Admin
+      - button "Account menu" [ref=e373] [cursor=pointer]
+  - generic [ref=e374]:
+    - banner [ref=e375]:
+      - button "Hide menu" [expanded] [ref=e376] [cursor=pointer]
+      - list "Breadcrumb" [ref=e377]:
+        - listitem [ref=e378]:
+          - generic [ref=e379]: Dashboard
+        - listitem [ref=e380]:
+          - link "Docs-in Review" [ref=e381] [cursor=pointer]:
+            - /url: /mydmci/admin/docs-in
+        - listitem [ref=e382]:
+          - generic [ref=e383]: TIS-0003
+    - main [ref=e384]:
+      - generic [ref=e385]:
+        - generic [ref=e386]:
+          - generic [ref=e387]:
+            - button "Back to Docs-in Review" [ref=e388] [cursor=pointer]
+            - heading "TIS-0003 · Peter Cruz" [level=1] [ref=e389]
+          - generic [ref=e390]:
+            - paragraph [ref=e391]: 3 of 4 documents sufficient
+            - progressbar "Documents sufficient" [ref=e392]
+        - table [ref=e395]:
+          - rowgroup [ref=e401]:
+            - row [ref=e402]:
+              - columnheader "Document" [ref=e403]
+              - columnheader "Version" [ref=e404]
+              - columnheader "Status" [ref=e405]
+              - columnheader "Action" [ref=e406]
+          - rowgroup [ref=e407]:
+            - row [ref=e408]:
+              - cell "Reservation Agreement" [ref=e409]
+              - cell "v1" [ref=e410]
+              - cell "Sufficient" [ref=e411]
+              - cell [ref=e413]:
+                - button "Review Reservation Agreement" [ref=e414] [cursor=pointer]:
+                  - generic [ref=e415]: Review
+            - row [ref=e479]:
+              - cell "Valid IDs, 3 specimen signatures" [ref=e417]
+              - cell "v2" [ref=e418]
+              - cell "Sufficient" [ref=e480]
+              - cell [ref=e421]:
+                - button "Review Valid IDs, 3 specimen signatures" [ref=e422] [cursor=pointer]:
+                  - generic [ref=e423]: Review
+            - row [ref=e424]:
+              - cell "Tenant Information Sheet" [ref=e425]
+              - cell "v1" [ref=e426]
+              - cell "Sufficient" [ref=e427]
+              - cell [ref=e429]:
+                - button "Review Tenant Information Sheet" [ref=e430] [cursor=pointer]:
+                  - generic [ref=e431]: Review
+            - row [ref=e432]:
+              - cell "Proof of reservation payment" [ref=e433]
+              - cell "v1" [ref=e434]
+              - cell "Submitted" [ref=e435]
+              - cell [ref=e437]:
+                - button "Review Proof of reservation payment" [ref=e438] [cursor=pointer]:
+                  - generic [ref=e439]: Review
+        - generic [ref=e440]: "When all documents are sufficient: documents are attached in D365 and the customer is updated from Non-Client."
