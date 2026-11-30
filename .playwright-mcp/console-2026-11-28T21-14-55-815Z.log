@@ -9,3 +9,14 @@
 [57098381ms] [LOG] [vite] server connection lost. Polling for restart... @ http://localhost:5173/@vite/client:964
 [57100153ms] [INFO] %cDownload the React DevTools for a better development experience: https://reactjs.org/link/react-devtools font-weight:bold @ http://localhost:5173/node_modules/.vite/deps/chunk-FD5SMSK5.js?v=546deed0:21609
 [57101164ms] [LOG] path /rto-leasing/client-invites/details @ http://localhost:5173/src/main.tsx?t=1795900479829:24
+[76498275ms] [LOG] [vite] server connection lost. Polling for restart... @ http://localhost:5173/@vite/client:964
+[76500071ms] [INFO] %cDownload the React DevTools for a better development experience: https://reactjs.org/link/react-devtools font-weight:bold @ http://localhost:5173/node_modules/.vite/deps/chunk-FD5SMSK5.js?v=546deed0:21609
+[76500968ms] [LOG] path /rto-leasing/client-invites/details @ http://localhost:5173/src/main.tsx?t=1795900479829:24
+[97773934ms] [INFO] %cDownload the React DevTools for a better development experience: https://reactjs.org/link/react-devtools font-weight:bold @ http://localhost:5173/node_modules/.vite/deps/chunk-FD5SMSK5.js?v=546deed0:21609
+[97774449ms] [LOG] path /rto-leasing/client-invites/details @ http://localhost:5173/src/main.tsx?t=1795998268275:24
+[97805065ms] [INFO] %cDownload the React DevTools for a better development experience: https://reactjs.org/link/react-devtools font-weight:bold @ http://localhost:5173/node_modules/.vite/deps/chunk-FD5SMSK5.js?v=546deed0:21609
+[97805604ms] [LOG] path /rto-leasing/client-invites/details @ http://localhost:5173/src/main.tsx?t=1795998299511:24
+[98197935ms] [INFO] %cDownload the React DevTools for a better development experience: https://reactjs.org/link/react-devtools font-weight:bold @ http://localhost:5173/node_modules/.vite/deps/chunk-FD5SMSK5.js?v=546deed0:21609
+[98198705ms] [LOG] path /rto-leasing/client-invites/details @ http://localhost:5173/src/main.tsx?t=1795998692859:24
+[98363596ms] [INFO] %cDownload the React DevTools for a better development experience: https://reactjs.org/link/react-devtools font-weight:bold @ http://localhost:5173/node_modules/.vite/deps/chunk-FD5SMSK5.js?v=546deed0:21609
+[98364285ms] [LOG] path /rto-leasing/client-invites/details @ http://localhost:5173/src/main.tsx?t=1795998858444:24

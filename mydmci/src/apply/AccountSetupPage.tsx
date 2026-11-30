@@ -11,7 +11,8 @@ import eyeIcon from "../assets/icons/eye.svg";
  * Figma: DMCI-SID-Portal, "Set up your myDMCIHomes account" 163823:92456.
  *
  * UI only, no validation: Create My Account sends the onboarding email
- * (Figma 163904:136911) and opens the client portal dashboard.
+ * (Figma 163904:136911) and opens it in the mail preview; its Login Now
+ * button opens the client portal dashboard.
  */
 
 const input =
@@ -54,7 +55,7 @@ export default function AccountSetupPage({ code }: { code: string }) {
 
   function create() {
     sendMail({ kind: "account-created", code, sentOn: todayIso() });
-    navigate("dashboard");
+    navigate("mail");
   }
 
   return (
@@ -85,8 +86,19 @@ export default function AccountSetupPage({ code }: { code: string }) {
               <label htmlFor={emailId} className="text-sm font-medium leading-5 text-[#374151]">
                 Account Email
               </label>
-              <input id={emailId} type="email" readOnly value={invite.email} className={`${input} bg-[#f3f4f6] text-[#6b7280]`} />
-              <p className="m-0 text-sm leading-5 text-[#535862]">Your account email is set automatically based on your registration.</p>
+              {/* Prefilled from the invite email the client opened; read only. */}
+              <div className="relative">
+                <img src={lockIcon} alt="" width={16} height={16} className="pointer-events-none absolute left-3 top-3 block size-4 opacity-60" />
+                <input
+                  id={emailId}
+                  type="email"
+                  readOnly
+                  aria-readonly="true"
+                  value={invite.email}
+                  className={`${input} cursor-default !bg-[#f5f5f6] pl-9 font-medium !text-[#181d27] focus:!border-[#d1d5db] focus:!ring-0`}
+                />
+              </div>
+              <p className="m-0 text-sm leading-5 text-[#535862]">This is the email your application link was sent to. You sign in with it.</p>
             </div>
             <PasswordField label="Password" placeholder="Enter your password" withLock />
             <PasswordField label="Confirm password" placeholder="Re-enter your password" />

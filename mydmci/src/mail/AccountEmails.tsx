@@ -44,7 +44,7 @@ function Detail({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-function EmailButton({ route, children }: { route: string; children: string }) {
+function EmailButton({ route, children, className = "" }: { route: string; children: string; className?: string }) {
   return (
     <a
       href={hrefFor(route)}
@@ -52,7 +52,7 @@ function EmailButton({ route, children }: { route: string; children: string }) {
         e.preventDefault();
         navigate(route);
       }}
-      className="inline-flex h-9 w-fit items-center justify-center rounded-lg bg-[#10398e] px-3.5 text-sm font-semibold leading-5 text-white no-underline shadow-[0_1px_2px_rgba(10,13,18,0.05),inset_0_0_0_1px_rgba(10,13,18,0.18),inset_0_-2px_0_rgba(10,13,18,0.05)] hover:bg-[#0a255c]"
+      className={`inline-flex h-9 w-fit items-center justify-center rounded-lg bg-[#10398e] px-3.5 text-sm font-semibold leading-5 text-white no-underline shadow-[0_1px_2px_rgba(10,13,18,0.05),inset_0_0_0_1px_rgba(10,13,18,0.18),inset_0_-2px_0_rgba(10,13,18,0.05)] hover:bg-[#0a255c] ${className}`}
     >
       {children}
     </a>
@@ -110,25 +110,43 @@ export function AccountSetupEmail({ invite, draft, sentOn }: { invite: Invite; d
   );
 }
 
+/** One "Label: value" line of the onboarding email, in the Figma 163904:136911 colours. */
+function AccountLine({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <p className="m-0 text-base leading-6">
+      <span className="font-semibold text-[#07389d]">{label}:</span> <span className="font-medium text-[#374151]">{children}</span>
+    </p>
+  );
+}
+
+/** Sent when the client creates their password. Figma "onboarding email template" 163904:136911. */
 export function AccountCreatedEmail({ invite, sentOn }: { invite: Invite; sentOn: string }) {
   return (
     <EmailFrame year={sentOn.slice(0, 4)}>
-      <div>
-        <p className="m-0 mb-5 text-xl font-medium leading-[30px] text-[#181d27]">Hi {CLIENT_FIRST_NAME},</p>
-        <p className="m-0">We are excited to have you on board. Your account has been successfully created.</p>
+      <div className="flex flex-col gap-6 text-[#4b5563]">
+        <div>
+          <p className="m-0 mb-5 text-xl font-medium leading-[30px] text-[#111827]">Hi {CLIENT_FIRST_NAME},</p>
+          <p className="m-0">We are excited to have you on board. Your account has been successfully created.</p>
+        </div>
+        <p className="m-0">Here are your account details:</p>
+        <div className="flex flex-col">
+          <AccountLine label="Email">{invite.email}</AccountLine>
+          {/* The design prints the password. Emailing a password is unsafe, so this shows a reminder instead. */}
+          <AccountLine label="Password">The password you created</AccountLine>
+        </div>
+        <EmailButton route="dashboard" className="!bg-[#06318a]">
+          Login Now
+        </EmailButton>
+        <p className="m-0">
+          Feel free to explore our platform and make the most of your experience. If you have any questions or need assistance, please do
+          not hesitate to contact our support team.
+        </p>
+        <p className="m-0">
+          Best Regards,
+          <br />
+          <span className="font-medium text-[#07389d]">myDMCIHomes Team</span>
+        </p>
       </div>
-      <div className="flex flex-col gap-1">
-        <p className="m-0 mb-3">Here are your account details:</p>
-        <Detail label="Email">{invite.email}</Detail>
-        {/* The design prints the password; this shows a reminder instead of the real one. */}
-        <Detail label="Password">The password you created</Detail>
-      </div>
-      <EmailButton route="dashboard">Login Now</EmailButton>
-      <p className="m-0">
-        Feel free to explore our platform and make the most of your experience. If you have any questions or need assistance, please do
-        not hesitate to contact our support team.
-      </p>
-      <Signature />
     </EmailFrame>
   );
 }
