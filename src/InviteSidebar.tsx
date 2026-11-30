@@ -13,9 +13,11 @@ const D365_RATES = [
   ["Utility Bill Deposit", "PHP 5,000"],
 ];
 
-export default function InviteSidebar() {
+/** `showRates` false hides the D365 rates card (Invite Details shows only the link rules). */
+export default function InviteSidebar({ showRates = true }: { showRates?: boolean }) {
   return (
     <div className="flex flex-col gap-5">
+      {showRates && (
       <section className="card px-4 py-4">
         <h2 className="text-base font-semibold text-gray-900">From D365 (read only)</h2>
         <p className="mb-1 text-xs text-gray-600">Pulled for the selected unit and parking</p>
@@ -28,6 +30,7 @@ export default function InviteSidebar() {
           ))}
         </dl>
       </section>
+      )}
       <section className="rounded-xl border border-[#98b9ff] bg-[#eef4ff] px-4 py-3 text-sm text-primary-600">
         <h2 className="mb-1 text-sm font-semibold text-primary-700">Link rules</h2>
         <p className="m-0">

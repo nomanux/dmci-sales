@@ -25,6 +25,8 @@ export interface Invite {
   leaseTerm: string;
   paymentTerms: string;
   startDate: string;
+  /** Expired invites: the seller saved new details, so Regenerate and Resend is allowed. */
+  edited?: boolean;
 }
 
 const DETAILS = {
@@ -101,7 +103,7 @@ export function saveInvite(invite: Omit<Invite, "id" | "sent" | "expires" | "sta
   const expires = new Date(now.getTime() + 24 * 60 * 60 * 1000); // links expire 1 day after sending
   const existing = invite.id ? INVITES.find((i) => i.id === invite.id) : undefined;
   if (existing) {
-    Object.assign(existing, invite, { sent: formatStamp(now), expires: formatStamp(expires), status: "Active" as const });
+    Object.assign(existing, invite, { sent: formatStamp(now), expires: formatStamp(expires), status: "Active" as const, edited: false });
     return existing;
   }
   const next: Invite = {
@@ -113,4 +115,13 @@ export function saveInvite(invite: Omit<Invite, "id" | "sent" | "expires" | "sta
   };
   INVITES.unshift(next);
   return next;
+}
+
+/**
+ * Edit Invite on an expired invite: save the new details without sending.
+ * The link stays expired; Invite Details then allows Regenerate and Resend.
+ */
+export function updateInviteDetails(id: string, details: Omit<Invite, "id" | "sent" | "expires" | "status">): void {
+  const existing = INVITES.find((i) => i.id === id);
+  if (existing) Object.assign(existing, details, { edited: true });
 }

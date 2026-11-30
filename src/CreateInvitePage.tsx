@@ -8,7 +8,7 @@ import { CheckCircleIcon, ChevronLeftIcon, XIcon } from "./icons";
 import { useNavigation } from "./NavigationContext";
 import InviteSidebar from "./InviteSidebar";
 import InviteLinkCard from "./InviteLinkCard";
-import { INVITES, saveInvite, type Invite, type InviteType } from "./invitesData";
+import { INVITES, saveInvite, updateInviteDetails, type Invite, type InviteType } from "./invitesData";
 
 /**
  * CreateInvitePage — "Create Client Invite", opened from Create Invite on
@@ -87,6 +87,7 @@ export default function CreateInvitePage() {
   const { route, navigate } = useNavigation();
   // Opened with an invite ID from Invite Details' "Edit Invite".
   const editing = INVITES.find((i) => i.id === route.itemId);
+  const editingExpired = editing?.status === "Expired";
   const [appType, setAppType] = useState<AppType>(editing ? APP_TYPE_FOR[editing.type] : "rto");
   const [form, setForm] = useState<FormState>(editing ? formFrom(editing) : EMPTY);
   const [attempted, setAttempted] = useState(false);
@@ -107,22 +108,26 @@ export default function CreateInvitePage() {
     setAttempted(true);
     if (Object.keys(errors).length > 0) return;
     const [y, m, d] = form.startDate.split("-");
-    setSent(
-      saveInvite({
-        id: editing?.id,
-        email: form.email.trim(),
-        type: INVITE_TYPE_FOR[appType],
-        unit: form.unit,
-        leaseRate: editing?.leaseRate ?? "PHP 25,000",
-        project: form.project,
-        floor: form.floor,
-        parking: form.parking || "None",
-        dressUp: form.dressUp || "Bare",
-        leaseTerm: form.leaseTerm || "12 months",
-        paymentTerms: form.paymentTerms || "Monthly",
-        startDate: `${m}/${d}/${y}`,
-      }),
-    );
+    const details = {
+      email: form.email.trim(),
+      type: INVITE_TYPE_FOR[appType],
+      unit: form.unit,
+      leaseRate: editing?.leaseRate ?? "PHP 25,000",
+      project: form.project,
+      floor: form.floor,
+      parking: form.parking || "None",
+      dressUp: form.dressUp || "Bare",
+      leaseTerm: form.leaseTerm || "12 months",
+      paymentTerms: form.paymentTerms || "Monthly",
+      startDate: `${m}/${d}/${y}`,
+    };
+    // An expired invite is edited first and resent from Invite Details (Regenerate and Resend).
+    if (editingExpired) {
+      updateInviteDetails(editing.id, details);
+      navigate({ screen: "invite-details", itemId: editing.id });
+      return;
+    }
+    setSent(saveInvite({ id: editing?.id, ...details }));
   }
 
   return (
@@ -242,7 +247,7 @@ export default function CreateInvitePage() {
             </section>
 
             {/* Read-only rates and the link rules */}
-            <InviteSidebar />
+            <InviteSidebar showRates={!editing} />
           </div>
         </div>
 
@@ -257,7 +262,7 @@ export default function CreateInvitePage() {
             Cancel
           </Button>
           <Button variant="primary" size="md" className="min-w-[160px]" onClick={generate}>
-            {editing ? "Save and Resend" : "Generate and Send"}
+            {editingExpired ? "Save Changes" : editing ? "Save and Resend" : "Generate and Send"}
           </Button>
         </div>
       </div>

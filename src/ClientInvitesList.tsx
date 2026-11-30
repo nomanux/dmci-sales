@@ -5,9 +5,9 @@ import FilterBar, { type FilterField } from "./FilterBar";
 import Pagination from "./Pagination";
 import RowActionButton from "./RowActionButton";
 import { RecordTabs } from "./StatusBadge";
-import { EyeIcon, PlusIcon, SendIcon } from "./icons";
+import { EyeIcon, MinusCircleIcon, PlusIcon, SendIcon } from "./icons";
 import { useNavigation } from "./NavigationContext";
-import { INVITES as ROWS, INVITE_STATUS_STYLES as STATUS_STYLES, type InviteType } from "./invitesData";
+import { INVITES as ROWS, INVITE_STATUS_STYLES as STATUS_STYLES, type Invite, type InviteType } from "./invitesData";
 
 /**
  * ClientInvitesList — "RTO & Leasing › Client Invites": the application links a
@@ -31,6 +31,12 @@ const TAB_TYPES: (InviteType | null)[] = [null, "RTO", "Leasing: DMCI owned", "L
 export default function ClientInvitesList() {
   const { navigate } = useNavigation();
   const [tabIndex, setTabIndex] = useState(0);
+  // Bumped after Deactivate, which updates the invite in place.
+  const [, setVersion] = useState(0);
+  const deactivate = (row: Invite) => {
+    row.status = "Cancelled";
+    setVersion((v) => v + 1);
+  };
 
   const count = (type: InviteType | null) => (type ? ROWS.filter((r) => r.type === type).length : ROWS.length);
   const tabLabels = TAB_TYPES.map((type) => `${type ?? "All"} (${count(type)})`);
@@ -74,7 +80,7 @@ export default function ClientInvitesList() {
             </div>
 
             <div className="flex-1 min-h-0 overflow-auto [scrollbar-gutter:stable]">
-              <table className="w-full min-w-[1120px] border-collapse" style={{ fontSize: "13px" }}>
+              <table className="w-full min-w-[1240px] border-collapse" style={{ fontSize: "13px" }}>
                 <thead className="table-head">
                   <tr className="text-left">
                     <th className="py-2 pl-4 pr-2 font-semibold">Client Email</th>
@@ -84,7 +90,7 @@ export default function ClientInvitesList() {
                     <th className="px-2 py-2 font-semibold">Sent</th>
                     <th className="px-2 py-2 font-semibold">Expires</th>
                     <th className="px-2 py-2 font-semibold">Status</th>
-                    <th className="w-32 px-2 py-2 text-center font-semibold col-actions">Actions</th>
+                    <th className="w-48 px-2 py-2 text-center font-semibold col-actions">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -119,6 +125,14 @@ export default function ClientInvitesList() {
                             onClick={() => navigate({ screen: "invite-details", itemId: row.id })}
                             icon={<SendIcon className="h-5 w-5" />}
                             label="Resend"
+                          />
+                          {/* Only a link that has not been used can be deactivated (Active or Expired). */}
+                          <RowActionButton
+                            aria-label={`Deactivate invite for ${row.email}`}
+                            disabled={row.status !== "Active" && row.status !== "Expired"}
+                            onClick={() => deactivate(row)}
+                            icon={<MinusCircleIcon className="h-5 w-5" />}
+                            label="Deactivate"
                           />
                         </div>
                       </td>

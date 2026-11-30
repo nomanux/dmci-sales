@@ -74,8 +74,9 @@ export default function InviteDetails() {
     setVersion((v) => v + 1);
   };
   const backToList = () => navigate({ screen: "client-invites" });
-  // The link can be edited only until the client submits the TIS (and while it is live).
-  const editable = invite.status === "Active";
+  // Editable until the client submits the TIS: a live link, or an expired one
+  // (Save and Resend on the edit page regenerates the link with the new details).
+  const editable = invite.status === "Active" || invite.status === "Expired";
   const [typeName, typeOwner] = TYPE_PARTS[invite.type];
 
   const details: [string, string][] = [
@@ -185,7 +186,7 @@ export default function InviteDetails() {
             {/* The link and its QR code first, so the seller sees at a glance whether to resend. */}
             <div className="flex flex-col gap-5">
               <InviteLinkCard invite={invite} onRegenerate={regenerate} />
-              <InviteSidebar />
+              <InviteSidebar showRates={false} />
             </div>
           </div>
         </div>
@@ -199,7 +200,7 @@ export default function InviteDetails() {
             size="md"
             className="min-w-[160px]"
             disabled={!editable}
-            title={editable ? undefined : "Invites can be edited only until the TIS is submitted."}
+            title={editable ? undefined : "Invites can be edited only while the link is active or expired, before the TIS is submitted."}
             onClick={() => navigate({ screen: "create-invite", itemId: invite.id })}
           >
             Edit Invite

@@ -98,6 +98,8 @@ export type FilterField =
       placeholder: string;
       value?: string;
       options?: { value: string; label: string }[];
+      /** Makes the dropdown controlled, for pages that filter on it. */
+      onChange?: (value: string) => void;
     }
   | { kind: "text"; label: string; labelAccent?: string; placeholder: string }
   | { kind: "date-range"; label: string; labelAccent?: string }
@@ -126,8 +128,18 @@ function FieldLabel({ label, labelAccent }: { label: string; labelAccent?: strin
   );
 }
 
-function SelectField({ placeholder }: { placeholder: string }) {
-  return <Select size="sm" options={DUMMY_OPTIONS} placeholder={placeholder} />;
+/** The field's own options when it has them, else the dummy 1-10 list. */
+function SelectField({ field }: { field: Extract<FilterField, { kind: "select" }> }) {
+  return (
+    <Select
+      size="sm"
+      options={field.options ?? DUMMY_OPTIONS}
+      placeholder={field.placeholder}
+      value={field.value}
+      onChange={field.onChange}
+      aria-label={field.label}
+    />
+  );
 }
 
 function TextField({ placeholder }: { placeholder: string }) {
@@ -230,7 +242,7 @@ export default function FilterBar({
             >
               {showLabels && <FieldLabel label={field.label} labelAccent={field.labelAccent} />}
               {field.kind === "select" && (
-                <SelectField placeholder={field.placeholder} />
+                <SelectField field={field} />
               )}
               {field.kind === "text" && (
                 <TextField placeholder={field.placeholder} />
@@ -270,7 +282,7 @@ export default function FilterBar({
             >
               {showLabels && <FieldLabel label={field.label} labelAccent={field.labelAccent} />}
               {field.kind === "select" && (
-                <SelectField placeholder={field.placeholder} />
+                <SelectField field={field} />
               )}
               {field.kind === "text" && (
                 <TextField placeholder={field.placeholder} />
@@ -321,7 +333,7 @@ export default function FilterBar({
             >
               {showLabels && <FieldLabel label={field.label} labelAccent={field.labelAccent} />}
               {field.kind === "select" && (
-                <SelectField placeholder={field.placeholder} />
+                <SelectField field={field} />
               )}
               {field.kind === "text" && (
                 <TextField placeholder={field.placeholder} />

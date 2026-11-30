@@ -103,11 +103,14 @@ export default function InviteLinkCard({
       )}
       {state === "expired" && (
         <>
-          <Button variant="primary" size="sm" className="w-full" onClick={onRegenerate}>
+          {/* The seller reviews and edits the details first (Edit Invite), then resends. */}
+          <Button variant="primary" size="sm" className="w-full" disabled={!invite.edited} onClick={onRegenerate}>
             Regenerate and Resend
           </Button>
           <p className="m-0 w-full rounded-lg bg-warning-50 px-3 py-2 text-xs text-warning-700">
-            Expired {invite.expires}. Regenerate to send the client a new link and QR code.
+            {invite.edited
+              ? "Details updated. Regenerate to send the client a new link and QR code."
+              : `Expired ${invite.expires}. Edit the invite first, then regenerate to send the client a new link and QR code.`}
           </p>
         </>
       )}

@@ -295,6 +295,16 @@ export function EyeIcon({ className }: IconProps) {
   );
 }
 
+/** Minus in a circle (lucide circle-minus): Deactivate. */
+export function MinusCircleIcon({ className }: IconProps) {
+  return (
+    <svg className={className} {...lucideProps}>
+      <circle cx="12" cy="12" r="10" />
+      <path d="M8 12h8" />
+    </svg>
+  );
+}
+
 export function SendIcon({ className }: IconProps) {
   return (
     <svg className={className} {...lucideProps}>
