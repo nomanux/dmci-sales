@@ -9,15 +9,6 @@ import { inviteUrl, saveInvite } from "../invite";
 import { sendMail } from "../apply/tisData";
 import { toIsoDate } from "./dates";
 import backChevron from "../assets/icons/back-chevron.svg";
-import homeSmileIcon from "../assets/icons/home-smile.svg";
-import buildingIcon from "../assets/icons/building-07.svg";
-import userSquareIcon from "../assets/icons/user-square.svg";
-
-const TYPE_ICON: Record<AppType, string> = {
-  rto: homeSmileIcon,
-  "lease-dmci": buildingIcon,
-  "lease-non-dmci": userSquareIcon,
-};
 
 /**
  * Create Application Link at /mydmci/admin/create-link, opened from
@@ -26,15 +17,19 @@ const TYPE_ICON: Record<AppType, string> = {
  *
  * Generate and Send checks the required fields, then shows the Link Created
  * card (QR, link, Copy Link) beside the form.
+ *
+ * The form matches the seller portal's Create Client Invite
+ * (src/CreateInvitePage.tsx): same type cards, fields, order and hints.
+ * The link is created for the signed-in user, so there is no seller field.
  */
 
 type AppType = "rto" | "lease-dmci" | "lease-non-dmci";
 
-/** availableTo: which roles create this type (Admin wireframe 2c). */
-const APP_TYPES: { key: AppType; title: string; sub: string; availableTo: string }[] = [
-  { key: "rto", title: "Rent-To-Own", sub: "DMCI owned", availableTo: "Seller, Property Advisor" },
-  { key: "lease-dmci", title: "Regular Leasing", sub: "DMCI owned", availableTo: "Property Advisor, Leasing" },
-  { key: "lease-non-dmci", title: "Regular Leasing", sub: "non-DMCI owned (enrolled)", availableTo: "Leasing" },
+const APP_TYPES: { key: AppType; title: string; sub: string; hidden?: boolean }[] = [
+  { key: "rto", title: "Rent-To-Own", sub: "DMCI owned" },
+  { key: "lease-dmci", title: "Regular Leasing", sub: "DMCI owned" },
+  // Hidden, as in the seller portal; set hidden to false to offer it again.
+  { key: "lease-non-dmci", title: "Regular Leasing", sub: "non-DMCI owned (enrolled)", hidden: true },
 ];
 
 // Sample options until the form is wired to D365.
@@ -53,16 +48,9 @@ const ROLES_FOR: Record<AppType, Role[]> = {
   "lease-dmci": ["Property Advisor", "Leasing"],
   "lease-non-dmci": ["Leasing"],
 };
-/** Field label: who is tied to the application for this type. */
-const SELLER_LABEL: Record<AppType, string> = {
-  rto: "Seller / Property Advisor",
-  "lease-dmci": "Property Advisor / Leasing",
-  "lease-non-dmci": "Leasing Officer",
-};
 const staffOptions = (type: AppType) =>
   STAFF.filter((s) => ROLES_FOR[type].includes(s.role)).map((s) => ({ value: s.name, label: `${s.name} (${s.role})` }));
 const PROJECTS = opts(["Allegra Garden Place", "Alder Residences", "Satori Residences", "Sonora Garden Residences"]);
-const FLOORS = opts(["5th Floor", "8th Floor", "12th Floor", "18th Floor", "22nd Floor"]);
 /** DMCI owned units (RTO and Regular Leasing: DMCI owned) and enrolled units (non-DMCI owned). */
 const DMCI_UNITS = ["AGP-00A-C-22023", "AGP-00A-C-22024", "AGP-00B-C-18011", "AGP-00B-C-18015"];
 const ENROLLED_UNITS = ["AGP-00C-E-09012", "AGP-00C-E-15020"];
@@ -79,13 +67,14 @@ const UNIT_TYPES: Record<string, string> = {
 const PARKING = opts(["P1-014", "P1-022", "P2-031"]);
 const DRESS_UP = opts(["Bare", "Semi-furnished", "Fully furnished"]);
 const LEASE_TERMS = opts(["12 months", "24 months", "36 months", "60 months"]);
+const PAYMENT_TERMS = opts(["Monthly"]);
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-type FieldKey = "seller" | "project" | "floor" | "unit" | "parking" | "dressUp" | "leaseTerm" | "leaseRate" | "email";
+type FieldKey = "seller" | "project" | "unit" | "parking" | "dressUp" | "leaseTerm" | "leaseRate" | "paymentTerms" | "email";
 type FormState = Record<FieldKey, string>;
 
-const REQUIRED: FieldKey[] = ["seller", "project", "floor", "unit", "dressUp", "leaseTerm", "leaseRate", "email"];
+const REQUIRED: FieldKey[] = ["seller", "project", "unit", "dressUp", "leaseTerm", "leaseRate", "email"];
 
 /** "25,000" or "25000" -> 25000; NaN when not a number. */
 const parseRate = (v: string) => Number(v.replace(/,/g, "").trim());
@@ -121,41 +110,24 @@ function Field({
   );
 }
 
-/**
- * One application type tile. Filled grey with no border, so it never reads as
- * an input box; the selected tile gets a brand ring and a check mark.
- * A native radio keeps arrow-key and screen reader behaviour.
- */
-function TypeTile({ type, selected, onSelect }: { type: (typeof APP_TYPES)[number]; selected: boolean; onSelect: () => void }) {
+/** One application type card, styled like the seller portal's Create Client Invite. */
+function TypeCard({ type, selected, onSelect }: { type: (typeof APP_TYPES)[number]; selected: boolean; onSelect: () => void }) {
   return (
     <label
-      className={`relative flex min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-xl px-3.5 py-3 transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[#1448b3] ${
-        selected ? "bg-[#eef4ff] ring-2 ring-inset ring-[#1448b3]" : "bg-[#f5f5f6] hover:bg-[#eceef1]"
+      className={`flex cursor-pointer items-start gap-3 rounded-xl border border-solid px-4 py-3 transition-colors has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-[#1448b3]/15 ${
+        selected ? "border-[#1448b3] bg-[#eef4ff]" : "border-[#e9eaeb] bg-white hover:border-[#d5d7da]"
       }`}
     >
       <input type="radio" name="application-type" checked={selected} onChange={onSelect} className="sr-only" />
       <span
         aria-hidden
-        className={`flex size-10 shrink-0 items-center justify-center rounded-full ${selected ? "bg-white" : "bg-white/70"}`}
+        className={`mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full ${selected ? "bg-[#10398e]" : "border border-solid border-[#d5d7da] bg-white"}`}
       >
-        <img src={TYPE_ICON[type.key]} alt="" width={20} height={20} className={`block size-5 ${selected ? "" : "opacity-60"}`} />
+        {selected && <span className="size-2 rounded-full bg-white" />}
       </span>
-      <span className="flex min-w-0 flex-1 flex-col pr-6">
-        <span className={`text-sm leading-5 ${selected ? "font-semibold text-[#10398e]" : "font-medium text-[#181d27]"}`}>{type.title}</span>
-        <span className="text-xs leading-[18px] text-[#535862]">{type.sub}</span>
-        <span className="text-xs leading-[18px] text-[#85888e]">For {type.availableTo}</span>
-      </span>
-      <span
-        aria-hidden
-        className={`absolute right-3 top-3 flex size-5 items-center justify-center rounded-full ${
-          selected ? "bg-[#10398e]" : "border-[1.5px] border-solid border-[#c4c7cc] bg-white"
-        }`}
-      >
-        {selected && (
-          <svg viewBox="0 0 12 12" width="12" height="12" fill="none" className="block">
-            <path d="M2.5 6.2 5 8.5l4.5-5" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        )}
+      <span className="flex flex-col gap-1">
+        <span className={`text-base leading-6 ${selected ? "font-semibold text-[#181d27]" : "text-[#414651]"}`}>{type.title}</span>
+        <span className="text-xs leading-[18px] text-[#717680]">{type.sub}</span>
       </span>
     </label>
   );
@@ -232,12 +204,12 @@ export default function CreateLinkPage() {
   const [form, setForm] = useState<FormState>({
     seller: STAFF[0].name,
     project: "",
-    floor: "",
     unit: "",
     parking: "",
     dressUp: "",
     leaseTerm: "",
     leaseRate: "",
+    paymentTerms: "Monthly",
     email: "",
   });
   const [attempted, setAttempted] = useState(false);
@@ -275,13 +247,15 @@ export default function CreateLinkPage() {
       seller: form.seller,
       email: form.email.trim(),
       project: form.project,
-      floor: form.floor,
+      // Floor is no longer asked (wireframe 2c); the unit carries it.
+      floor: "",
       unit: form.unit,
       parking: form.parking,
       dressUp: form.dressUp,
       leaseTerm: form.leaseTerm,
       leaseRate: parseRate(form.leaseRate),
       unitType: UNIT_TYPES[form.unit] ?? "",
+      paymentTerms: form.paymentTerms || "Monthly",
       sentOn: toIsoDate(new Date()),
       expires: toIsoDate(expires),
     });
@@ -319,20 +293,50 @@ export default function CreateLinkPage() {
           <section className="flex w-full min-w-0 flex-1 flex-col rounded-xl border border-solid border-[#e9eaeb] bg-white">
             <CardHeader title="New Application Link" />
             <div className="flex flex-col gap-4 p-4">
-              <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
+              <fieldset className="m-0 flex flex-col gap-1.5 border-0 p-0">
                 <legend className="mb-1.5 p-0 text-sm font-medium leading-5 text-[#414651]">Application Type</legend>
-                <div className="flex flex-col gap-3 md:flex-row">
-                  {APP_TYPES.map((t) => (
-                    <TypeTile key={t.key} type={t} selected={appType === t.key} onSelect={() => changeType(t.key)} />
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+                  {APP_TYPES.filter((t) => !t.hidden).map((t) => (
+                    <TypeCard key={t.key} type={t} selected={appType === t.key} onSelect={() => changeType(t.key)} />
                   ))}
                 </div>
               </fieldset>
 
-              <div aria-hidden className="h-px bg-[#e9eaeb]" />
-
-              <div className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2 xl:grid-cols-3">
-                <Field label={SELLER_LABEL[appType]} required hint="Defaults to you" error={err("seller")}>
-                  <Select size="md" aria-label={SELLER_LABEL[appType]} options={staffOptions(appType)} value={form.seller} onChange={set("seller")} />
+              {/* Same fields and order as the seller portal's Create Client Invite (wireframe 2c + Payment Terms). */}
+              <div className="grid grid-cols-1 gap-x-5 gap-y-4 md:grid-cols-2">
+                <Field label="Project" required error={err("project")}>
+                  <Select size="md" aria-label="Project" options={PROJECTS} value={form.project} onChange={set("project")} />
+                </Field>
+                <Field
+                  label="Unit"
+                  required
+                  hint="Available units only"
+                  error={err("unit")}
+                >
+                  <Select size="md" aria-label="Unit" options={unitOptions(appType)} value={form.unit} onChange={set("unit")} />
+                </Field>
+                <Field label="Lease Term" required hint={appType === "rto" ? "From the RTO term list" : "From the leasing term list"} error={err("leaseTerm")}>
+                  <Select size="md" aria-label="Lease Term" options={LEASE_TERMS} value={form.leaseTerm} onChange={set("leaseTerm")} />
+                </Field>
+                <Field label="Lease Rate" required hint="PHP per month" error={err("leaseRate")}>
+                  <Input
+                    size="md"
+                    className="[&_.input-field]:!bg-white"
+                    inputMode="decimal"
+                    aria-label="Lease Rate"
+                    placeholder="PHP 25,000"
+                    value={form.leaseRate}
+                    onChange={(e) => set("leaseRate")(e.target.value)}
+                  />
+                </Field>
+                <Field label="Payment Terms" hint="Monthly only in the MVP">
+                  <Select size="md" aria-label="Payment Terms" options={PAYMENT_TERMS} value={form.paymentTerms} onChange={set("paymentTerms")} />
+                </Field>
+                <Field label="Parking Slot No. (Optional)">
+                  <Select size="md" aria-label="Parking Slot No." options={PARKING} value={form.parking} onChange={set("parking")} />
+                </Field>
+                <Field label="Unit Dress-up" required error={err("dressUp")}>
+                  <Select size="md" aria-label="Unit Dress-up" options={DRESS_UP} value={form.dressUp} onChange={set("dressUp")} />
                 </Field>
                 <Field label="Client Email" required hint="The link is sent here" error={err("email")}>
                   <Input
@@ -344,46 +348,6 @@ export default function CreateLinkPage() {
                     placeholder="client@example.com"
                     value={form.email}
                     onChange={(e) => set("email")(e.target.value)}
-                  />
-                </Field>
-                <Field label="Project" required error={err("project")}>
-                  <Select size="md" aria-label="Project" options={PROJECTS} value={form.project} onChange={set("project")} />
-                </Field>
-                <Field label="Floor" required error={err("floor")}>
-                  <Select size="md" aria-label="Floor" options={FLOORS} value={form.floor} onChange={set("floor")} />
-                </Field>
-                <Field
-                  label="Unit"
-                  required
-                  hint={
-                    form.unit && UNIT_TYPES[form.unit]
-                      ? `Type of unit: ${UNIT_TYPES[form.unit]}`
-                      : appType === "lease-non-dmci"
-                        ? "Available enrolled units only"
-                        : "Available DMCI owned units only"
-                  }
-                  error={err("unit")}
-                >
-                  <Select size="md" aria-label="Unit" options={unitOptions(appType)} value={form.unit} onChange={set("unit")} />
-                </Field>
-                <Field label="Parking Slot No.">
-                  <Select size="md" aria-label="Parking Slot No." options={PARKING} value={form.parking} onChange={set("parking")} />
-                </Field>
-                <Field label="Unit Dress-up" required error={err("dressUp")}>
-                  <Select size="md" aria-label="Unit Dress-up" options={DRESS_UP} value={form.dressUp} onChange={set("dressUp")} />
-                </Field>
-                <Field label="Lease Term" required hint={appType === "rto" ? "From the RTO term list" : "From the leasing term list"} error={err("leaseTerm")}>
-                  <Select size="md" aria-label="Lease Term" options={LEASE_TERMS} value={form.leaseTerm} onChange={set("leaseTerm")} />
-                </Field>
-                <Field label="Lease Rate (PHP / month)" required hint="Reservation (advance rental) is 1 month" error={err("leaseRate")}>
-                  <Input
-                    size="md"
-                    className="[&_.input-field]:!bg-white"
-                    inputMode="decimal"
-                    aria-label="Lease Rate (PHP per month)"
-                    placeholder="25,000"
-                    value={form.leaseRate}
-                    onChange={(e) => set("leaseRate")(e.target.value)}
                   />
                 </Field>
               </div>

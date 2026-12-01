@@ -1,5 +1,6 @@
 import { navigate } from "../router";
 import { isExpired, loadInvite, longDate, programName } from "../invite";
+import { existingProfile, loadDraft, saveDraft } from "./tisData";
 import { Logo, primaryBtn, secondaryBtn } from "./ApplyLayout";
 import propertyPhoto from "../assets/invite-property.png";
 
@@ -11,6 +12,21 @@ export default function ApplyLandingPage({ code }: { code: string }) {
   const invite = loadInvite(code);
   const expired = isExpired(invite);
   const program = `Residential ${programName(invite.type)}`;
+
+  /**
+   * Both buttons start the TIS at the Privacy Policy step. "Sign In" marks an
+   * existing customer (signed in through the portal's own sign-in), so the TIS
+   * starts from their account details and there is no password setup after payment.
+   */
+  function start(existing: boolean) {
+    const draft = loadDraft(code);
+    saveDraft(code, {
+      ...draft,
+      existing,
+      idFileName: existing ? existingProfile(invite.email).idFileName : draft.existing ? null : draft.idFileName,
+    });
+    navigate(`apply/${code}/privacy`);
+  }
 
   return (
     <div className="flex min-h-screen flex-col bg-[#f9fafb] font-sans">
@@ -52,10 +68,10 @@ export default function ApplyLandingPage({ code }: { code: string }) {
             </p>
           ) : (
             <div className="flex flex-col gap-3">
-              <button type="button" onClick={() => navigate("dashboard")} className={`${primaryBtn} h-11 w-full`}>
+              <button type="button" onClick={() => start(true)} className={`${primaryBtn} h-11 w-full`}>
                 I have a myDMCIHomes account: Sign In
               </button>
-              <button type="button" onClick={() => navigate(`apply/${code}/privacy`)} className={`${secondaryBtn} h-11 w-full`}>
+              <button type="button" onClick={() => start(false)} className={`${secondaryBtn} h-11 w-full`}>
                 I am a new client: Start my application
               </button>
             </div>

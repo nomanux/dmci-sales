@@ -3,10 +3,8 @@ import Layout from "./Layout";
 import Button from "./Button";
 import Select from "./Select";
 import Input from "./Input";
-import DatePicker from "./DatePicker";
 import { CheckCircleIcon, ChevronLeftIcon, XIcon } from "./icons";
 import { useNavigation } from "./NavigationContext";
-import InviteSidebar from "./InviteSidebar";
 import InviteLinkCard from "./InviteLinkCard";
 import { INVITES, saveInvite, updateInviteDetails, type Invite, type InviteType } from "./invitesData";
 
@@ -31,7 +29,6 @@ const APP_TYPES: { key: AppType; title: string; sub: string; hidden?: boolean }[
 // Sample options until the form is wired to D365.
 const opts = (values: string[]) => values.map((v) => ({ value: v, label: v }));
 const PROJECTS = opts(["Tower A Residences", "Allegra Garden Place", "Alder Residences", "Satori Residences"]);
-const FLOORS = opts(["5F", "8F", "12F", "18F", "22F"]);
 const DMCI_UNITS = opts(["Unit 1204 · 1 Bedroom", "Unit 1205 · 2 Bedroom", "Unit 1801 · Studio"]);
 const ENROLLED_UNITS = opts(["Unit 0912 · Studio", "Unit 1520 · 2 Bedroom"]);
 const PARKING = opts(["P-105", "P-114", "P-231"]);
@@ -41,26 +38,29 @@ const PAYMENT_TERMS = opts(["Monthly"]);
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-type FieldKey = "project" | "floor" | "unit" | "parking" | "dressUp" | "leaseTerm" | "paymentTerms" | "startDate" | "email";
+type FieldKey = "project" | "unit" | "parking" | "dressUp" | "leaseTerm" | "leaseRate" | "paymentTerms" | "email";
 type FormState = Record<FieldKey, string>;
-const REQUIRED: FieldKey[] = ["project", "floor", "unit", "startDate", "email"];
-const EMPTY: FormState = { project: "", floor: "", unit: "", parking: "", dressUp: "", leaseTerm: "", paymentTerms: "", startDate: "", email: "" };
+/**
+ * Fields follow the client's wireframe 2c "Create application link": project, unit
+ * (Available only), lease term, lease rate, parking slot no., unit dress up, client email.
+ * Plus Payment Terms (Monthly only in the MVP). No floor or lease start date (the start date comes later with the D365 lease contract).
+ */
+const REQUIRED: FieldKey[] = ["project", "unit", "dressUp", "leaseTerm", "leaseRate", "email"];
+const EMPTY: FormState = { project: "", unit: "", parking: "", dressUp: "", leaseTerm: "", leaseRate: "", paymentTerms: "Monthly", email: "" };
 
 const APP_TYPE_FOR: Record<InviteType, AppType> = { RTO: "rto", "Leasing: DMCI owned": "lease-dmci", "Leasing: non-DMCI owned": "lease-non-dmci" };
 const INVITE_TYPE_FOR: Record<AppType, InviteType> = { rto: "RTO", "lease-dmci": "Leasing: DMCI owned", "lease-non-dmci": "Leasing: non-DMCI owned" };
 
 /** Edit Invite: the form starts from the invite's saved values. */
 function formFrom(invite: Invite): FormState {
-  const [m, d, y] = invite.startDate.split("/");
   return {
     project: invite.project,
-    floor: invite.floor,
     unit: invite.unit,
-    parking: invite.parking,
+    parking: invite.parking === "None" ? "" : invite.parking,
     dressUp: invite.dressUp,
     leaseTerm: invite.leaseTerm,
-    paymentTerms: invite.paymentTerms,
-    startDate: y && m && d ? `${y}-${m}-${d}` : "",
+    leaseRate: invite.leaseRate,
+    paymentTerms: invite.paymentTerms || "Monthly",
     email: invite.email,
   };
 }
@@ -100,6 +100,7 @@ export default function CreateInvitePage() {
   const errors = useMemo(() => {
     const e: Partial<Record<FieldKey, string>> = {};
     for (const key of REQUIRED) if (!form[key].trim()) e[key] = "Required";
+    if (form.leaseRate.trim() && !(Number(form.leaseRate.replace(/[^\d.]/g, "")) > 0)) e.leaseRate = "Enter the monthly rate";
     if (form.email.trim() && !EMAIL_RE.test(form.email.trim())) e.email = "Enter a valid email";
     return e;
   }, [form]);
@@ -108,19 +109,20 @@ export default function CreateInvitePage() {
   function generate() {
     setAttempted(true);
     if (Object.keys(errors).length > 0) return;
-    const [y, m, d] = form.startDate.split("-");
     const details = {
       email: form.email.trim(),
       type: INVITE_TYPE_FOR[appType],
       unit: form.unit,
-      leaseRate: editing?.leaseRate ?? "PHP 25,000",
+      leaseRate: /^php/i.test(form.leaseRate.trim()) ? form.leaseRate.trim() : `PHP ${form.leaseRate.trim()}`,
       project: form.project,
-      floor: form.floor,
+      // Not asked any more (wireframe 2c); an edited invite keeps what it had.
+      floor: editing?.floor ?? "",
       parking: form.parking || "None",
-      dressUp: form.dressUp || "Bare",
-      leaseTerm: form.leaseTerm || "12 months",
+      dressUp: form.dressUp,
+      leaseTerm: form.leaseTerm,
       paymentTerms: form.paymentTerms || "Monthly",
-      startDate: `${m}/${d}/${y}`,
+      // Not asked on the form (hidden); an edited invite keeps whatever it had.
+      startDate: editing?.startDate ?? "",
     };
     // An expired invite is edited first and resent from Invite Details (Regenerate and Resend).
     if (editingExpired) {
@@ -157,7 +159,7 @@ export default function CreateInvitePage() {
           </div>
 
           {/* Editing: no sidebar, the form takes the full width. */}
-          <div className={`grid grid-cols-1 items-start gap-5 ${editing ? "" : "lg:grid-cols-[minmax(0,1fr)_320px]"}`}>
+          <div className="grid grid-cols-1 items-start gap-5">
             {/* Form */}
             <section className="card overflow-hidden">
               <h2 className="border-b border-gray-200 px-5 py-3 text-base font-semibold text-gray-900">Invitation Details</h2>
@@ -200,14 +202,11 @@ export default function CreateInvitePage() {
                   </div>
                 </fieldset>
 
-                <div className="grid grid-cols-1 gap-x-5 gap-y-4 md:grid-cols-3">
+                <div className="grid grid-cols-1 gap-x-5 gap-y-4 md:grid-cols-2">
                   <Field label="Project" required error={err("project")}>
                     <Select size="md" aria-label="Project" placeholder="Select one" options={withValue(PROJECTS, form.project)} value={form.project} onChange={set("project")} />
                   </Field>
-                  <Field label="Floor" required error={err("floor")}>
-                    <Select size="md" aria-label="Floor" placeholder="Select one" options={withValue(FLOORS, form.floor)} value={form.floor} onChange={set("floor")} />
-                  </Field>
-                  <Field label="Unit" required hint="Units flagged for lease only" error={err("unit")}>
+                  <Field label="Unit" required hint="Available units only" error={err("unit")}>
                     <Select
                       size="md"
                       aria-label="Unit"
@@ -217,22 +216,30 @@ export default function CreateInvitePage() {
                       onChange={set("unit")}
                     />
                   </Field>
-                  <Field label="Parking Slot (Optional)">
-                    <Select size="md" aria-label="Parking Slot" placeholder="Select one" options={withValue(PARKING, form.parking)} value={form.parking} onChange={set("parking")} />
+                  <Field label="Lease Term" required hint={appType === "rto" ? "From the RTO term list" : "From the leasing term list"} error={err("leaseTerm")}>
+                    <Select size="md" aria-label="Lease Term" placeholder="Select one" options={withValue(LEASE_TERMS, form.leaseTerm)} value={form.leaseTerm} onChange={set("leaseTerm")} />
                   </Field>
-                  <Field label="Unit Dress-up">
+                  <Field label="Lease Rate" required hint="PHP per month" error={err("leaseRate")}>
+                    <Input
+                      size="md"
+                      inputMode="decimal"
+                      className="[&_.input-field]:!bg-white !bg-white"
+                      aria-label="Lease Rate"
+                      placeholder="PHP 25,000"
+                      value={form.leaseRate}
+                      onChange={(e) => set("leaseRate")(e.target.value)}
+                    />
+                  </Field>
+                  <Field label="Payment Terms" hint="Monthly only in the MVP">
+                    <Select size="md" aria-label="Payment Terms" placeholder="Select one" options={withValue(PAYMENT_TERMS, form.paymentTerms)} value={form.paymentTerms} onChange={set("paymentTerms")} />
+                  </Field>
+                  <Field label="Parking Slot No. (Optional)">
+                    <Select size="md" aria-label="Parking Slot No." placeholder="Select one" options={withValue(PARKING, form.parking)} value={form.parking} onChange={set("parking")} />
+                  </Field>
+                  <Field label="Unit Dress-up" required error={err("dressUp")}>
                     <Select size="md" aria-label="Unit Dress-up" placeholder="Select one" options={withValue(DRESS_UP, form.dressUp)} value={form.dressUp} onChange={set("dressUp")} />
                   </Field>
-                  <Field label="Lease Term" hint={appType === "rto" ? "From the RTO term list" : "From the leasing term list"}>
-                    <Select size="md" aria-label="Lease Term" placeholder="Select one" options={LEASE_TERMS} value={form.leaseTerm} onChange={set("leaseTerm")} />
-                  </Field>
-                  <Field label="Payment Terms" hint="Monthly only MVP">
-                    <Select size="md" aria-label="Payment Terms" placeholder="Select one" options={PAYMENT_TERMS} value={form.paymentTerms} onChange={set("paymentTerms")} />
-                  </Field>
-                  <Field label="Lease Start Date" required error={err("startDate")}>
-                    <DatePicker size="md" aria-label="Lease Start Date" placeholder="MM/DD/YYYY" value={form.startDate} onChange={set("startDate")} />
-                  </Field>
-                  <Field label="Client Email" required error={err("email")}>
+                  <Field label="Client Email" required hint="The link is sent here" error={err("email")}>
                     <Input
                       size="md"
                       type="email"
@@ -248,8 +255,6 @@ export default function CreateInvitePage() {
               </div>
             </section>
 
-            {/* Read-only rates and the link rules, only when creating. */}
-            {!editing && <InviteSidebar />}
           </div>
         </div>
 

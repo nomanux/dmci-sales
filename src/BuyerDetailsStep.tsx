@@ -291,6 +291,19 @@ function Field({
   );
 }
 
+/**
+ * Starting values for the primary person's fields, keyed by field label, one map
+ * per section (labels such as "Country" repeat across sections). MyDMCI uses it
+ * for an existing customer who signed in. Fields read it once as their default.
+ */
+export interface DetailsPrefill {
+  personal?: Record<string, string>;
+  birthPlace?: Record<string, string>;
+  contact?: Record<string, string>;
+}
+const PrefillContext = createContext<Record<string, string> | undefined>(undefined);
+const usePrefill = (label: string) => useContext(PrefillContext)?.[label];
+
 function TextField({
   label,
   required = false,
@@ -303,9 +316,10 @@ function TextField({
   hint?: string;
   className?: string;
 } & Omit<InputHTMLAttributes<HTMLInputElement>, "size" | "className">) {
+  const prefilled = usePrefill(label);
   return (
     <Field label={label} required={required} hint={hint} className={className}>
-      <Input size="sm" aria-label={label} {...inputProps} />
+      <Input size="sm" aria-label={label} defaultValue={inputProps.value === undefined ? prefilled : undefined} {...inputProps} />
     </Field>
   );
 }
@@ -331,6 +345,7 @@ function SelectField({
   onChange?: (value: string) => void;
   disabled?: boolean;
 }) {
+  const prefilled = usePrefill(label);
   return (
     <Field label={label} required={required} hint={hint} className={className}>
       <Select
@@ -338,6 +353,7 @@ function SelectField({
         aria-label={label}
         options={options}
         placeholder={placeholder}
+        defaultValue={value === undefined ? prefilled : undefined}
         value={value}
         onChange={onChange}
         disabled={disabled}
@@ -408,6 +424,7 @@ function PhoneField({
   required?: boolean;
 }) {
   const [countryCode, setCountryCode] = useState(PHONE_COUNTRIES[0].code);
+  const prefilled = usePrefill(label);
   const country =
     PHONE_COUNTRIES.find((c) => c.code === countryCode) ?? PHONE_COUNTRIES[0];
 
@@ -442,6 +459,7 @@ function PhoneField({
             size="sm"
             type="tel"
             aria-label={label}
+            defaultValue={prefilled}
             placeholder={country.placeholder}
           />
         </div>
@@ -793,11 +811,13 @@ const NAME_FIELDS: PersonalFieldKey[] = [
 
 function MiddleNameField() {
   const [noMiddleName, setNoMiddleName] = useState(false);
+  const prefilled = usePrefill("Middle Name");
   return (
     <Field label="Middle Name">
       <Input
         size="sm"
         aria-label="Middle Name"
+        defaultValue={prefilled}
         placeholder="Enter middle name"
         disabled={noMiddleName}
       />
@@ -1759,10 +1779,13 @@ const AWARENESS_SOURCES = [
 
 export default function BuyerDetailsStep({
   variant = "buyer",
+  prefill,
 }: {
   /** "lessee": the MyDMCI lease form — no client type, mailing source, reason,
    *  awareness, representative or PEP parts, and co-buyers become co-lessees. */
   variant?: "buyer" | "lessee";
+  /** Existing customer: start the primary person's details from their account. */
+  prefill?: DetailsPrefill;
 } = {}) {
   const lessee = variant === "lessee";
   const [clientType, setClientType] = useState<"individual" | "company">(
@@ -1770,9 +1793,9 @@ export default function BuyerDetailsStep({
   );
   // Optional parts (spouse, co-buyers, representative, PEP) start hidden and
   // appear only once the buyer chooses Married / Yes / Add Co-buyer.
-  const [civilStatus, setCivilStatus] = useState<string>();
+  const [civilStatus, setCivilStatus] = useState<string | undefined>(prefill?.personal?.["Civil Status"]);
   // A buyer under 18 needs a guardian (shown just before the co-buyers).
-  const [dob, setDob] = useState<string>();
+  const [dob, setDob] = useState<string | undefined>(prefill?.personal?.["Date of Birth"]);
   const [ownership, setOwnership] = useState<string>();
   const [mailingSource, setMailingSource] = useState("primary");
   const [mailingAddress, setMailingAddress] = useState("home");
@@ -1850,6 +1873,12 @@ export default function BuyerDetailsStep({
       )}
 
       <div className={`px-4 md:px-8 pb-6 flex flex-col gap-8 ${lessee ? "pt-6" : ""}`}>
+        {prefill && (
+          <p className="m-0 rounded-lg border border-[#b2ccff] bg-[#eef4ff] px-4 py-3 text-sm leading-5 text-[#07389d]">
+            <span className="font-semibold">Filled in from your myDMCIHomes account.</span> Check your details and update anything
+            that has changed.
+          </p>
+        )}
         {/* Client Type Selection (sales only) */}
         {!lessee && (
         <div
@@ -1912,6 +1941,7 @@ export default function BuyerDetailsStep({
           {/* Personal Details */}
           <div className="flex flex-col gap-3">
             <SectionHeading title="Personal Details" />
+            <PrefillContext.Provider value={prefill?.personal}>
             <PersonalDetailsFields
               fields={[
                 ...NAME_FIELDS,
@@ -1928,18 +1958,23 @@ export default function BuyerDetailsStep({
               onDobChange={setDob}
               nationalityHint
             />
+            </PrefillContext.Provider>
           </div>
           <Divider />
 
           <div className="flex flex-col gap-3">
             <SectionHeading title="Birth Place Information" />
-            <BirthPlaceFields />
+            <PrefillContext.Provider value={prefill?.birthPlace}>
+              <BirthPlaceFields />
+            </PrefillContext.Provider>
           </div>
           <Divider />
 
           <div className="flex flex-col gap-3">
             <SectionHeading title="Contact Information" />
-            <ContactFields />
+            <PrefillContext.Provider value={prefill?.contact}>
+              <ContactFields />
+            </PrefillContext.Provider>
           </div>
           <Divider />
 

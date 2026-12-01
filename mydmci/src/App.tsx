@@ -18,6 +18,7 @@ import SubmittedPage from "./apply/SubmittedPage";
 import ReservationStubPage from "./apply/ReservationStubPage";
 import PaymentPage from "./apply/PaymentPage";
 import PaymentSuccessPage from "./apply/PaymentSuccessPage";
+import PaymentReceiptDocument from "./apply/PaymentReceiptDocument";
 import AccountSetupPage from "./apply/AccountSetupPage";
 import ApplicationsPage from "./portal/ApplicationsPage";
 import ApplicationDetailPage, { type DetailTab } from "./portal/ApplicationDetailPage";
@@ -33,7 +34,8 @@ import ApplicationDetailPage, { type DetailTab } from "./portal/ApplicationDetai
  *   apply/:code/submitted            After submit (TIS email sent to the mail page)
  *   reservation/:code                Reservation Agreement (RAFormV4, system layout)
  *   payment/:code                    Reservation payment (choose type and gateway)
- *   payment/:code/success            After payment (set-up-account email sent)
+ *   payment/:code/success            After payment: online receipt, or manual "submitted for confirmation"
+ *   payment/:code/receipt            The downloadable receipt document (online payment); opens the print dialog
  *   account/:code/setup              Set up your myDMCIHomes account (password), then dashboard
  *
  * Lessee portal
@@ -63,7 +65,7 @@ export default function App() {
   const applyPage = route.match(/^apply\/([^/]+)\/(privacy|submitted)$/);
   const tisStep = route.match(/^apply\/([^/]+)\/form\/([1-5])$/);
   const reservation = route.match(/^reservation\/([^/]+)$/);
-  const payment = route.match(/^payment\/([^/]+)(\/success)?$/);
+  const payment = route.match(/^payment\/([^/]+)(\/success|\/receipt)?$/);
   const accountSetup = route.match(/^account\/([^/]+)\/setup$/);
   const known =
     route === "mail" ||
@@ -97,6 +99,7 @@ export default function App() {
   if (applyPage?.[2] === "submitted") return <SubmittedPage code={applyPage[1]} />;
   if (tisStep) return <TisFormPage key={tisStep[2]} code={tisStep[1]} step={Number(tisStep[2])} />;
   if (reservation) return <ReservationStubPage code={reservation[1]} />;
+  if (payment?.[2] === "/receipt") return <PaymentReceiptDocument code={payment[1]} />;
   if (payment) return payment[2] ? <PaymentSuccessPage code={payment[1]} /> : <PaymentPage code={payment[1]} />;
   if (accountSetup) return <AccountSetupPage code={accountSetup[1]} />;
   if (route === "dashboard") return <DashboardPage />;

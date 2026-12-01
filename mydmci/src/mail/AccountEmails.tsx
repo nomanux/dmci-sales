@@ -10,11 +10,13 @@ import divider from "../assets/icons/email-divider.svg";
  * Emails sent after the reservation payment:
  *   AccountSetupEmail:   Figma "After Successful Reservation Payment_Set myDMCI Account" 163823:92269
  *   AccountCreatedEmail: Figma "onboarding email template" 163904:136911
+ * And after a manual payment is submitted:
+ *   ManualPaymentSubmittedEmail: Figma "Manual payment request submitted — Pending Treasury verification" 163904:136066
  */
 
 const CLIENT_FIRST_NAME = "John";
 
-function EmailFrame({ children, year }: { children: ReactNode; year: string }) {
+function EmailFrame({ children, year, footerNote }: { children: ReactNode; year: string; footerNote?: string }) {
   return (
     <article className="mx-auto w-full max-w-[640px] bg-white p-4 font-sans sm:p-8">
       <header className="p-6">
@@ -27,8 +29,8 @@ function EmailFrame({ children, year }: { children: ReactNode; year: string }) {
       <footer className="flex flex-col items-center gap-8 px-6 py-8 text-center text-sm leading-5 text-[#535862]">
         <img src={divider} alt="" width={528} height={1} className="block h-px w-full" />
         <p className="m-0">
-          You are receiving this mail because you registered to join the myDMCIHomes platform as a user or a creator. This also shows
-          that you agree to our Terms of use and Privacy Policies.
+          {footerNote ??
+            "You are receiving this mail because you registered to join the myDMCIHomes platform as a user or a creator. This also shows that you agree to our Terms of use and Privacy Policies."}
         </p>
         <p className="m-0">© {year} myDMCIHomes. All rights reserved.</p>
       </footer>
@@ -147,6 +149,56 @@ export function AccountCreatedEmail({ invite, sentOn }: { invite: Invite; sentOn
           <span className="font-medium text-[#07389d]">myDMCIHomes Team</span>
         </p>
       </div>
+    </EmailFrame>
+  );
+}
+
+/** "Label: value" line in the manual payment email (Figma 163904:136066 colours). */
+function SubmissionLine({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <p className="m-0 text-base leading-6">
+      <span className="font-semibold text-[#07389d]">{label}:</span> <span className="font-medium text-[#374151]">{children}</span>
+    </p>
+  );
+}
+
+/** Sent as soon as a manual payment is submitted; Treasury has not confirmed it yet. */
+export function ManualPaymentSubmittedEmail({ invite, draft, sentOn }: { invite: Invite; draft: TisDraft; sentOn: string }) {
+  const p = draft.manualPayment;
+  const amount = p ? `PHP ${p.amount}` : "PHP 28,000.00";
+  return (
+    <EmailFrame
+      year={sentOn.slice(0, 4)}
+      footerNote="You are receiving this email because you submitted a manual payment request through the myDMCIHomes platform."
+    >
+      <div className="flex flex-col gap-4 text-[#4b5563]">
+        <p className="m-0 mb-1 text-xl font-medium leading-[30px] text-[#111827]">Hi {CLIENT_FIRST_NAME},</p>
+        <p className="m-0">Your manual payment request for the reservation fee has been submitted.</p>
+        <p className="m-0">
+          Treasury will verify your deposit, usually within 1–2 banking days. We’ll notify you by email and in-app once your payment is
+          confirmed.
+        </p>
+        <p className="m-0">This email acknowledges your submission only; your payment is not yet confirmed.</p>
+      </div>
+      <p className="m-0 text-[#4b5563]">Manual payment submission details:</p>
+      <div className="flex flex-col gap-4">
+        <SubmissionLine label="Client Name">John Doe</SubmissionLine>
+        <SubmissionLine label="Customer Account">B000208311</SubmissionLine>
+        <SubmissionLine label="Property">{invite.project}</SubmissionLine>
+        <SubmissionLine label="Unit">{invite.unit}</SubmissionLine>
+        <SubmissionLine label="Submitted Amount">{amount}</SubmissionLine>
+        <SubmissionLine label="Deposit Date">{p?.datePaid ? longDate(p.datePaid) : "—"}</SubmissionLine>
+        <SubmissionLine label="Bank / Payment Channel">{p?.channel ?? "Local Bank"}</SubmissionLine>
+        <SubmissionLine label="Bank Reference Number">{p?.referenceNo || "—"}</SubmissionLine>
+        <SubmissionLine label="Submission Reference">{p?.submissionRef ?? "—"}</SubmissionLine>
+        <SubmissionLine label="Submitted On">{longDate(p?.submittedOn ?? sentOn)}</SubmissionLine>
+        <SubmissionLine label="Status">Pending Treasury verification</SubmissionLine>
+      </div>
+      <p className="m-0 text-[#4b5563]">
+        Best Regards,
+        <br />
+        <span className="font-medium text-[#07389d]">myDMCIHomes Team</span>
+      </p>
     </EmailFrame>
   );
 }

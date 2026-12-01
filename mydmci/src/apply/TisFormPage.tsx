@@ -8,7 +8,7 @@ import IdentityStep from "./IdentityStep";
 import LeaseTermsStep from "./LeaseTermsStep";
 import HouseholdStep from "./HouseholdStep";
 import ReviewStep from "./ReviewStep";
-import { loadDraft, saveDraft, sendMail, todayIso, type TisDraft } from "./tisData";
+import { existingProfile, loadDraft, saveDraft, sendMail, todayIso, type TisDraft } from "./tisData";
 
 /**
  * /mydmci/apply/:code/form/:step: the client's Tenant Information Sheet, 5 steps.
@@ -92,7 +92,8 @@ export default function TisFormPage({ code, step }: { code: string; step: number
             {/* Lessee mode: lease wording, co-lessees, no buyer-only parts (reason, awareness, representative, PEP). */}
             {/* "system": the plain centred title the other TIS steps use, without the sales "2/9" ring. */}
             <StepHeaderStyleContext.Provider value="system">
-              <BuyerDetailsStep variant="lessee" />
+              {/* An existing customer who signed in starts from their account details. */}
+              <BuyerDetailsStep variant="lessee" prefill={draft.existing ? existingProfile(invite.email).details : undefined} />
             </StepHeaderStyleContext.Provider>
           </div>
         )}

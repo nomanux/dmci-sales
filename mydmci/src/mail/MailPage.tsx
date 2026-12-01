@@ -1,7 +1,7 @@
 import { useState } from "react";
 import InviteEmail from "./InviteEmail";
 import TisSubmittedEmail from "./TisSubmittedEmail";
-import { AccountCreatedEmail, AccountSetupEmail } from "./AccountEmails";
+import { AccountCreatedEmail, AccountSetupEmail, ManualPaymentSubmittedEmail } from "./AccountEmails";
 import { loadInvite, programName, type Invite } from "../invite";
 import { loadDraft, loadMailbox, type MailMessage } from "../apply/tisData";
 
@@ -47,6 +47,10 @@ const COPY: Record<MailMessage["kind"], { subject: string; preview: string }> = 
   "account-setup": {
     subject: "Set up your myDMCIHomes account",
     preview: "Next step: set up your myDMCIHomes account and create your password…",
+  },
+  "manual-payment-submitted": {
+    subject: "Manual payment submitted: pending Treasury verification",
+    preview: "Your manual payment request for the reservation fee has been submitted…",
   },
   "account-created": {
     subject: "Your myDMCIHomes account is ready",
@@ -197,6 +201,8 @@ export default function MailPage() {
                 <TisSubmittedEmail invite={invite} draft={loadDraft(invite.code)} />
               ) : shown.message.kind === "account-setup" ? (
                 <AccountSetupEmail invite={invite} draft={loadDraft(invite.code)} sentOn={shown.message.sentOn} />
+              ) : shown.message.kind === "manual-payment-submitted" ? (
+                <ManualPaymentSubmittedEmail invite={invite} draft={loadDraft(invite.code)} sentOn={shown.message.sentOn} />
               ) : (
                 <AccountCreatedEmail invite={invite} sentOn={shown.message.sentOn} />
               )}

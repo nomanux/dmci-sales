@@ -81,13 +81,12 @@ export default function InviteDetails() {
 
   const details: [string, string][] = [
     ["Project", invite.project],
-    ["Floor", invite.floor],
     ["Unit", invite.unit],
-    ["Parking Slot", invite.parking],
+    ["Lease Rate", invite.leaseRate],
+    ["Parking Slot No.", invite.parking],
     ["Unit Dress-up", invite.dressUp],
     ["Lease Term", invite.leaseTerm],
-    ["Payment Terms", invite.paymentTerms],
-    ["Lease Start Date", invite.startDate],
+    ["Payment Terms", invite.paymentTerms || "Monthly"],
     ["Client Email", invite.email],
   ];
 

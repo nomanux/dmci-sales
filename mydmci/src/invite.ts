@@ -18,6 +18,8 @@ export interface Invite {
   unit: string;
   /** Type of unit (Studio, 1 Bedroom ...), from the unit. Older saved invites may lack it. */
   unitType?: string;
+  /** "Monthly" (the only option in the MVP). Older saved invites may lack it. */
+  paymentTerms?: string;
   parking: string;
   dressUp: string;
   leaseTerm: string;
