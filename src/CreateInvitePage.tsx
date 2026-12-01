@@ -21,10 +21,11 @@ import { INVITES, saveInvite, updateInviteDetails, type Invite, type InviteType 
 
 type AppType = "rto" | "lease-dmci" | "lease-non-dmci";
 
-const APP_TYPES: { key: AppType; title: string; sub: string }[] = [
+const APP_TYPES: { key: AppType; title: string; sub: string; hidden?: boolean }[] = [
   { key: "rto", title: "Rent-To-Own", sub: "DMCI owned" },
   { key: "lease-dmci", title: "Regular Leasing", sub: "DMCI owned" },
-  { key: "lease-non-dmci", title: "Regular Leasing", sub: "non-DMCI owned (enrolled)" },
+  // Hidden for now; set hidden to false to offer it again.
+  { key: "lease-non-dmci", title: "Regular Leasing", sub: "non-DMCI owned (enrolled)", hidden: true },
 ];
 
 // Sample options until the form is wired to D365.
@@ -155,7 +156,8 @@ export default function CreateInvitePage() {
             <h1 className="text-lg font-semibold text-gray-900">{editing ? "Edit Client Invite" : "Create Client Invite"}</h1>
           </div>
 
-          <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
+          {/* Editing: no sidebar, the form takes the full width. */}
+          <div className={`grid grid-cols-1 items-start gap-5 ${editing ? "" : "lg:grid-cols-[minmax(0,1fr)_320px]"}`}>
             {/* Form */}
             <section className="card overflow-hidden">
               <h2 className="border-b border-gray-200 px-5 py-3 text-base font-semibold text-gray-900">Invitation Details</h2>
@@ -163,7 +165,7 @@ export default function CreateInvitePage() {
                 <fieldset className="m-0 flex flex-col gap-1.5 border-0 p-0">
                   <legend className="mb-1.5 p-0 text-sm font-medium text-gray-700">Application Type</legend>
                   <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-                    {APP_TYPES.map((t) => {
+                    {APP_TYPES.filter((t) => !t.hidden).map((t) => {
                       const on = appType === t.key;
                       return (
                         <label
@@ -246,8 +248,8 @@ export default function CreateInvitePage() {
               </div>
             </section>
 
-            {/* Read-only rates and the link rules */}
-            <InviteSidebar showRates={!editing} />
+            {/* Read-only rates and the link rules, only when creating. */}
+            {!editing && <InviteSidebar />}
           </div>
         </div>
 
