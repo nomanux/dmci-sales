@@ -9,14 +9,17 @@ import { inviteUrl, saveInvite } from "../invite";
 import { sendMail } from "../apply/tisData";
 import { toIsoDate } from "./dates";
 import backChevron from "../assets/icons/back-chevron.svg";
+import checkCircle from "../assets/icons/check-circle-success.svg";
+import xClose from "../assets/icons/x-close.svg";
 
 /**
  * Create Application Link at /mydmci/admin/create-link, opened from
  * "Create Link" on RTO Applications.
  * Figma: DMCI-SID-Portal, "RTO Application_Create Link" 163980:143111.
  *
- * Generate and Send checks the required fields, then shows the Link Created
- * card (QR, link, Copy Link) beside the form.
+ * Generate and Send checks the required fields, then shows the "Invitation
+ * Sent Successfully" popup (QR, link, Copy Link, View Email), the same as the
+ * seller portal's Create Client Invite (src/CreateInvitePage.tsx).
  *
  * The form matches the seller portal's Create Client Invite
  * (src/CreateInvitePage.tsx): same type cards, fields, order and hints.
@@ -142,30 +145,58 @@ function CardHeader({ title, children }: { title: string; children?: ReactNode }
   );
 }
 
-function LinkCreatedCard({ link, email, expires }: { link: string; email: string; expires: string }) {
+/** The popup after Generate and Send, matching the seller portal's sent popup. */
+function LinkSentDialog({
+  link,
+  email,
+  expires,
+  onClose,
+  onCreateAnother,
+}: {
+  link: string;
+  email: string;
+  expires: string;
+  onClose: () => void;
+  onCreateAnother: () => void;
+}) {
   const [copied, setCopied] = useState(false);
   const url = `https://${link}`;
   return (
-    <section className="flex w-full flex-col rounded-xl border border-solid border-[#e9eaeb] bg-white lg:w-80 lg:shrink-0">
-      <CardHeader title="Link Created">
-        <span className="inline-flex items-center gap-1 rounded-full border border-solid border-[#abefc6] bg-[#ecfdf3] py-0.5 pl-1.5 pr-2 text-xs font-medium leading-[18px] text-[#067647]">
-          <span aria-hidden className="size-1.5 rounded-full bg-[#17b26a]" />
-          Active
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0c111d]/60 p-6 backdrop-blur-[2px]"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="link-sent-title"
+      onClick={onClose}
+    >
+      <div
+        className="relative flex max-h-[90vh] w-full max-w-[400px] flex-col items-center gap-5 overflow-y-auto rounded-xl bg-white p-6 text-center shadow-xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <button
+          type="button"
+          aria-label="Close"
+          onClick={onClose}
+          className="absolute right-4 top-4 flex size-9 cursor-pointer items-center justify-center rounded-lg border-0 bg-transparent p-0 hover:bg-[#fafafa]"
+        >
+          <img src={xClose} alt="" width={20} height={20} className="block size-5 opacity-60" />
+        </button>
+        <span className="flex size-12 items-center justify-center rounded-full bg-[#ecfdf3]">
+          <img src={checkCircle} alt="" width={24} height={24} className="block size-6" />
         </span>
-      </CardHeader>
-      <div className="flex flex-col items-center gap-5 p-5">
-        <div className="rounded-[5px] border-[0.6px] border-solid border-[#e9eaeb] bg-white p-4">
+        <div className="flex flex-col gap-1">
+          <h2 id="link-sent-title" className="m-0 text-lg font-semibold leading-7 text-[#181d27]">
+            Invitation Sent Successfully
+          </h2>
+          <p className="m-0 text-sm leading-5 text-[#535862]">The invitation has been successfully sent to the client email.</p>
+        </div>
+        <div className="rounded-[5px] border-[0.6px] border-solid border-[#e9eaeb] bg-white p-3">
           <QrCode value={url} />
         </div>
-        <div className="flex w-full flex-col gap-1.5">
+        <div className="flex w-full flex-col gap-1.5 text-left">
           <span className="text-sm font-medium leading-5 text-[#414651]">Link</span>
           <Input size="md" className="!bg-white" readOnly value={link} aria-label="Link" onFocus={(e) => e.currentTarget.select()} />
-          <span className="text-sm leading-5 text-[#535862]">
-            Sent by email to {email} ·{" "}
-            <a href={hrefFor("mail")} target="_blank" rel="noreferrer" className="font-medium text-[#1448b3] no-underline hover:underline">
-              View email
-            </a>
-          </span>
+          <span className="text-xs leading-[18px] text-[#535862]">Sent by email to {email}</span>
         </div>
         <div className="flex w-full gap-3">
           <Button
@@ -184,16 +215,29 @@ function LinkCreatedCard({ link, email, expires }: { link: string; email: string
           >
             {copied ? "Copied" : "Copy Link"}
           </Button>
-          {/* Only after the link expires. */}
-          <Button variant="secondary" size="sm" className="h-9 flex-1" disabled>
-            Regenerate
+          {/* The client's inbox, where the email's button starts the TIS form. */}
+          <a
+            href={hrefFor("mail")}
+            target="_blank"
+            rel="noreferrer"
+            className="flex h-9 flex-1 items-center justify-center rounded-lg border border-solid border-[#1448b3] bg-white text-sm font-semibold text-[#1448b3] no-underline hover:bg-[#eef4ff]"
+          >
+            View Email
+          </a>
+        </div>
+        <p className="m-0 w-full rounded-lg bg-[#fafafa] px-3 py-2 text-left text-xs leading-5 text-[#535862]">
+          Expires {expires}. No need to resend while the link is active.
+        </p>
+        <div className="flex w-full gap-3">
+          <Button variant="secondary" size="md" className="flex-1" onClick={onClose}>
+            Close
+          </Button>
+          <Button variant="primary" size="md" className="flex-1" onClick={onCreateAnother}>
+            Create Another Link
           </Button>
         </div>
-        <p className="m-0 w-full rounded-lg bg-[#fafafa] px-3 py-2 text-xs leading-5 text-[#717680]">
-          Expires {expires}. Regenerate the link after it expires.
-        </p>
       </div>
-    </section>
+    </div>
   );
 }
 
@@ -201,7 +245,7 @@ const newCode = () => Math.random().toString(36).slice(2, 6).toUpperCase();
 
 export default function CreateLinkPage() {
   const [appType, setAppType] = useState<AppType>("rto");
-  const [form, setForm] = useState<FormState>({
+  const emptyForm: FormState = {
     seller: STAFF[0].name,
     project: "",
     unit: "",
@@ -211,7 +255,8 @@ export default function CreateLinkPage() {
     leaseRate: "",
     paymentTerms: "Monthly",
     email: "",
-  });
+  };
+  const [form, setForm] = useState<FormState>(emptyForm);
   const [attempted, setAttempted] = useState(false);
   const [created, setCreated] = useState<{ link: string; email: string; expires: string } | null>(null);
 
@@ -368,9 +413,22 @@ export default function CreateLinkPage() {
             </div>
           </section>
 
-          {created && <LinkCreatedCard key={created.link} {...created} />}
+
         </div>
       </div>
+      {created && (
+        <LinkSentDialog
+          {...created}
+          // Like the seller portal: Close goes back to the list.
+          onClose={() => navigate("admin")}
+          onCreateAnother={() => {
+            setCreated(null);
+            setAttempted(false);
+            setForm(emptyForm);
+            setAppType("rto");
+          }}
+        />
+      )}
     </AdminLayout>
   );
 }
