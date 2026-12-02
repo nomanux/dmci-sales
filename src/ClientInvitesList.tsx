@@ -4,18 +4,20 @@ import Button from "./Button";
 import FilterBar, { type FilterField } from "./FilterBar";
 import Pagination from "./Pagination";
 import RowActionButton from "./RowActionButton";
-import { RecordTabs } from "./StatusBadge";
 import { EyeIcon, MinusCircleIcon, PlusIcon, SendIcon } from "./icons";
 import { useNavigation } from "./NavigationContext";
 import { INVITES as ROWS, INVITE_STATUS_STYLES as STATUS_STYLES, type Invite, type InviteType } from "./invitesData";
 
 /**
  * ClientInvitesList — "RTO & Leasing › Client Invites": the application links a
- * seller has sent to prospective lessees, by type (RTO / Leasing).
+ * seller has sent to prospective lessees. Type is a filter (no tabs), as on the TIS list.
  * Figma: DMCI-SID-Portal, "Seller Portal_RTO & Leasing_Client Invites_All" 163723:75644.
  */
 
-const FILTERS: FilterField[] = [
+const TYPES: InviteType[] = ["RTO", "Leasing: DMCI owned", "Leasing: non-DMCI owned"];
+
+/** Search Filters; Type ("" = all types) is the one that filters the table. */
+const filters = (type: string, setType: (value: string) => void): FilterField[] => [
   { kind: "text", label: "Client Email", placeholder: "Enter client email" },
   { kind: "text", label: "Project or Unit", placeholder: "Enter project or unit" },
   {
@@ -24,13 +26,19 @@ const FILTERS: FilterField[] = [
     placeholder: "All Status",
     options: ["Active", "TIS Submitted", "Expired", "Unit Taken", "Cancelled"].map((s) => ({ value: s, label: s })),
   },
+  {
+    kind: "select",
+    label: "Type",
+    placeholder: "All Types",
+    options: [{ value: "", label: "All Types" }, ...TYPES.map((t) => ({ value: t, label: t }))],
+    value: type,
+    onChange: setType,
+  },
 ];
-
-const TAB_TYPES: (InviteType | null)[] = [null, "RTO", "Leasing: DMCI owned", "Leasing: non-DMCI owned"];
 
 export default function ClientInvitesList() {
   const { navigate } = useNavigation();
-  const [tabIndex, setTabIndex] = useState(0);
+  const [type, setType] = useState("");
   // Bumped after Deactivate, which updates the invite in place.
   const [, setVersion] = useState(0);
   const deactivate = (row: Invite) => {
@@ -38,10 +46,7 @@ export default function ClientInvitesList() {
     setVersion((v) => v + 1);
   };
 
-  const count = (type: InviteType | null) => (type ? ROWS.filter((r) => r.type === type).length : ROWS.length);
-  const tabLabels = TAB_TYPES.map((type) => `${type ?? "All"} (${count(type)})`);
-  const activeType = TAB_TYPES[tabIndex];
-  const rows = activeType ? ROWS.filter((r) => r.type === activeType) : ROWS;
+  const rows = type ? ROWS.filter((r) => r.type === type) : ROWS;
 
   return (
     <Layout
@@ -69,17 +74,15 @@ export default function ClientInvitesList() {
         </div>
 
         <div className="shrink-0 px-5 pb-3">
-          {/* 4 columns: the three fields, then Reset/Search in the last slot of the same row. */}
-          <FilterBar fields={FILTERS} columns={4} />
+          {/* 5 columns: the four fields, then Reset/Search in the last slot of the same row. */}
+          <FilterBar fields={filters(type, setType)} columns={5} />
         </div>
 
         <div className="flex min-h-0 flex-1 flex-col px-5 pb-3 pt-0">
-          <div className="card flex w-full flex-1 flex-col overflow-hidden">
-            <div className="pt-2">
-              <RecordTabs tabs={tabLabels} active={tabLabels[tabIndex]} onChange={(t) => setTabIndex(tabLabels.indexOf(t))} />
-            </div>
+          {/* pt-3: room above the header row (no tabs). */}
+          <div className="card flex w-full flex-1 flex-col overflow-hidden pt-3">
 
-            <div className="flex-1 min-h-0 overflow-auto [scrollbar-gutter:stable]">
+            <div className="flex-1 min-h-0 overflow-auto">
               <table className="w-full min-w-[1240px] border-collapse" style={{ fontSize: "13px" }}>
                 <thead className="table-head">
                   <tr className="text-left">
