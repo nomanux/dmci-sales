@@ -10,6 +10,7 @@ import DocumentsTab from "./DocumentsTab";
 import CreditTab from "./CreditTab";
 import LeaseContractTab from "./LeaseContractTab";
 import ActivityTab from "./ActivityTab";
+import ClientLinkCard from "./ClientLinkCard";
 import { getApplicationDetails, type RtoApplicationDetails } from "./rtoData";
 import { navigate } from "../router";
 import backChevron from "../assets/icons/back-chevron.svg";
@@ -112,7 +113,7 @@ function DetailCard({ title, fields }: { title: string; fields: { label: string;
 
 function Summary({ app }: { app: RtoApplicationDetails }) {
   return (
-    <div className="grid grid-cols-1 gap-4 p-5 lg:grid-cols-3">
+    <div className="grid grid-cols-1 gap-4 p-5 md:grid-cols-2 2xl:grid-cols-3">
       <DetailCard
         title="Applicant (TIS)"
         fields={[
@@ -197,44 +198,51 @@ export default function TisDetailsPage({ tisNo }: { tisNo: string }) {
 
         <ProgressSteps current={currentStep} />
 
-        <div className="overflow-hidden rounded-xl border border-solid border-[#e9eaeb] bg-white">
-          <UnderlineTabs label="Application sections" tabs={TABS} value={tab} onChange={setTab} />
-          {tab === "summary" ? (
-            <Summary app={app} />
-          ) : tab === "tis" ? (
-            <TisTab app={app} />
-          ) : tab === "reservation" ? (
-            <ReservationTab />
-          ) : tab === "payment" ? (
-            <PaymentTab app={app} />
-          ) : tab === "documents" ? (
-            <DocumentsTab />
-          ) : tab === "credit" ? (
-            <CreditTab app={app} />
-          ) : tab === "contract" ? (
-            <LeaseContractTab app={app} />
-          ) : tab === "activity" ? (
-            <ActivityTab />
-          ) : (
-            <p className="m-0 px-6 py-12 text-center text-sm text-[#717680]">
-              {TABS.find((t) => t.key === tab)?.label} details will appear here.
-            </p>
-          )}
-        </div>
+        {/* Right column: the client's link and QR code, like the seller portal's Invite Details. */}
+        <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
+          <div className="flex min-w-0 flex-col gap-4">
+            <div className="overflow-hidden rounded-xl border border-solid border-[#e9eaeb] bg-white">
+              <UnderlineTabs label="Application sections" tabs={TABS} value={tab} onChange={setTab} />
+              {tab === "summary" ? (
+                <Summary app={app} />
+              ) : tab === "tis" ? (
+                <TisTab app={app} />
+              ) : tab === "reservation" ? (
+                <ReservationTab />
+              ) : tab === "payment" ? (
+                <PaymentTab app={app} />
+              ) : tab === "documents" ? (
+                <DocumentsTab />
+              ) : tab === "credit" ? (
+                <CreditTab app={app} />
+              ) : tab === "contract" ? (
+                <LeaseContractTab app={app} />
+              ) : tab === "activity" ? (
+                <ActivityTab />
+              ) : (
+                <p className="m-0 px-6 py-12 text-center text-sm text-[#717680]">
+                  {TABS.find((t) => t.key === tab)?.label} details will appear here.
+                </p>
+              )}
+            </div>
 
-        {/* Composition change notice */}
-        <div className="flex flex-wrap items-center gap-6 rounded-xl border border-solid border-[#fedf89] bg-[#fffaeb] px-5 py-4">
-          <div className="flex min-w-[240px] flex-1 flex-col gap-1">
-            <h2 className="m-0 text-base font-semibold leading-6 text-[#181d27]">Composition changes</h2>
-            <p className="m-0 text-sm leading-5 text-[#414651]">
-              Before payment, a change creates a new TIS and the original is not updated. After the reservation is
-              paid, DICD review and a CIUF are required.
-            </p>
-            <p className="m-0 text-sm leading-5 text-[#535862]">An active TIS for the same customer blocks a new one.</p>
+            {/* Composition change notice */}
+            <div className="flex flex-wrap items-center gap-6 rounded-xl border border-solid border-[#fedf89] bg-[#fffaeb] px-5 py-4">
+              <div className="flex min-w-[240px] flex-1 flex-col gap-1">
+                <h2 className="m-0 text-base font-semibold leading-6 text-[#181d27]">Composition changes</h2>
+                <p className="m-0 text-sm leading-5 text-[#414651]">
+                  Before payment, a change creates a new TIS and the original is not updated. After the reservation is
+                  paid, DICD review and a CIUF are required.
+                </p>
+                <p className="m-0 text-sm leading-5 text-[#535862]">An active TIS for the same customer blocks a new one.</p>
+              </div>
+              <Button variant="secondary" size="sm" className="h-9 shadow-[0_1px_2px_rgba(10,13,18,0.05)]">
+                Request Change
+              </Button>
+            </div>
           </div>
-          <Button variant="secondary" size="sm" className="h-9 shadow-[0_1px_2px_rgba(10,13,18,0.05)]">
-            Request Change
-          </Button>
+
+          <ClientLinkCard key={app.tisNo} app={app} />
         </div>
       </div>
     </AdminLayout>
