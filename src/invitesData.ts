@@ -96,6 +96,15 @@ export function formatStamp(date: Date): string {
   return `${day} · ${time}`;
 }
 
+/** Links expire this long after sending. */
+const LINK_MS = 24 * 60 * 60 * 1000;
+
+/** The ID the next new invite gets, so the review popup can show its link before sending. */
+export const nextInviteId = () => `INV-2026-${String(420 + INVITES.length).padStart(5, "0")}`;
+
+/** When a link sent now would expire. */
+export const expiryFromNow = () => new Date(Date.now() + LINK_MS);
+
 /**
  * Generate and Send / Edit Invite / Regenerate: invites made in this session
  * are kept in INVITES (until the page reloads), so the list and Invite Details
@@ -103,7 +112,7 @@ export function formatStamp(date: Date): string {
  */
 export function saveInvite(invite: Omit<Invite, "id" | "sent" | "expires" | "status"> & { id?: string }): Invite {
   const now = new Date();
-  const expires = new Date(now.getTime() + 24 * 60 * 60 * 1000); // links expire 1 day after sending
+  const expires = new Date(now.getTime() + LINK_MS);
   const existing = invite.id ? INVITES.find((i) => i.id === invite.id) : undefined;
   if (existing) {
     Object.assign(existing, invite, { sent: formatStamp(now), expires: formatStamp(expires), status: "Active" as const, edited: false });
@@ -111,7 +120,7 @@ export function saveInvite(invite: Omit<Invite, "id" | "sent" | "expires" | "sta
   }
   const next: Invite = {
     ...invite,
-    id: `INV-2026-${String(420 + INVITES.length).padStart(5, "0")}`,
+    id: nextInviteId(),
     sent: formatStamp(now),
     expires: formatStamp(expires),
     status: "Active",

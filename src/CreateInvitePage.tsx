@@ -3,10 +3,11 @@ import Layout from "./Layout";
 import Button from "./Button";
 import Select from "./Select";
 import Input from "./Input";
-import { CheckCircleIcon, ChevronLeftIcon, XIcon } from "./icons";
+import QrCode from "./QrCode";
+import { CheckCircleIcon, CheckIcon, ChevronLeftIcon, CopyIcon, XIcon } from "./icons";
 import { useNavigation } from "./NavigationContext";
-import InviteLinkCard from "./InviteLinkCard";
-import { INVITES, saveInvite, updateInviteDetails, type Invite, type InviteType } from "./invitesData";
+import { MAIL_PAGE_URL } from "./InviteLinkCard";
+import { expiryFromNow, formatStamp, INVITES, nextInviteId, saveInvite, TYPE_PARTS, updateInviteDetails, type Invite, type InviteType } from "./invitesData";
 
 /**
  * CreateInvitePage — "Create Client Invite", opened from Create Invite on
@@ -15,6 +16,10 @@ import { INVITES, saveInvite, updateInviteDetails, type Invite, type InviteType 
  * seller portal.
  * Figma: DMCI-SID-Portal "Seller Portal_RTO & Leasing_Placeholder" 163746:139249,
  * filled 163984:146678, sent modal 163777:103776.
+ *
+ * Review Invite opens one "Review and send" popup (Send to, link and QR code,
+ * details), the same as MyDMCI admin. Confirm and Send closes it and shows a
+ * success banner (new invite) or opens Invite Details (edited invite).
  */
 
 type AppType = "rto" | "lease-dmci" | "lease-non-dmci";
@@ -88,6 +93,122 @@ function Field({ label, required, hint, error, children }: { label: string; requ
   );
 }
 
+type Details = Omit<Invite, "id" | "sent" | "expires" | "status">;
+
+/**
+ * One popup for the whole send step: Send to, the link and QR code (copy icon)
+ * and the details together. Flat, no nested cards.
+ */
+function ReviewDialog({ details, link, resend, onBack, onConfirm }: { details: Details; link: string; resend: boolean; onBack: () => void; onConfirm: () => void }) {
+  const [copied, setCopied] = useState(false);
+  const url = `https://${link}`;
+  const [typeTitle, typeSub] = TYPE_PARTS[details.type];
+  const rows: [string, string, boolean?][] = [
+    ["Application Type", `${typeTitle} · ${typeSub}`, true],
+    ["Project", details.project],
+    ["Building", details.building ?? ""],
+    ["Floor", details.floor],
+    ["Unit", details.unit],
+    ["Parking Slot", details.parking],
+    ["Unit Dress-up", details.dressUp],
+    ["Lease Term", details.leaseTerm],
+    ["Lease Rate", `${details.leaseRate} / month`],
+  ];
+
+  function copy() {
+    navigator.clipboard?.writeText(url).then(
+      () => {
+        setCopied(true);
+        window.setTimeout(() => setCopied(false), 1600);
+      },
+      () => undefined,
+    );
+  }
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-gray-900/60 p-6 backdrop-blur-[2px]"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="review-send-title"
+      onClick={onBack}
+    >
+      <div className="relative flex max-h-[90vh] w-full max-w-[480px] flex-col overflow-hidden rounded-xl bg-white shadow-xl" onClick={(e) => e.stopPropagation()}>
+        <div className="flex items-start justify-between gap-3 border-b border-gray-200 px-6 py-4">
+          <div className="flex flex-col gap-1">
+            <h2 id="review-send-title" className="text-lg font-semibold text-gray-900">
+              {resend ? "Review and resend" : "Review and send"}
+            </h2>
+            <p className="text-sm text-gray-600">The client gets this link with these details and cannot change them.</p>
+          </div>
+          <button type="button" aria-label="Close" onClick={onBack} className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg text-gray-400 hover:bg-gray-50">
+            <XIcon className="h-5 w-5" />
+          </button>
+        </div>
+
+        <div className="flex flex-col gap-4 overflow-y-auto px-6 py-4">
+          {/* QR on the left; recipient and link on the right. */}
+          <div className="flex items-center gap-4">
+            <div className="shrink-0 rounded-lg bg-gray-100 p-2">
+              <div className="rounded bg-white p-1.5">
+                <QrCode value={url} size={72} />
+              </div>
+            </div>
+            <dl className="flex min-w-0 flex-1 flex-col gap-2.5">
+              <div className="flex min-w-0 flex-col">
+                <dt className="text-xs text-gray-500">Send to</dt>
+                <dd className="break-all text-sm font-semibold text-gray-900">{details.email}</dd>
+              </div>
+              <div className="flex min-w-0 flex-col">
+                <dt className="text-xs text-gray-500">Link</dt>
+                <dd className="flex min-w-0 items-center gap-1.5">
+                  <span title={link} className="truncate text-[13px] font-medium text-primary-600">{link}</span>
+                  <button
+                    type="button"
+                    aria-label={copied ? "Link copied" : "Copy link"}
+                    title={copied ? "Copied" : "Copy link"}
+                    onClick={copy}
+                    className={`flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-md border ${
+                      copied ? "border-emerald-200 bg-emerald-50 text-emerald-700" : "border-gray-300 bg-white text-gray-700 hover:bg-gray-50"
+                    }`}
+                  >
+                    {copied ? <CheckIcon className="h-3.5 w-3.5" /> : <CopyIcon className="h-3.5 w-3.5" />}
+                  </button>
+                </dd>
+              </div>
+              <div className="flex min-w-0 flex-col">
+                <dt className="text-xs text-gray-500">Expires</dt>
+                <dd className="text-sm text-gray-700">
+                  {formatStamp(expiryFromNow())} <span className="text-gray-500">· 1 day after sending</span>
+                </dd>
+              </div>
+            </dl>
+          </div>
+
+          {/* Details: two columns, label over value, separated by a rule instead of a card. */}
+          <dl className="grid grid-cols-2 gap-x-4 gap-y-3 border-t border-gray-200 pt-4">
+            {rows.map(([k, v, wide]) => (
+              <div key={k} className={`flex min-w-0 flex-col ${wide ? "col-span-2" : ""}`}>
+                <dt className="text-xs text-gray-500">{k}</dt>
+                <dd className="text-sm font-medium text-gray-900">{v}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+
+        <div className="flex gap-3 border-t border-gray-200 px-6 py-4">
+          <Button variant="secondary" size="md" className="flex-1" onClick={onBack}>
+            Back to Edit
+          </Button>
+          <Button variant="primary" size="md" className="flex-1" onClick={onConfirm}>
+            {resend ? "Confirm and Resend" : "Confirm and Send"}
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function CreateInvitePage() {
   const { route, navigate } = useNavigation();
   // Opened with an invite ID from Invite Details' "Edit Invite".
@@ -96,7 +217,8 @@ export default function CreateInvitePage() {
   const [appType, setAppType] = useState<AppType>(editing ? APP_TYPE_FOR[editing.type] : "rto");
   const [form, setForm] = useState<FormState>(editing ? formFrom(editing) : EMPTY);
   const [attempted, setAttempted] = useState(false);
-  // The invite just generated (or updated); its QR code shows in the sent popup.
+  const [reviewing, setReviewing] = useState(false);
+  // The invite just sent, for the success banner.
   const [sent, setSent] = useState<Invite | null>(null);
   const backToList = () => navigate({ screen: "client-invites" });
   const set = (key: FieldKey) => (value: string) => setForm((f) => ({ ...f, [key]: value }));
@@ -109,10 +231,7 @@ export default function CreateInvitePage() {
   }, [form]);
   const err = (key: FieldKey) => (attempted ? errors[key] : undefined);
 
-  function generate() {
-    setAttempted(true);
-    if (Object.keys(errors).length > 0) return;
-    const details = {
+  const details: Details = {
       email: form.email.trim(),
       type: INVITE_TYPE_FOR[appType],
       unit: form.unit,
@@ -128,13 +247,32 @@ export default function CreateInvitePage() {
       // Not asked on the form (hidden); an edited invite keeps whatever it had.
       startDate: editing?.startDate ?? "",
     };
+
+  /** Main button: check the fields, then review (or save, for an expired invite). */
+  function submit() {
+    setAttempted(true);
+    if (Object.keys(errors).length > 0) return;
     // An expired invite is edited first and resent from Invite Details (Regenerate and Resend).
     if (editingExpired) {
       updateInviteDetails(editing.id, details);
       navigate({ screen: "invite-details", itemId: editing.id });
       return;
     }
-    setSent(saveInvite({ id: editing?.id, ...details }));
+    setReviewing(true);
+  }
+
+  /** Confirm and Send: save and send, close the popup. */
+  function confirmSend() {
+    const invite = saveInvite({ id: editing?.id, ...details });
+    setReviewing(false);
+    if (editing) {
+      navigate({ screen: "invite-details", itemId: invite.id });
+      return;
+    }
+    setSent(invite);
+    setAttempted(false);
+    setForm(EMPTY);
+    setAppType("rto");
   }
 
   return (
@@ -161,6 +299,35 @@ export default function CreateInvitePage() {
             </button>
             <h1 className="text-lg font-semibold text-gray-900">{editing ? "Edit Client Invite" : "Create Client Invite"}</h1>
           </div>
+
+          {sent && (
+            <div role="status" className="flex items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3">
+              <CheckCircleIcon className="h-5 w-5 shrink-0 text-emerald-600" />
+              <p className="flex-1 text-sm text-emerald-700">
+                <span className="font-semibold">Invitation sent</span> to {sent.email}.{" "}
+                <button
+                  type="button"
+                  onClick={() => navigate({ screen: "invite-details", itemId: sent.id })}
+                  className="cursor-pointer font-medium text-primary-600 hover:underline"
+                >
+                  View invite details
+                </button>
+                <span className="text-emerald-700"> · </span>
+                {/* Demo only: opens the dummy mailbox. Remove once real email is wired in. */}
+                <a href={MAIL_PAGE_URL} target="_blank" rel="noreferrer" className="font-medium text-primary-600 hover:underline">
+                  View email (demo)
+                </a>
+              </p>
+              <button
+                type="button"
+                aria-label="Dismiss"
+                onClick={() => setSent(null)}
+                className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-gray-400 hover:bg-emerald-100"
+              >
+                <XIcon className="h-5 w-5" />
+              </button>
+            </div>
+          )}
 
           {/* Editing: no sidebar, the form takes the full width. */}
           <div className="grid grid-cols-1 items-start gap-5">
@@ -268,54 +435,20 @@ export default function CreateInvitePage() {
           <Button variant="secondary" size="md" className="min-w-[160px]" onClick={backToList}>
             Cancel
           </Button>
-          <Button variant="primary" size="md" className="min-w-[160px]" onClick={generate}>
-            {editingExpired ? "Save Changes" : editing ? "Save and Resend" : "Generate and Send"}
+          <Button variant="primary" size="md" className="min-w-[160px]" onClick={submit}>
+            {editingExpired ? "Save Changes" : "Review Invite"}
           </Button>
         </div>
       </div>
 
-      {sent && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-gray-900/60 p-6 backdrop-blur-[2px]"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="invite-sent-title"
-          onClick={backToList}
-        >
-          <div className="relative flex max-h-[90vh] w-full max-w-[400px] flex-col items-center gap-5 overflow-y-auto rounded-xl bg-white p-6 text-center shadow-xl" onClick={(e) => e.stopPropagation()}>
-            <button
-              type="button"
-              aria-label="Close"
-              onClick={backToList}
-              className="absolute right-4 top-4 flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-gray-400 hover:bg-gray-50"
-            >
-              <XIcon className="h-5 w-5" />
-            </button>
-            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
-              <CheckCircleIcon className="h-6 w-6" />
-            </span>
-            <div className="flex flex-col gap-1">
-              <h2 id="invite-sent-title" className="text-lg font-semibold text-gray-900">
-                {editing ? "Invitation Updated" : "Invitation Sent Successfully"}
-              </h2>
-              <p className="text-sm text-gray-600">
-                {editing ? "The updated invitation has been sent to the client email." : "The invitation has been successfully sent to the client email."}
-              </p>
-            </div>
-            {/* The link and QR code, also kept on Invite Details for later. */}
-            <div className="w-full text-left">
-              <InviteLinkCard invite={sent} bare />
-            </div>
-            <div className="flex w-full gap-3">
-              <Button variant="secondary" size="md" className="flex-1" onClick={backToList}>
-                Close
-              </Button>
-              <Button variant="primary" size="md" className="flex-1" onClick={() => navigate({ screen: "invite-details", itemId: sent.id })}>
-                View Invite Details
-              </Button>
-            </div>
-          </div>
-        </div>
+      {reviewing && (
+        <ReviewDialog
+          details={details}
+          link={`mydmcihomes.com/apply/${editing?.id ?? nextInviteId()}`}
+          resend={!!editing}
+          onBack={() => setReviewing(false)}
+          onConfirm={confirmSend}
+        />
       )}
     </Layout>
   );

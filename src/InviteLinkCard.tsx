@@ -21,7 +21,7 @@ type LinkState = "active" | "expired" | "closed";
  * button starts the TIS form. MyDMCI runs on its own dev server (port 5174) and
  * is served under /mydmci/ when built, so it opens in a new tab.
  */
-const MAIL_PAGE_URL = import.meta.env.DEV ? `${window.location.protocol}//${window.location.hostname}:5174/mydmci/mail` : "/mydmci/mail";
+export const MAIL_PAGE_URL = import.meta.env.DEV ? `${window.location.protocol}//${window.location.hostname}:5174/mydmci/mail` : "/mydmci/mail";
 
 const stateOf = (invite: Invite): LinkState =>
   invite.status === "Active" ? "active" : invite.status === "Expired" ? "expired" : "closed";
