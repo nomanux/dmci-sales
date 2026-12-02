@@ -19,10 +19,10 @@ import { CheckIcon, CopyIcon } from "./ClientLinkCard";
  * "Create Link" on RTO Applications.
  * Figma: DMCI-SID-Portal, "RTO Application_Create Link" 163980:143111.
  *
- * Review Invite checks the required fields and shows a read-only summary
- * (Back to Edit / Confirm and Send). Sending shows the "Invitation
- * Sent Successfully" popup (QR, link with a copy icon), the same as the
- * seller portal's Create Client Invite (src/CreateInvitePage.tsx).
+ * Review Invite checks the required fields and opens one popup with
+ * everything the client gets: Send to, the link and QR code, and the details
+ * (Back to Edit / Confirm and Send). Sending closes it and shows a success
+ * banner on the page.
  *
  * The form matches the seller portal's Create Client Invite
  * (src/CreateInvitePage.tsx): same type cards, fields, order and hints.
@@ -165,102 +165,6 @@ function CardHeader({ title, children }: { title: string; children?: ReactNode }
   );
 }
 
-/** The popup after Generate and Send, matching the seller portal's sent popup. */
-function LinkSentDialog({
-  link,
-  email,
-  expires,
-  onClose,
-  onCreateAnother,
-}: {
-  link: string;
-  email: string;
-  expires: string;
-  onClose: () => void;
-  onCreateAnother: () => void;
-}) {
-  const [copied, setCopied] = useState(false);
-  const url = `https://${link}`;
-  return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0c111d]/60 p-6 backdrop-blur-[2px]"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="link-sent-title"
-      onClick={onClose}
-    >
-      <div
-        className="relative flex max-h-[90vh] w-full max-w-[400px] flex-col items-center gap-5 overflow-y-auto rounded-xl bg-white p-6 text-center shadow-xl"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <button
-          type="button"
-          aria-label="Close"
-          onClick={onClose}
-          className="absolute right-4 top-4 flex size-9 cursor-pointer items-center justify-center rounded-lg border-0 bg-transparent p-0 hover:bg-[#fafafa]"
-        >
-          <img src={xClose} alt="" width={20} height={20} className="block size-5 opacity-60" />
-        </button>
-        <span className="flex size-12 items-center justify-center rounded-full bg-[#ecfdf3]">
-          <img src={checkCircle} alt="" width={24} height={24} className="block size-6" />
-        </span>
-        <div className="flex flex-col gap-1">
-          <h2 id="link-sent-title" className="m-0 text-lg font-semibold leading-7 text-[#181d27]">
-            Invitation Sent Successfully
-          </h2>
-          <p className="m-0 text-sm leading-5 text-[#535862]">The invitation has been successfully sent to the client email.</p>
-        </div>
-        <div className="rounded-[5px] border-[0.6px] border-solid border-[#e9eaeb] bg-white p-3">
-          <QrCode value={url} />
-        </div>
-        <div className="flex w-full flex-col gap-1.5 text-left">
-          <span className="text-sm font-medium leading-5 text-[#414651]">Link</span>
-          {/* Copy sits inside the link field, on the right. */}
-          <div className="relative">
-            <Input size="md" className="!bg-white [&_input]:pr-10" readOnly value={link} aria-label="Link" onFocus={(e) => e.currentTarget.select()} />
-            <button
-              type="button"
-              aria-label={copied ? "Link copied" : "Copy link"}
-              title={copied ? "Copied" : "Copy link"}
-              onClick={() => {
-                navigator.clipboard?.writeText(url).then(
-                  () => {
-                    setCopied(true);
-                    window.setTimeout(() => setCopied(false), 1600);
-                  },
-                  () => undefined,
-                );
-              }}
-              className="absolute right-1 top-1/2 flex size-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md border-0 bg-white p-0 text-[#717680] hover:bg-[#f5f5f6] hover:text-[#1448b3]"
-            >
-              {copied ? <CheckIcon /> : <CopyIcon />}
-            </button>
-          </div>
-          <span className="text-xs leading-[18px] text-[#535862]">
-            Sent by email to {email}
-            {/* Demo only: opens the dummy mailbox. Remove once real email is wired in. */}
-            {" · "}
-            <a href={hrefFor("mail")} target="_blank" rel="noreferrer" className="font-medium text-[#1448b3] no-underline hover:underline">
-              View email (demo)
-            </a>
-          </span>
-        </div>
-        <p className="m-0 w-full rounded-lg bg-[#fafafa] px-3 py-2 text-left text-xs leading-5 text-[#535862]">
-          Expires {expires}. No need to resend while the link is active.
-        </p>
-        <div className="flex w-full gap-3">
-          <Button variant="secondary" size="md" className="flex-1" onClick={onClose}>
-            Close
-          </Button>
-          <Button variant="primary" size="md" className="flex-1" onClick={onCreateAnother}>
-            Create Another Link
-          </Button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 /** Links stay open this many days after sending. */
 const LINK_DAYS = 30;
 const expiryFrom = (sent: Date) => {
@@ -271,18 +175,25 @@ const expiryFrom = (sent: Date) => {
 const shortDate = (d: Date) => d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 const peso = (n: number) => `PHP ${n.toLocaleString("en-US")}`;
 
-/** Review before sending: what the client will get, read only. */
-function ReviewDialog({
+/**
+ * One popup for the whole send step: Send to, the link and QR code (copy icon)
+ * and the details together. Confirm and Send emails it and closes the popup.
+ */
+function SendDialog({
   appType,
   form,
+  link,
   onBack,
   onConfirm,
 }: {
   appType: AppType;
   form: FormState;
+  /** The link the client will get (made when the popup opens). */
+  link: string;
   onBack: () => void;
   onConfirm: () => void;
 }) {
+  const [copied, setCopied] = useState(false);
   const type = APP_TYPES.find((t) => t.key === appType)!;
   const unitType = UNIT_TYPES[form.unit];
   const rows: [string, string][] = [
@@ -297,12 +208,24 @@ function ReviewDialog({
     ["Lease Term", form.leaseTerm],
     ["Lease Rate", `${peso(rateFor(form))} / month${form.leaseRate ? "" : " (unit rate)"}`],
   ];
+  const url = `https://${link}`;
+
+  function copy() {
+    navigator.clipboard?.writeText(url).then(
+      () => {
+        setCopied(true);
+        window.setTimeout(() => setCopied(false), 1600);
+      },
+      () => undefined,
+    );
+  }
+
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-[#0c111d]/60 p-6 backdrop-blur-[2px]"
       role="dialog"
       aria-modal="true"
-      aria-labelledby="review-title"
+      aria-labelledby="send-dialog-title"
       onClick={onBack}
     >
       <div
@@ -311,10 +234,10 @@ function ReviewDialog({
       >
         <div className="flex items-start justify-between gap-3 border-0 border-b border-solid border-[#e9eaeb] px-6 py-4">
           <div className="flex flex-col gap-1">
-            <h2 id="review-title" className="m-0 text-lg font-semibold leading-7 text-[#181d27]">
-              Review before sending
+            <h2 id="send-dialog-title" className="m-0 text-lg font-semibold leading-7 text-[#181d27]">
+              Review and send
             </h2>
-            <p className="m-0 text-sm leading-5 text-[#535862]">The client gets these details with the link and cannot change them.</p>
+            <p className="m-0 text-sm leading-5 text-[#535862]">The client gets this link with these details and cannot change them.</p>
           </div>
           <button
             type="button"
@@ -327,24 +250,54 @@ function ReviewDialog({
         </div>
 
         <div className="flex flex-col gap-4 overflow-y-auto px-6 py-4">
-          {/* The address is the easiest thing to get wrong, so it comes first and stands out. */}
-          <div className="flex flex-col gap-0.5 rounded-lg border border-solid border-[#b2ccff] bg-[#eef4ff] px-4 py-3">
-            <span className="text-xs leading-[18px] text-[#535862]">Send to</span>
-            <span className="break-all text-base font-semibold leading-6 text-[#10398e]">{form.email.trim()}</span>
+          {/* Flat, no nested cards: QR on the left; recipient and link on the right. */}
+          <div className="flex items-center gap-5">
+            <div className="shrink-0 rounded-lg bg-[#f5f5f6] p-2.5">
+              <div className="rounded bg-white p-1.5">
+                <QrCode value={url} size={80} />
+              </div>
+            </div>
+            {/* Label above value, so the email and link get the full width. */}
+            <dl className="m-0 flex min-w-0 flex-1 flex-col gap-2.5">
+              <div className="flex min-w-0 flex-col">
+                <dt className="text-xs leading-[18px] text-[#717680]">Send to</dt>
+                <dd className="m-0 break-all text-sm font-semibold leading-5 text-[#181d27]">{form.email.trim()}</dd>
+              </div>
+              <div className="flex min-w-0 flex-col">
+                <dt className="text-xs leading-[18px] text-[#717680]">Link</dt>
+                <dd className="m-0 flex min-w-0 items-center gap-1.5">
+                  <span className="truncate text-sm font-medium leading-5 text-[#1448b3]">{link}</span>
+                  <button
+                    type="button"
+                    aria-label={copied ? "Link copied" : "Copy link"}
+                    title={copied ? "Copied" : "Copy link"}
+                    onClick={copy}
+                    className={`flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md border border-solid p-0 [&_svg]:size-3.5 ${
+                      copied ? "border-[#abefc6] bg-[#ecfdf3] text-[#067647]" : "border-[#d5d7da] bg-white text-[#414651] hover:bg-[#fafafa]"
+                    }`}
+                  >
+                    {copied ? <CheckIcon /> : <CopyIcon />}
+                  </button>
+                </dd>
+              </div>
+              <div className="flex min-w-0 flex-col">
+                <dt className="text-xs leading-[18px] text-[#717680]">Expires</dt>
+                <dd className="m-0 text-sm leading-5 text-[#414651]">
+                  {shortDate(expiryFrom(new Date()))} <span className="text-[#717680]">· {LINK_DAYS} days after sending</span>
+                </dd>
+              </div>
+            </dl>
           </div>
 
-          <dl className="m-0 flex flex-col">
+          {/* Details: two columns, label over value, separated by a rule instead of a card. */}
+          <dl className="m-0 grid grid-cols-2 gap-x-4 gap-y-3 border-0 border-t border-solid border-[#e9eaeb] pt-4">
             {rows.map(([k, v]) => (
-              <div key={k} className="flex items-start justify-between gap-4 border-0 border-b border-solid border-[#f2f4f7] py-2.5 last:border-b-0">
-                <dt className="text-sm leading-5 text-[#535862]">{k}</dt>
-                <dd className="m-0 text-right text-sm font-medium leading-5 text-[#181d27]">{v}</dd>
+              <div key={k} className={`flex min-w-0 flex-col ${k === "Application Type" || k === "Unit" ? "col-span-2" : ""}`}>
+                <dt className="text-xs leading-[18px] text-[#535862]">{k}</dt>
+                <dd className="m-0 text-sm font-medium leading-5 text-[#181d27]">{v}</dd>
               </div>
             ))}
           </dl>
-
-          <p className="m-0 rounded-lg bg-[#fafafa] px-3 py-2 text-xs leading-5 text-[#535862]">
-            The link and QR code are emailed to the client and expire on {shortDate(expiryFrom(new Date()))} ({LINK_DAYS} days after sending).
-          </p>
         </div>
 
         <div className="flex gap-3 border-0 border-t border-solid border-[#e9eaeb] px-6 py-4">
@@ -379,7 +332,10 @@ export default function CreateLinkPage() {
   const [form, setForm] = useState<FormState>(emptyForm);
   const [attempted, setAttempted] = useState(false);
   const [reviewing, setReviewing] = useState(false);
-  const [created, setCreated] = useState<{ link: string; email: string; expires: string } | null>(null);
+  /** Code for the link shown in the popup; made when the popup opens. */
+  const [code, setCode] = useState("");
+  /** Email of the last invite sent, for the success banner. */
+  const [sentTo, setSentTo] = useState<string | null>(null);
 
   const selectedType = APP_TYPES.find((t) => t.key === appType)!;
   const set = (key: FieldKey) => (value: string) => setForm((f) => ({ ...f, [key]: value }));
@@ -404,14 +360,15 @@ export default function CreateLinkPage() {
   /** Review Invite: check the fields, then show the summary. */
   function review() {
     setAttempted(true);
-    if (Object.keys(errors).length === 0) setReviewing(true);
+    if (Object.keys(errors).length === 0) {
+      setCode(newCode());
+      setReviewing(true);
+    }
   }
 
-  /** Confirm and Send: create the link, email it, show the sent popup. */
+  /** Confirm and Send: save the link, email it, close the popup and show the banner. */
   function send() {
-    setReviewing(false);
     const expires = expiryFrom(new Date());
-    const code = newCode();
     saveInvite({
       code,
       type: appType,
@@ -432,11 +389,11 @@ export default function CreateLinkPage() {
       expires: toIsoDate(expires),
     });
     sendMail({ kind: "invite", code, sentOn: toIsoDate(new Date()) });
-    setCreated({
-      link: inviteUrl(code),
-      email: form.email.trim(),
-      expires: shortDate(expires),
-    });
+    setSentTo(form.email.trim());
+    setReviewing(false);
+    setAttempted(false);
+    setForm(emptyForm);
+    setAppType("rto");
   }
 
   return (
@@ -459,6 +416,27 @@ export default function CreateLinkPage() {
             <h1 className="m-0 text-xl font-semibold leading-[30px] text-[#181d27]">Create Application Link</h1>
           </div>
         </div>
+
+        {sentTo && (
+          <div role="status" className="flex items-center gap-3 rounded-xl border border-solid border-[#abefc6] bg-[#ecfdf3] px-4 py-3">
+            <img src={checkCircle} alt="" width={20} height={20} className="block size-5 shrink-0" />
+            <p className="m-0 flex-1 text-sm leading-5 text-[#067647]">
+              <span className="font-semibold">Invitation sent</span> to {sentTo}.{" "}
+              {/* Demo only: opens the dummy mailbox. Remove once real email is wired in. */}
+              <a href={hrefFor("mail")} target="_blank" rel="noreferrer" className="font-medium text-[#1448b3] no-underline hover:underline">
+                View email (demo)
+              </a>
+            </p>
+            <button
+              type="button"
+              aria-label="Dismiss"
+              onClick={() => setSentTo(null)}
+              className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border-0 bg-transparent p-0 hover:bg-[#dcfae6]"
+            >
+              <img src={xClose} alt="" width={20} height={20} className="block size-5 opacity-60" />
+            </button>
+          </div>
+        )}
 
         <div className="flex flex-col items-start gap-5 lg:flex-row">
           {/* Form */}
@@ -546,19 +524,8 @@ export default function CreateLinkPage() {
 
         </div>
       </div>
-      {reviewing && <ReviewDialog appType={appType} form={form} onBack={() => setReviewing(false)} onConfirm={send} />}
-      {created && (
-        <LinkSentDialog
-          {...created}
-          // Like the seller portal: Close goes back to the list.
-          onClose={() => navigate("admin")}
-          onCreateAnother={() => {
-            setCreated(null);
-            setAttempted(false);
-            setForm(emptyForm);
-            setAppType("rto");
-          }}
-        />
+      {reviewing && (
+        <SendDialog appType={appType} form={form} link={inviteUrl(code)} onBack={() => setReviewing(false)} onConfirm={send} />
       )}
     </AdminLayout>
   );
