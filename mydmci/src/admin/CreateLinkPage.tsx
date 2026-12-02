@@ -17,7 +17,8 @@ import xClose from "../assets/icons/x-close.svg";
  * "Create Link" on RTO Applications.
  * Figma: DMCI-SID-Portal, "RTO Application_Create Link" 163980:143111.
  *
- * Generate and Send checks the required fields, then shows the "Invitation
+ * Review Invite checks the required fields and shows a read-only summary
+ * (Back to Edit / Confirm and Send). Sending shows the "Invitation
  * Sent Successfully" popup (QR, link, Copy Link, View Email), the same as the
  * seller portal's Create Client Invite (src/CreateInvitePage.tsx).
  *
@@ -241,6 +242,103 @@ function LinkSentDialog({
   );
 }
 
+/** Links stay open this many days after sending. */
+const LINK_DAYS = 30;
+const expiryFrom = (sent: Date) => {
+  const d = new Date(sent);
+  d.setDate(d.getDate() + LINK_DAYS);
+  return d;
+};
+const shortDate = (d: Date) => d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+const peso = (n: number) => `PHP ${n.toLocaleString("en-US")}`;
+
+/** Review before sending: what the client will get, read only. */
+function ReviewDialog({
+  appType,
+  form,
+  onBack,
+  onConfirm,
+}: {
+  appType: AppType;
+  form: FormState;
+  onBack: () => void;
+  onConfirm: () => void;
+}) {
+  const type = APP_TYPES.find((t) => t.key === appType)!;
+  const unitType = UNIT_TYPES[form.unit];
+  const rows: [string, string][] = [
+    ["Application Type", `${type.title} · ${type.sub}`],
+    ["Project", form.project],
+    ["Unit", unitType ? `${form.unit} · ${unitType}` : form.unit],
+    ["Parking Slot", form.parking || "None"],
+    ["Unit Dress-up", form.dressUp],
+    ["Lease Term", form.leaseTerm],
+    ["Lease Rate", `${peso(parseRate(form.leaseRate))} / month`],
+    ["Payment Terms", form.paymentTerms || "Monthly"],
+  ];
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0c111d]/60 p-6 backdrop-blur-[2px]"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="review-title"
+      onClick={onBack}
+    >
+      <div
+        className="relative flex max-h-[90vh] w-full max-w-[480px] flex-col overflow-hidden rounded-xl bg-white shadow-xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-start justify-between gap-3 border-0 border-b border-solid border-[#e9eaeb] px-6 py-4">
+          <div className="flex flex-col gap-1">
+            <h2 id="review-title" className="m-0 text-lg font-semibold leading-7 text-[#181d27]">
+              Review before sending
+            </h2>
+            <p className="m-0 text-sm leading-5 text-[#535862]">The client gets these details with the link and cannot change them.</p>
+          </div>
+          <button
+            type="button"
+            aria-label="Close"
+            onClick={onBack}
+            className="flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-lg border-0 bg-transparent p-0 hover:bg-[#fafafa]"
+          >
+            <img src={xClose} alt="" width={20} height={20} className="block size-5 opacity-60" />
+          </button>
+        </div>
+
+        <div className="flex flex-col gap-4 overflow-y-auto px-6 py-4">
+          {/* The address is the easiest thing to get wrong, so it comes first and stands out. */}
+          <div className="flex flex-col gap-0.5 rounded-lg border border-solid border-[#b2ccff] bg-[#eef4ff] px-4 py-3">
+            <span className="text-xs leading-[18px] text-[#535862]">Send to</span>
+            <span className="break-all text-base font-semibold leading-6 text-[#10398e]">{form.email.trim()}</span>
+          </div>
+
+          <dl className="m-0 flex flex-col">
+            {rows.map(([k, v]) => (
+              <div key={k} className="flex items-start justify-between gap-4 border-0 border-b border-solid border-[#f2f4f7] py-2.5 last:border-b-0">
+                <dt className="text-sm leading-5 text-[#535862]">{k}</dt>
+                <dd className="m-0 text-right text-sm font-medium leading-5 text-[#181d27]">{v}</dd>
+              </div>
+            ))}
+          </dl>
+
+          <p className="m-0 rounded-lg bg-[#fafafa] px-3 py-2 text-xs leading-5 text-[#535862]">
+            The link and QR code are emailed to the client and expire on {shortDate(expiryFrom(new Date()))} ({LINK_DAYS} days after sending).
+          </p>
+        </div>
+
+        <div className="flex gap-3 border-0 border-t border-solid border-[#e9eaeb] px-6 py-4">
+          <Button variant="secondary" size="md" className="flex-1" onClick={onBack}>
+            Back to Edit
+          </Button>
+          <Button variant="primary" size="md" className="flex-1" onClick={onConfirm}>
+            Confirm and Send
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 const newCode = () => Math.random().toString(36).slice(2, 6).toUpperCase();
 
 export default function CreateLinkPage() {
@@ -258,6 +356,7 @@ export default function CreateLinkPage() {
   };
   const [form, setForm] = useState<FormState>(emptyForm);
   const [attempted, setAttempted] = useState(false);
+  const [reviewing, setReviewing] = useState(false);
   const [created, setCreated] = useState<{ link: string; email: string; expires: string } | null>(null);
 
   const set = (key: FieldKey) => (value: string) => setForm((f) => ({ ...f, [key]: value }));
@@ -280,11 +379,16 @@ export default function CreateLinkPage() {
   }, [form]);
   const err = (key: FieldKey) => (attempted ? errors[key] : undefined);
 
-  function generate() {
+  /** Review Invite: check the fields, then show the summary. */
+  function review() {
     setAttempted(true);
-    if (Object.keys(errors).length > 0) return;
-    const expires = new Date();
-    expires.setDate(expires.getDate() + 30);
+    if (Object.keys(errors).length === 0) setReviewing(true);
+  }
+
+  /** Confirm and Send: create the link, email it, show the sent popup. */
+  function send() {
+    setReviewing(false);
+    const expires = expiryFrom(new Date());
     const code = newCode();
     saveInvite({
       code,
@@ -308,7 +412,7 @@ export default function CreateLinkPage() {
     setCreated({
       link: inviteUrl(code),
       email: form.email.trim(),
-      expires: expires.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }),
+      expires: shortDate(expires),
     });
   }
 
@@ -407,8 +511,8 @@ export default function CreateLinkPage() {
               <Button variant="secondary" size="sm" className="h-9" onClick={() => navigate("admin")}>
                 Cancel
               </Button>
-              <Button variant="primary" size="sm" className="h-9" onClick={generate}>
-                Generate and Send
+              <Button variant="primary" size="sm" className="h-9" onClick={review}>
+                Review Invite
               </Button>
             </div>
           </section>
@@ -416,6 +520,7 @@ export default function CreateLinkPage() {
 
         </div>
       </div>
+      {reviewing && <ReviewDialog appType={appType} form={form} onBack={() => setReviewing(false)} onConfirm={send} />}
       {created && (
         <LinkSentDialog
           {...created}
