@@ -14,6 +14,8 @@ export interface Invite {
   seller: string;
   email: string;
   project: string;
+  /** Building code within the project, e.g. "AGP-00A". Older saved invites may lack it. */
+  building?: string;
   floor: string;
   unit: string;
   /** Type of unit (Studio, 1 Bedroom ...), from the unit. Older saved invites may lack it. */

@@ -29,24 +29,27 @@ const APP_TYPES: { key: AppType; title: string; sub: string; hidden?: boolean }[
 // Sample options until the form is wired to D365.
 const opts = (values: string[]) => values.map((v) => ({ value: v, label: v }));
 const PROJECTS = opts(["Tower A Residences", "Allegra Garden Place", "Alder Residences", "Satori Residences"]);
+const BUILDINGS = opts(["AGP-00A", "AGP-00B", "AGP-00C"]);
+const FLOORS = opts(["5F", "8F", "12F", "18F", "22F"]);
 const DMCI_UNITS = opts(["Unit 1204 · 1 Bedroom", "Unit 1205 · 2 Bedroom", "Unit 1801 · Studio"]);
 const ENROLLED_UNITS = opts(["Unit 0912 · Studio", "Unit 1520 · 2 Bedroom"]);
 const PARKING = opts(["P-105", "P-114", "P-231"]);
 const DRESS_UP = opts(["Bare", "Semi-furnished", "Fully furnished"]);
 const LEASE_TERMS = opts(["12 months", "24 months", "36 months", "60 months"]);
-const PAYMENT_TERMS = opts(["Monthly"]);
+/** Monthly rates (PHP) from the D365 rate list. */
+const LEASE_RATES = opts(["PHP 25,000", "PHP 30,000", "PHP 35,000", "PHP 40,000", "PHP 45,000"]);
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-type FieldKey = "project" | "unit" | "parking" | "dressUp" | "leaseTerm" | "leaseRate" | "paymentTerms" | "email";
+type FieldKey = "project" | "building" | "floor" | "unit" | "parking" | "dressUp" | "leaseTerm" | "leaseRate" | "email";
 type FormState = Record<FieldKey, string>;
 /**
- * Fields follow the client's wireframe 2c "Create application link": project, unit
- * (Available only), lease term, lease rate, parking slot no., unit dress up, client email.
- * Plus Payment Terms (Monthly only in the MVP). No floor or lease start date (the start date comes later with the D365 lease contract).
+ * Fields and order from the updated design, three per row:
+ * Project, Building, Floor / Unit, Parking Slot, Unit Dress-up / Lease Term, Lease Rate, Client Email.
+ * Payment Terms is not asked (Monthly in the MVP); no lease start date (it comes with the D365 lease contract).
  */
-const REQUIRED: FieldKey[] = ["project", "unit", "dressUp", "leaseTerm", "leaseRate", "email"];
-const EMPTY: FormState = { project: "", unit: "", parking: "", dressUp: "", leaseTerm: "", leaseRate: "", paymentTerms: "Monthly", email: "" };
+const REQUIRED: FieldKey[] = ["project", "building", "floor", "unit", "dressUp", "leaseTerm", "leaseRate", "email"];
+const EMPTY: FormState = { project: "", building: "", floor: "", unit: "", parking: "", dressUp: "", leaseTerm: "", leaseRate: "", email: "" };
 
 const APP_TYPE_FOR: Record<InviteType, AppType> = { RTO: "rto", "Leasing: DMCI owned": "lease-dmci", "Leasing: non-DMCI owned": "lease-non-dmci" };
 const INVITE_TYPE_FOR: Record<AppType, InviteType> = { rto: "RTO", "lease-dmci": "Leasing: DMCI owned", "lease-non-dmci": "Leasing: non-DMCI owned" };
@@ -55,12 +58,13 @@ const INVITE_TYPE_FOR: Record<AppType, InviteType> = { rto: "RTO", "lease-dmci":
 function formFrom(invite: Invite): FormState {
   return {
     project: invite.project,
+    building: invite.building ?? "",
+    floor: invite.floor,
     unit: invite.unit,
     parking: invite.parking === "None" ? "" : invite.parking,
     dressUp: invite.dressUp,
     leaseTerm: invite.leaseTerm,
     leaseRate: invite.leaseRate,
-    paymentTerms: invite.paymentTerms || "Monthly",
     email: invite.email,
   };
 }
@@ -100,7 +104,6 @@ export default function CreateInvitePage() {
   const errors = useMemo(() => {
     const e: Partial<Record<FieldKey, string>> = {};
     for (const key of REQUIRED) if (!form[key].trim()) e[key] = "Required";
-    if (form.leaseRate.trim() && !(Number(form.leaseRate.replace(/[^\d.]/g, "")) > 0)) e.leaseRate = "Enter the monthly rate";
     if (form.email.trim() && !EMAIL_RE.test(form.email.trim())) e.email = "Enter a valid email";
     return e;
   }, [form]);
@@ -113,14 +116,15 @@ export default function CreateInvitePage() {
       email: form.email.trim(),
       type: INVITE_TYPE_FOR[appType],
       unit: form.unit,
-      leaseRate: /^php/i.test(form.leaseRate.trim()) ? form.leaseRate.trim() : `PHP ${form.leaseRate.trim()}`,
+      leaseRate: form.leaseRate,
       project: form.project,
-      // Not asked any more (wireframe 2c); an edited invite keeps what it had.
-      floor: editing?.floor ?? "",
+      building: form.building,
+      floor: form.floor,
       parking: form.parking || "None",
       dressUp: form.dressUp,
       leaseTerm: form.leaseTerm,
-      paymentTerms: form.paymentTerms || "Monthly",
+      // Not asked on the form (Monthly in the MVP); an edited invite keeps what it had.
+      paymentTerms: editing?.paymentTerms || "Monthly",
       // Not asked on the form (hidden); an edited invite keeps whatever it had.
       startDate: editing?.startDate ?? "",
     };
@@ -166,7 +170,8 @@ export default function CreateInvitePage() {
               <div className="flex flex-col gap-4 px-5 py-4">
                 <fieldset className="m-0 flex flex-col gap-1.5 border-0 p-0">
                   <legend className="mb-1.5 p-0 text-sm font-medium text-gray-700">Application Type</legend>
-                  <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+                  {/* The visible type cards share the row equally (two for now). */}
+                  <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                     {APP_TYPES.filter((t) => !t.hidden).map((t) => {
                       const on = appType === t.key;
                       return (
@@ -202,11 +207,17 @@ export default function CreateInvitePage() {
                   </div>
                 </fieldset>
 
-                <div className="grid grid-cols-1 gap-x-5 gap-y-4 md:grid-cols-2">
+                <div className="grid grid-cols-1 gap-x-5 gap-y-4 md:grid-cols-2 lg:grid-cols-3">
                   <Field label="Project" required error={err("project")}>
                     <Select size="md" aria-label="Project" placeholder="Select one" options={withValue(PROJECTS, form.project)} value={form.project} onChange={set("project")} />
                   </Field>
-                  <Field label="Unit" required hint="Available units only" error={err("unit")}>
+                  <Field label="Building" required error={err("building")}>
+                    <Select size="md" aria-label="Building" placeholder="Select one" options={withValue(BUILDINGS, form.building)} value={form.building} onChange={set("building")} />
+                  </Field>
+                  <Field label="Floor" required error={err("floor")}>
+                    <Select size="md" aria-label="Floor" placeholder="Select one" options={withValue(FLOORS, form.floor)} value={form.floor} onChange={set("floor")} />
+                  </Field>
+                  <Field label="Unit" required hint="Units flagged for lease only" error={err("unit")}>
                     <Select
                       size="md"
                       aria-label="Unit"
@@ -216,30 +227,19 @@ export default function CreateInvitePage() {
                       onChange={set("unit")}
                     />
                   </Field>
-                  <Field label="Lease Term" required hint={appType === "rto" ? "From the RTO term list" : "From the leasing term list"} error={err("leaseTerm")}>
-                    <Select size="md" aria-label="Lease Term" placeholder="Select one" options={withValue(LEASE_TERMS, form.leaseTerm)} value={form.leaseTerm} onChange={set("leaseTerm")} />
-                  </Field>
-                  <Field label="Lease Rate" required hint="PHP per month" error={err("leaseRate")}>
-                    <Input
-                      size="md"
-                      inputMode="decimal"
-                      className="[&_.input-field]:!bg-white !bg-white"
-                      aria-label="Lease Rate"
-                      placeholder="PHP 25,000"
-                      value={form.leaseRate}
-                      onChange={(e) => set("leaseRate")(e.target.value)}
-                    />
-                  </Field>
-                  <Field label="Payment Terms" hint="Monthly only in the MVP">
-                    <Select size="md" aria-label="Payment Terms" placeholder="Select one" options={withValue(PAYMENT_TERMS, form.paymentTerms)} value={form.paymentTerms} onChange={set("paymentTerms")} />
-                  </Field>
-                  <Field label="Parking Slot No. (Optional)">
-                    <Select size="md" aria-label="Parking Slot No." placeholder="Select one" options={withValue(PARKING, form.parking)} value={form.parking} onChange={set("parking")} />
+                  <Field label="Parking Slot (Optional)">
+                    <Select size="md" aria-label="Parking Slot" placeholder="Select one" options={withValue(PARKING, form.parking)} value={form.parking} onChange={set("parking")} />
                   </Field>
                   <Field label="Unit Dress-up" required error={err("dressUp")}>
                     <Select size="md" aria-label="Unit Dress-up" placeholder="Select one" options={withValue(DRESS_UP, form.dressUp)} value={form.dressUp} onChange={set("dressUp")} />
                   </Field>
-                  <Field label="Client Email" required hint="The link is sent here" error={err("email")}>
+                  <Field label="Lease Term" required hint={appType === "rto" ? "From the RTO term list" : "From the leasing term list"} error={err("leaseTerm")}>
+                    <Select size="md" aria-label="Lease Term" placeholder="Select one" options={withValue(LEASE_TERMS, form.leaseTerm)} value={form.leaseTerm} onChange={set("leaseTerm")} />
+                  </Field>
+                  <Field label="Lease Rate" required error={err("leaseRate")}>
+                    <Select size="md" aria-label="Lease Rate" placeholder="Select one" options={withValue(LEASE_RATES, form.leaseRate)} value={form.leaseRate} onChange={set("leaseRate")} />
+                  </Field>
+                  <Field label="Client Email" required error={err("email")}>
                     <Input
                       size="md"
                       type="email"

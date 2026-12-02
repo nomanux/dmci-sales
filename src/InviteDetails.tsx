@@ -80,13 +80,15 @@ export default function InviteDetails() {
   const [typeName, typeOwner] = TYPE_PARTS[invite.type];
 
   const details: [string, string][] = [
+    // Same order as the Create Client Invite form.
     ["Project", invite.project],
+    ["Building", invite.building || "—"],
+    ["Floor", invite.floor || "—"],
     ["Unit", invite.unit],
-    ["Lease Rate", invite.leaseRate],
-    ["Parking Slot No.", invite.parking],
+    ["Parking Slot", invite.parking],
     ["Unit Dress-up", invite.dressUp],
     ["Lease Term", invite.leaseTerm],
-    ["Payment Terms", invite.paymentTerms || "Monthly"],
+    ["Lease Rate", invite.leaseRate],
     ["Client Email", invite.email],
   ];
 

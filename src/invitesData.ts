@@ -19,6 +19,8 @@ export interface Invite {
   /** The TIS this invite produced, once the client submitted it. */
   tisNo?: string;
   project: string;
+  /** Building code within the project, e.g. "AGP-00A". */
+  building?: string;
   floor: string;
   parking: string;
   dressUp: string;
@@ -31,7 +33,8 @@ export interface Invite {
 
 const DETAILS = {
   project: "Flair Towers",
-  floor: "12th Floor",
+  building: "AGP-00A",
+  floor: "12F",
   parking: "P2-045 · Basement 2",
   dressUp: "Standard",
   leaseTerm: "12 months",
