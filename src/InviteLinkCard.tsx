@@ -1,6 +1,7 @@
 import { useState } from "react";
 import Button from "./Button";
 import QrCode from "./QrCode";
+import { CheckIcon, CopyIcon } from "./icons";
 import { inviteLink, type Invite } from "./invitesData";
 
 /**
@@ -70,36 +71,45 @@ export default function InviteLinkCard({
       </div>
       <div className="flex w-full flex-col gap-1.5">
         <span className="text-sm font-medium text-gray-700">Link</span>
-        <input
-          readOnly
-          value={link}
-          aria-label="Client link"
-          onFocus={(e) => e.currentTarget.select()}
-          className={`w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 ${state === "active" ? "" : "text-gray-400 line-through"}`}
-        />
-        <span className="text-xs text-gray-600">Sent by email to {invite.email}</span>
+        {/* Copy sits inside the link field, on the right (only while the link works). */}
+        <div className="relative">
+          <input
+            readOnly
+            value={link}
+            aria-label="Client link"
+            onFocus={(e) => e.currentTarget.select()}
+            className={`w-full rounded-lg border border-gray-300 bg-white py-2 pl-3 pr-10 text-sm text-gray-900 ${state === "active" ? "" : "text-gray-400 line-through"}`}
+          />
+          {state === "active" && (
+            <button
+              type="button"
+              onClick={copy}
+              aria-label={copied ? "Link copied" : "Copy link"}
+              title={copied ? "Copied" : "Copy link"}
+              className="absolute right-1 top-1/2 flex h-8 w-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md text-gray-500 hover:bg-gray-100 hover:text-primary-600"
+            >
+              {copied ? <CheckIcon className="h-[18px] w-[18px] text-emerald-600" /> : <CopyIcon className="h-[18px] w-[18px]" />}
+            </button>
+          )}
+        </div>
+        <span className="text-xs text-gray-600">
+          Sent by email to {invite.email}
+          {/* Demo only: opens the dummy mailbox (MyDMCI mail page). Remove once real email is wired in. */}
+          {state === "active" && (
+            <>
+              {" · "}
+              <a href={MAIL_PAGE_URL} target="_blank" rel="noreferrer" className="font-medium text-primary-600 no-underline hover:underline">
+                View email (demo)
+              </a>
+            </>
+          )}
+        </span>
       </div>
 
       {state === "active" && (
-        <>
-          <div className="flex w-full gap-3">
-            <Button variant="secondary" size="sm" className="flex-1" onClick={copy}>
-              {copied ? "Copied" : "Copy Link"}
-            </Button>
-            {/* Opens the client's inbox, where "Start" on the email begins the TIS form. */}
-            <a
-              href={MAIL_PAGE_URL}
-              target="_blank"
-              rel="noreferrer"
-              className="btn-base btn-sm btn-secondary-color flex-1 no-underline"
-            >
-              View Email
-            </a>
-          </div>
-          <p className="m-0 w-full rounded-lg bg-gray-50 px-3 py-2 text-xs text-gray-600">
-            Expires {invite.expires}. No need to resend while the link is active.
-          </p>
-        </>
+        <p className="m-0 w-full rounded-lg bg-gray-50 px-3 py-2 text-xs text-gray-600">
+          Expires {invite.expires}. No need to resend while the link is active.
+        </p>
       )}
       {state === "expired" && (
         <>

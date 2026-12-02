@@ -11,6 +11,7 @@ import { toIsoDate } from "./dates";
 import backChevron from "../assets/icons/back-chevron.svg";
 import checkCircle from "../assets/icons/check-circle-success.svg";
 import xClose from "../assets/icons/x-close.svg";
+import { CheckIcon, CopyIcon } from "./ClientLinkCard";
 
 /**
  * Create Application Link at /mydmci/admin/create-link, opened from
@@ -19,7 +20,7 @@ import xClose from "../assets/icons/x-close.svg";
  *
  * Review Invite checks the required fields and shows a read-only summary
  * (Back to Edit / Confirm and Send). Sending shows the "Invitation
- * Sent Successfully" popup (QR, link, Copy Link, View Email), the same as the
+ * Sent Successfully" popup (QR, link with a copy icon), the same as the
  * seller portal's Create Client Invite (src/CreateInvitePage.tsx).
  *
  * The form matches the seller portal's Create Client Invite
@@ -196,35 +197,35 @@ function LinkSentDialog({
         </div>
         <div className="flex w-full flex-col gap-1.5 text-left">
           <span className="text-sm font-medium leading-5 text-[#414651]">Link</span>
-          <Input size="md" className="!bg-white" readOnly value={link} aria-label="Link" onFocus={(e) => e.currentTarget.select()} />
-          <span className="text-xs leading-[18px] text-[#535862]">Sent by email to {email}</span>
-        </div>
-        <div className="flex w-full gap-3">
-          <Button
-            variant="secondary"
-            size="sm"
-            className="h-9 flex-1"
-            onClick={() => {
-              navigator.clipboard?.writeText(url).then(
-                () => {
-                  setCopied(true);
-                  window.setTimeout(() => setCopied(false), 1600);
-                },
-                () => undefined,
-              );
-            }}
-          >
-            {copied ? "Copied" : "Copy Link"}
-          </Button>
-          {/* The client's inbox, where the email's button starts the TIS form. */}
-          <a
-            href={hrefFor("mail")}
-            target="_blank"
-            rel="noreferrer"
-            className="flex h-9 flex-1 items-center justify-center rounded-lg border border-solid border-[#1448b3] bg-white text-sm font-semibold text-[#1448b3] no-underline hover:bg-[#eef4ff]"
-          >
-            View Email
-          </a>
+          {/* Copy sits inside the link field, on the right. */}
+          <div className="relative">
+            <Input size="md" className="!bg-white [&_input]:pr-10" readOnly value={link} aria-label="Link" onFocus={(e) => e.currentTarget.select()} />
+            <button
+              type="button"
+              aria-label={copied ? "Link copied" : "Copy link"}
+              title={copied ? "Copied" : "Copy link"}
+              onClick={() => {
+                navigator.clipboard?.writeText(url).then(
+                  () => {
+                    setCopied(true);
+                    window.setTimeout(() => setCopied(false), 1600);
+                  },
+                  () => undefined,
+                );
+              }}
+              className="absolute right-1 top-1/2 flex size-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md border-0 bg-white p-0 text-[#717680] hover:bg-[#f5f5f6] hover:text-[#1448b3]"
+            >
+              {copied ? <CheckIcon /> : <CopyIcon />}
+            </button>
+          </div>
+          <span className="text-xs leading-[18px] text-[#535862]">
+            Sent by email to {email}
+            {/* Demo only: opens the dummy mailbox. Remove once real email is wired in. */}
+            {" · "}
+            <a href={hrefFor("mail")} target="_blank" rel="noreferrer" className="font-medium text-[#1448b3] no-underline hover:underline">
+              View email (demo)
+            </a>
+          </span>
         </div>
         <p className="m-0 w-full rounded-lg bg-[#fafafa] px-3 py-2 text-left text-xs leading-5 text-[#535862]">
           Expires {expires}. No need to resend while the link is active.

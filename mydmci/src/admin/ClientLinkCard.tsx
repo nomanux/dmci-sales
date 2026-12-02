@@ -35,6 +35,29 @@ const fmt = (d: Date) =>
     minute: "2-digit",
   })}`;
 
+const iconProps = {
+  width: 18,
+  height: 18,
+  viewBox: "0 0 24 24",
+  fill: "none",
+  stroke: "currentColor",
+  strokeWidth: 2,
+  strokeLinecap: "round" as const,
+  strokeLinejoin: "round" as const,
+  "aria-hidden": true,
+};
+export const CopyIcon = () => (
+  <svg {...iconProps}>
+    <rect width="14" height="14" x="8" y="8" rx="2" />
+    <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+  </svg>
+);
+export const CheckIcon = () => (
+  <svg {...iconProps} stroke="#079455">
+    <path d="M20 6 9 17l-5-5" />
+  </svg>
+);
+
 function initialLink(app: RtoApplicationDetails): { state: LinkState; sent: Date } {
   // Sample dates: the link went out a few days ago, one per application.
   const n = Number(app.tisNo.replace(/\D/g, "")) || 1;
@@ -94,37 +117,46 @@ export default function ClientLinkCard({ app }: { app: RtoApplicationDetails }) 
 
           <div className="flex w-full flex-col gap-1.5">
             <span className="text-sm font-medium leading-5 text-[#414651]">Link</span>
-            <Input
-              size="md"
-              className={`!bg-white ${link.state === "active" ? "" : "[&_input]:text-[#a4a7ae] [&_input]:line-through"}`}
-              readOnly
-              value={linkText}
-              aria-label="Client link"
-              onFocus={(e) => e.currentTarget.select()}
-            />
-            <span className="text-xs leading-[18px] text-[#535862]">Sent by email to {app.email}</span>
+            {/* Copy sits inside the link field, on the right (only while the link works). */}
+            <div className="relative">
+              <Input
+                size="md"
+                className={`!bg-white [&_input]:pr-10 ${link.state === "active" ? "" : "[&_input]:text-[#a4a7ae] [&_input]:line-through"}`}
+                readOnly
+                value={linkText}
+                aria-label="Client link"
+                onFocus={(e) => e.currentTarget.select()}
+              />
+              {link.state === "active" && (
+                <button
+                  type="button"
+                  onClick={copy}
+                  aria-label={copied ? "Link copied" : "Copy link"}
+                  title={copied ? "Copied" : "Copy link"}
+                  className="absolute right-1 top-1/2 flex size-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md border-0 bg-white p-0 text-[#717680] hover:bg-[#f5f5f6] hover:text-[#1448b3]"
+                >
+                  {copied ? <CheckIcon /> : <CopyIcon />}
+                </button>
+              )}
+            </div>
+            <span className="text-xs leading-[18px] text-[#535862]">
+              Sent by email to {app.email}
+              {/* Demo only: opens the dummy mailbox. Remove once real email is wired in. */}
+              {link.state === "active" && (
+                <>
+                  {" · "}
+                  <a href={hrefFor("mail")} target="_blank" rel="noreferrer" className="font-medium text-[#1448b3] no-underline hover:underline">
+                    View email (demo)
+                  </a>
+                </>
+              )}
+            </span>
           </div>
 
           {link.state === "active" && (
-            <>
-              <div className="flex w-full gap-3">
-                <Button variant="secondary" size="sm" className="h-9 flex-1" onClick={copy}>
-                  {copied ? "Copied" : "Copy Link"}
-                </Button>
-                {/* The client's inbox, where the email's button starts the TIS form. */}
-                <a
-                  href={hrefFor("mail")}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="flex h-9 flex-1 items-center justify-center rounded-lg border border-solid border-[#1448b3] bg-white text-sm font-semibold text-[#1448b3] no-underline hover:bg-[#eef4ff]"
-                >
-                  View Email
-                </a>
-              </div>
-              <p className="m-0 w-full rounded-lg bg-[#fafafa] px-3 py-2 text-xs leading-5 text-[#535862]">
-                {resent ? "New link sent. " : ""}Expires {fmt(expires)}. No need to resend while the link is active.
-              </p>
-            </>
+            <p className="m-0 w-full rounded-lg bg-[#fafafa] px-3 py-2 text-xs leading-5 text-[#535862]">
+              {resent ? "New link sent. " : ""}Expires {fmt(expires)}. No need to resend while the link is active.
+            </p>
           )}
 
           {link.state === "expired" && (
