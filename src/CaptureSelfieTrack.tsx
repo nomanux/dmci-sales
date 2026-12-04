@@ -9,6 +9,7 @@ import ConsentStep from "./ConsentStep";
 import ReviewStep from "./ReviewStep";
 import StepHeader from "./StepHeader";
 import ExamplePhotoPreview, { type ExamplePhoto } from "./ExamplePhotoPreview";
+import ExampleThumb from "./ExampleThumb";
 import {
   COUNTDOWN_DELAY_MS,
   COUNTDOWN_FROM,
@@ -75,16 +76,12 @@ function CameraIcon({ className }: IconProps) {
   );
 }
 
-function CameraOffIcon({ className }: IconProps) {
-  return (
-    <svg className={className} {...lucideProps}>
-      <line x1="2" x2="22" y1="2" y2="22" />
-      <path d="M7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16" />
-      <path d="M9.5 4h5L17 7h3a2 2 0 0 1 2 2v7.5" />
-      <path d="M14.121 15.121A3 3 0 1 1 9.88 10.88" />
-    </svg>
-  );
-}
+// Camera-blocked box border: Figma's 7px dash / 7px gap in #6293f8, which a
+// CSS `border-dashed` can't set. (Stroke is 2px; the outer half is clipped.)
+const CAMERA_BLOCKED_BORDER = {
+  backgroundImage:
+    "url(\"data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg'%3e%3crect width='100%25' height='100%25' fill='none' rx='12' ry='12' stroke='%236293F8' stroke-width='2' stroke-dasharray='7%2c7'/%3e%3c/svg%3e\")",
+} as const;
 
 function UploadIcon({ className }: IconProps) {
   return (
@@ -164,87 +161,6 @@ function CircleAlertIcon({ className }: IconProps) {
   );
 }
 
-function CheckmarkIcon({ className }: IconProps) {
-  return (
-    <svg
-      width="16"
-      height="16"
-      viewBox="0 0 16 16"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      className={className}
-    >
-      <path
-        d="M13.3327 4L5.99935 11.3333L2.66602 8"
-        stroke="white"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
-function CheckIcon() {
-  return (
-    <svg
-      width="8"
-      height="8"
-      viewBox="0 0 24 24"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-    >
-      <path
-        d="M20 6L9 17L4 12"
-        stroke="white"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
-function XIcon() {
-  return (
-    <svg
-      width="8"
-      height="8"
-      viewBox="0 0 24 24"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-    >
-      <path
-        d="M18 6L6 18M6 6L18 18"
-        stroke="white"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
-function LockIcon() {
-  return (
-    <svg
-      width="18"
-      height="18"
-      viewBox="0 0 18 18"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-    >
-      <path
-        d="M12.75 8.25V6C12.75 3.92893 11.0711 2.25 9 2.25C6.92893 2.25 5.25 3.92893 5.25 6V8.25M6.6 15.75H11.4C12.6601 15.75 13.2902 15.75 13.7715 15.5048C14.1948 15.289 14.539 14.9448 14.7548 14.5215C15 14.0402 15 13.4101 15 12.15V11.85C15 10.5899 15 9.95982 14.7548 9.47852C14.539 9.05516 14.1948 8.71095 13.7715 8.49524C13.2902 8.25 12.6601 8.25 11.4 8.25H6.6C5.33988 8.25 4.70982 8.25 4.22852 8.49524C3.80516 8.71095 3.46095 9.05516 3.24524 9.47852C3 9.95982 3 10.5899 3 11.85V12.15C3 13.4101 3 14.0402 3.24524 14.5215C3.46095 14.9448 3.80516 15.289 4.22852 15.5048C4.70982 15.75 5.33988 15.75 6.6 15.75Z"
-        stroke="#9CA3AF"
-        strokeWidth="1.3"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
 interface ThumbnailAttempt {
   id: string;
   photo: string;
@@ -289,6 +205,17 @@ const STEP_SLUGS = [
   "consent-and-acceptance",
   "review-and-submit",
 ];
+// Step names (index = step - 1), read out by the top progress bar.
+const STEP_NAMES = [
+  "Buyer & Property",
+  "Representative Details",
+  "Identity Verification",
+  "Live Selfie",
+  "Terms & Conditions",
+  "Data Privacy",
+  "Consent & Acceptance",
+  "Review & Submit",
+];
 
 function readStepFromUrl(): number {
   if (typeof window === "undefined") return BUYER_PROPERTY_STEP;
@@ -306,6 +233,8 @@ export default function CaptureSelfieTrack() {
   const [captureMode, setCaptureMode] = useState<CaptureMode>(isPhone ? "upload" : "selfie");
   const [capturedImage, setCapturedImage] = useState<string | null>(null);
   const [cameraError, setCameraError] = useState<string | null>(null);
+  // False on browsers with no camera API: retrying can't help there.
+  const cameraSupported = typeof navigator !== "undefined" && !!navigator.mediaDevices?.getUserMedia;
   const [retryToken, setRetryToken] = useState(0);
   const [isExpanded, setIsExpanded] = useState(false);
   // "Check your photo" example open in the preview, by index.
@@ -321,16 +250,8 @@ export default function CaptureSelfieTrack() {
     url.searchParams.set("step", STEP_SLUGS[currentStep - 1]);
     window.history.replaceState(window.history.state, "", url);
   }, [currentStep]);
-  // Step 3 reports when the uploaded ID has been read; Next waits for it.
-  const [identityReady, setIdentityReady] = useState(false);
-  // Step 5 reports when both acknowledgements are ticked.
-  const [termsReady, setTermsReady] = useState(false);
-  // Step 6 reports when the privacy policy checkbox is ticked.
-  const [privacyReady, setPrivacyReady] = useState(false);
-  // Step 7 reports when both consents are ticked.
-  const [consentReady, setConsentReady] = useState(false);
-  // Step 8: final confirmation gates Submit; submitted locks the button.
-  const [reviewReady, setReviewReady] = useState(false);
+  // Next / Submit never wait on a step (no required upload or ticked boxes):
+  // every step can be passed freely. Submitted only locks Submit once sent.
   const [submitted, setSubmitted] = useState(false);
   const onSelfieStep = currentStep === SELFIE_STEP;
 
@@ -547,9 +468,12 @@ export default function CaptureSelfieTrack() {
   // Auto capture: once the face and ID are both in frame, count 3-2-1 and
   // take the photo. Detection runs every 500ms and can miss a single frame,
   // so a lost match only cancels the countdown after a short grace period.
+  // Only in the full-screen view: the small desktop preview is a plain camera
+  // with no guides to show the countdown on, so there the shutter is manual.
   const readyToCapture =
     onSelfieStep &&
     captureMode === "selfie" &&
+    isExpanded &&
     !capturedImage &&
     !cameraError &&
     !phoneCameraBlocked &&
@@ -611,52 +535,18 @@ export default function CaptureSelfieTrack() {
     isPhone && captureMode === "selfie" && !capturedImage && !isExpanded;
   const showLiveVideoExpanded =
     captureMode === "selfie" && !capturedImage && !cameraError && isExpanded;
-  const steps = [
-    "Buyer & Property",
-    "Representative Details",
-    "Identity Verification",
-    "Live Selfie",
-    "Terms & Conditions",
-    "Data Privacy",
-    "Consent & Acceptance",
-    "Review & Submit",
-  ].map((name, index) => {
-    const id = index + 1;
-    const status =
-      id < currentStep
-        ? "completed"
-        : id === currentStep
-          ? "current"
-          : "pending";
-    return { id, name, status: status as "completed" | "current" | "pending" };
-  });
-
-  const mainRef = useRef<HTMLElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
   const goToStep = (step: number) => {
     if (!STEPS_WITH_CONTENT.includes(step)) return;
     setIsExpanded(false);
     setCurrentStep(step);
     // Each step opens at its top (on phones the page scrolls, so Next is
     // pressed from the bottom of the previous step).
-    mainRef.current?.scrollTo({ top: 0 });
+    scrollRef.current?.scrollTo({ top: 0 });
   };
   const stepPosition = STEPS_WITH_CONTENT.indexOf(currentStep);
   const previousStep = STEPS_WITH_CONTENT[stepPosition - 1];
   const nextStep = STEPS_WITH_CONTENT[stepPosition + 1];
-  // Steps that must be completed before Next unlocks, with the hint shown beside it.
-  const nextBlockedHint =
-    currentStep === IDENTITY_STEP && !identityReady
-      ? "Upload your ID to continue"
-      : currentStep === TERMS_STEP && !termsReady
-        ? "Agree to the terms to continue"
-        : currentStep === PRIVACY_STEP && !privacyReady
-          ? "Agree to the privacy policy to continue"
-          : currentStep === CONSENT_STEP && !consentReady
-            ? "Give your consent to continue"
-            : currentStep === REVIEW_STEP && !reviewReady
-              ? "Confirm your details to submit"
-              : null;
-  const nextBlocked = nextBlockedHint !== null;
   const handlePrevious = () => goToStep(previousStep);
   const handleNext = () =>
     currentStep === REVIEW_STEP ? setSubmitted(true) : nextStep !== undefined && goToStep(nextStep);
@@ -672,7 +562,7 @@ export default function CaptureSelfieTrack() {
 
   return (
     <div
-      className="flex flex-col h-[100dvh] w-full font-sans overflow-hidden bg-[#f5f7fb]"
+      className="flex flex-col h-[100dvh] w-full font-sans overflow-hidden bg-gray-50"
       style={{ "--footer-h": footerHeight + "px" } as CSSProperties}
     >
       <header className="bg-white border-b border-gray-200 flex justify-center">
@@ -687,127 +577,55 @@ export default function CaptureSelfieTrack() {
         </div>
       </header>
 
-      <div className="flex-1 min-h-0 flex flex-col md:flex-row justify-center items-start gap-0 md:gap-4 md:px-4 md:py-3">
-        {/* Phones: current step name and count above thin segments. */}
-        <div className="md:hidden w-full bg-white border-b border-gray-200 px-4 py-2 flex flex-col gap-1.5">
-          <div className="flex items-baseline justify-between gap-3">
-            <span aria-current="step" className="min-w-0 truncate text-sm font-semibold leading-5 text-gray-900">
-              {steps[currentStep - 1]?.name}
-            </span>
-            <span className="shrink-0 text-xs font-medium text-gray-500">
-              Step {currentStep} of {TOTAL_STEPS}
-            </span>
-          </div>
-          <div className="flex gap-1">
-            {Array.from({ length: TOTAL_STEPS }).map((_, idx) => (
+      {/* Top progress bar (Figma "Progress bar container"): step count over
+          one thin segment per step, filled up to the current step. */}
+      <div className="bg-white flex justify-center px-4 md:px-0 py-3 md:py-5">
+        <div
+          role="progressbar"
+          aria-label={`Step ${currentStep} of ${TOTAL_STEPS}: ${STEP_NAMES[currentStep - 1]}`}
+          aria-valuemin={1}
+          aria-valuemax={TOTAL_STEPS}
+          aria-valuenow={currentStep}
+          className="w-full max-w-[768px] flex flex-col gap-2 md:gap-3"
+        >
+          <p className="m-0 text-sm leading-5 text-gray-900">
+            {currentStep}/{TOTAL_STEPS} steps
+          </p>
+          <div className="flex gap-1.5">
+            {STEP_NAMES.map((name, idx) => (
               <div
-                key={idx}
-                className={`flex-1 h-1 rounded-full transition-all duration-300 ${
-                  idx < currentStep ? "bg-brand-400" : "bg-gray-200"
+                key={name}
+                className={`flex-1 h-1.5 rounded-full transition-colors duration-300 ${
+                  idx < currentStep ? "bg-brand-400" : "bg-gray-100"
                 }`}
               />
             ))}
           </div>
         </div>
+      </div>
 
-        <aside className="hidden md:flex items-center flex-shrink-0 min-h-0 w-[240px]">
-          <div className="  rounded-xl  py-8 flex flex-col gap-1 w-full self-start">
-            <div className="px-3 mb-1">
-              <p className="text-xs font-medium text-gray-400 m-0">
-                Step {currentStep} of {TOTAL_STEPS}
-              </p>
-            </div>
-            <div className="flex flex-col gap-0">
-              {steps.map((step, index) => (
-                <div key={step.id} className="flex flex-col self-start">
-                  <button
-                    type="button"
-                    onClick={() => goToStep(step.id)}
-                    disabled={!STEPS_WITH_CONTENT.includes(step.id)}
-                    aria-current={
-                      step.status === "current" ? "step" : undefined
-                    }
-                    className="flex items-center gap-3 px-1 py-1 bg-transparent border-none text-left rounded-md enabled:cursor-pointer enabled:hover:bg-gray-100 disabled:cursor-default"
-                  >
-                    <div
-                      className={`size-5 rounded-full flex items-center justify-center flex-shrink-0 ${
-                        step.status === "completed"
-                          ? "bg-brand-400"
-                          : step.status === "current"
-                            ? "border-2 border-brand-400 bg-white"
-                            : "border-2 border-gray-300 bg-white"
-                      }`}
-                      style={
-                        step.status === "current"
-                          ? { boxShadow: "0 0 0 4px rgba(13, 77, 224, 0.15)" }
-                          : {}
-                      }
-                    >
-                      {step.status === "completed" && (
-                        <CheckmarkIcon className="h-4 w-4 text-white" />
-                      )}
-                      {step.status === "current" && (
-                        <div
-                          className="rounded-full bg-brand-400"
-                          style={{ width: "8px", height: "8px" }}
-                        />
-                      )}
-                    </div>
-                    <p
-                      className={`text-sm leading-normal m-0 whitespace-nowrap ${
-                        step.status === "completed"
-                          ? "font-normal text-gray-900"
-                          : step.status === "current"
-                            ? "font-semibold text-brand-500"
-                            : "font-medium text-gray-500"
-                      }`}
-                      style={{ width: "162px" }}
-                    >
-                      {step.name}
-                    </p>
-                  </button>
-                  {index < steps.length - 1 && (
-                    <div className="flex h-6 items-center px-0.5 py-0 w-full">
-                      <div className="flex h-full items-center justify-center w-6">
-                        <div
-                          className={`w-px h-full rounded ${
-                            step.status === "completed"
-                              ? "bg-brand-400"
-                              : "bg-gray-300"
-                          }`}
-                        />
-                      </div>
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
-          </div>
-        </aside>
-
-        {/* self-stretch (and flex-1 when stacked on mobile) pins main to the
-            viewport height so long steps scroll inside it; under the row's
-            items-start it would otherwise grow to its content and get clipped. */}
-        <main ref={mainRef} className="w-full md:w-[1024px] min-h-0 max-md:flex-1 self-stretch flex justify-center items-start overflow-y-auto pb-[var(--footer-h)]">
-          {/* Fill-height steps scroll inside their card, so the wrapper is pinned
-              to the viewport. Step 2 scrolls the page instead: its wrapper must
-              grow with it, or main's footer padding lands mid-content and the
-              last fields slide under the fixed footer. */}
-          <div className={`w-full flex flex-col ${currentStep === BUYER_DETAILS_STEP ? "" : "md:h-full"}`}>
+      {/* Everything below the header and progress bar scrolls as one page,
+          full width, so the scrollbar sits at the window's edge and the header
+          and progress bar stay put. Steps grow with their content (no scrolling
+          inside the card); the bottom padding keeps the last fields clear of
+          the fixed footer. */}
+      <div ref={scrollRef} className="flex-1 min-h-0 overflow-y-auto flex justify-center items-start md:px-4 md:pt-6 pb-[var(--footer-h)] md:pb-[calc(var(--footer-h)+1.5rem)]">
+        <main className="w-full md:w-[1024px] flex justify-center items-start">
+          <div className="w-full flex flex-col">
           {currentStep === BUYER_PROPERTY_STEP ? (
             <BuyerPropertyStep />
           ) : currentStep === BUYER_DETAILS_STEP ? (
             <BuyerDetailsStep />
           ) : currentStep === IDENTITY_STEP ? (
-            <IdentityVerificationStep onReadyChange={setIdentityReady} />
+            <IdentityVerificationStep />
           ) : currentStep === TERMS_STEP ? (
-            <TermsStep onReadyChange={setTermsReady} />
+            <TermsStep />
           ) : currentStep === PRIVACY_STEP ? (
-            <DataPrivacyStep onReadyChange={setPrivacyReady} />
+            <DataPrivacyStep />
           ) : currentStep === CONSENT_STEP ? (
-            <ConsentStep onReadyChange={setConsentReady} />
+            <ConsentStep />
           ) : currentStep === REVIEW_STEP ? (
-            <ReviewStep onEdit={goToStep} onReadyChange={setReviewReady} />
+            <ReviewStep onEdit={goToStep} />
           ) : (
             <section className="w-full md:max-h-full bg-white rounded-none md:rounded-[16px] overflow-hidden flex flex-col border border-[#e4e8f0]">
               <StepHeader
@@ -820,8 +638,24 @@ export default function CaptureSelfieTrack() {
 
               {/* Only the card body scrolls; the title stays put. */}
               <div className="md:flex-1 md:min-h-0 md:overflow-y-auto">
-              <div className="px-4 md:px-8 pb-6 flex flex-col gap-2 min-h-0">
-                <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] gap-6 md:gap-12 min-h-0">
+              <div className="px-4 md:px-8 pb-6 flex flex-col gap-6 md:gap-10 min-h-0">
+                {/* Example selfies (Figma): rejected ones first, the good one last.
+                    Each opens the full-size preview; its label is the tooltip. */}
+                <ul aria-label="Example selfies" className="m-0 p-0 list-none grid grid-cols-5 gap-2 md:gap-4">
+                  {THUMBNAIL_ATTEMPTS.map((attempt, index) => (
+                    <li key={attempt.id}>
+                      <ExampleThumb
+                        photo={attempt.photo}
+                        label={attempt.label}
+                        ok={attempt.status === "accepted"}
+                        onClick={() => setPreviewIndex(index)}
+                        inset="selfie"
+                      />
+                    </li>
+                  ))}
+                </ul>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10 min-h-0">
                   <div className="flex flex-col gap-4">
                     <div className="md:flex gap-0 p-1 bg-gray-100 rounded-[12px] w-full md:w-fit hidden">
                       <button
@@ -878,17 +712,13 @@ export default function CaptureSelfieTrack() {
                         "relative rounded-xl w-full aspect-video md:aspect-video overflow-hidden transition-[border-color,outline-color,box-shadow] duration-500 " +
                         (captureMode === "upload"
                           ? "border-2 border-dashed border-primary-400"
-                          : "outline outline-2 outline-offset-4 " +
-                            (showLiveVideoCompact && faceDetected
-                              ? "outline-emerald-500"
-                              : "outline-primary-400"))
+                          : cameraError && !capturedImage
+                            ? "bg-[#f0f5ff]"
+                            : "bg-black") // Plain camera: no frame, glow or guides.
                       }
                       style={{
-                        boxShadow: showLiveVideoCompact
-                          ? faceDetected
-                            ? "0 8px 24px rgba(16, 185, 129, 0.25)"
-                            : "0 8px 24px rgba(10, 77, 224, 0.2)"
-                          : "none",
+                        // Figma "Camera Access Required": light-blue 7px-dash border.
+                        ...(captureMode === "selfie" && cameraError && !capturedImage ? CAMERA_BLOCKED_BORDER : {}),
                         minHeight: "200px",
                       }}
                     >
@@ -912,7 +742,6 @@ export default function CaptureSelfieTrack() {
                             muted
                           />
                           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-linear-to-t from-black/55 to-transparent" />
-                          <CaptureGuides faceFit={faceFit} idOk={idHeld} countdown={countdown} />
                         </>
                       ) : showLiveVideoExpanded ? (
                         <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-gray-100 text-center text-xs text-gray-600">
@@ -920,16 +749,35 @@ export default function CaptureSelfieTrack() {
                           Viewing full screen
                         </div>
                       ) : captureMode === "selfie" && cameraError ? (
-                        <div className="flex h-full w-full flex-col items-center justify-center gap-2 p-4 text-center text-xs leading-4 text-yellow-900">
-                          <CameraOffIcon className="h-6 w-6" />
-                          <span>{cameraError}</span>
-                          <button
-                            type="button"
-                            onClick={() => setRetryToken((n) => n + 1)}
-                            className="mt-0.5 h-7 cursor-pointer rounded-full border border-yellow-500 bg-white px-3 text-[11px] font-semibold text-yellow-900"
-                          >
-                            Try again
-                          </button>
+                        // Figma "Camera Access Required". Browsers without a camera API can't be
+                        // retried, so that case offers Upload Photo instead.
+                        <div className="flex h-full w-full flex-col items-center justify-center gap-4 md:gap-8 p-4 md:px-6 text-center">
+                          <div className="flex flex-col items-center gap-3 md:gap-5">
+                            <span className="flex h-10 w-10 md:h-12 md:w-12 items-center justify-center rounded-full bg-white text-brand-600">
+                              <CameraIcon className="h-5 w-5 md:h-6 md:w-6" />
+                            </span>
+                            <div className="flex max-w-[320px] flex-col gap-1.5">
+                              <p className="m-0 text-base font-semibold leading-6 text-brand-500">
+                                Camera Access Required
+                              </p>
+                              <p className="m-0 text-xs md:text-sm leading-[18px] md:leading-5 text-gray-700">
+                                {cameraSupported
+                                  ? "To verify your identity, we need access to your camera to take a live selfie."
+                                  : cameraError}
+                              </p>
+                            </div>
+                          </div>
+                          {cameraSupported ? (
+                            <Button variant="primary" size="md" onClick={() => setRetryToken((n) => n + 1)}>
+                              <CameraIcon className="h-5 w-5" />
+                              Allow Camera Access
+                            </Button>
+                          ) : (
+                            <Button variant="primary" size="md" onClick={() => handleModeChange("upload")}>
+                              <UploadIcon className="h-5 w-5" />
+                              Upload Photo Instead
+                            </Button>
+                          )}
                         </div>
                       ) : (
                         <button
@@ -999,7 +847,11 @@ export default function CaptureSelfieTrack() {
                     </div>
                     )}
 
-                    <div className="hidden md:flex min-h-8 items-center justify-between gap-2 mt-1">
+                    <div
+                      className={`hidden min-h-8 items-center justify-between gap-2 mt-1 ${
+                        capturedImage || showLiveVideoCompact || showLiveVideoExpanded ? "md:flex" : ""
+                      }`}
+                    >
                       {capturedImage && (
                         <button
                           type="button"
@@ -1099,117 +951,34 @@ export default function CaptureSelfieTrack() {
                     <canvas ref={canvasRef} className="hidden" />
                     <canvas ref={detectionCanvasRef} className="hidden" />
 
-                    <div className="flex flex-col gap-2 flex-shrink-0 mt-1 md:mt-2 md:order-last">
-                      <p className="m-0 text-xs leading-4 font-semibold text-gray-900">
-                        Check your photo
-                      </p>
-                      <div className="grid grid-cols-3 md:grid-cols-5 gap-2 w-full">
-                        {THUMBNAIL_ATTEMPTS.map((attempt, index) => (
-                          <div
-                            key={attempt.id}
-                            className="flex flex-col items-center gap-1"
-                          >
-                            <button
-                              type="button"
-                              aria-label={"View example: " + attempt.label}
-                              onClick={() => setPreviewIndex(index)}
-                              className={`relative w-full cursor-zoom-in overflow-hidden bg-white min-w-0 border-0 outline outline-[1.4px] -outline-offset-[1.4px] rounded-lg p-0.5 transition-transform duration-150 hover:scale-[1.03] focus-visible:ring-2 focus-visible:ring-brand-400 focus-visible:ring-offset-2 ${
-                                attempt.status === "accepted"
-                                  ? "outline-[#079455]"
-                                  : "outline-[#f02b2b]"
-                              }`}
-                              style={{ aspectRatio: "16 / 9" }}
-                            >
-                              <img
-                                className="rounded-md w-full h-full object-cover block"
-                                src={attempt.photo}
-                                alt={
-                                  attempt.status === "accepted"
-                                    ? "Accepted selfie with ID attempt"
-                                    : "Rejected selfie with ID attempt"
-                                }
-                              />
-                              {attempt.status === "accepted" ? (
-                                <span
-                                  className={`absolute top-1 right-1 w-3 h-3 rounded-full flex items-center justify-center overflow-hidden outline outline-0.75 outline-white bg-[#079455]`}
-                                >
-                                  <CheckIcon />
-                                </span>
-                              ) : (
-                                <span
-                                  className={`absolute top-1 right-1 w-3 h-3 rounded-full flex items-center justify-center overflow-hidden outline outline-0.75 outline-white bg-[#f02b2b]`}
-                                >
-                                  <XIcon />
-                                </span>
-                              )}
-                            </button>
-                            <span
-                              className={`text-[10px] md:text-xs leading-4 font-medium text-center ${
-                                attempt.status === "accepted"
-                                  ? "text-emerald-600"
-                                  : "text-error-600"
-                              }`}
-                            >
-                              {attempt.label}
-                            </span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
 
-                    <div className="hidden bg-yellow-50 border-l-[3px] border-yellow-500 px-3 py-1 text-yellow-900 text-xs leading-4 flex-shrink-0">
-                      <strong>Important: </strong>
-                      Ensure that the face on your ID matches the face in your
-                      live selfie.
+                    {/* Figma "Notice Container". */}
+                    <div className="flex-shrink-0 rounded-md border-l-[3px] border-[#f79009] bg-[#fef0c7] px-4 py-2 text-sm leading-5 text-[#93370d]">
+                      <p className="m-0 font-semibold">Important:</p>
+                      <ul className="m-0 mt-1 list-disc pl-5">
+                        <li>Ensure the face on your ID matches your live selfie.</li>
+                        <li>Ensure the ID belongs to you and that you are the person holding it in the selfie.</li>
+                      </ul>
                     </div>
                   </div>
 
                   {/* Offset by the desktop tab bar (40px) + column gap (12px) so the card lines up with the camera frame */}
                   <div className="hidden md:flex flex-col md:pt-[52px]">
-                    <div className="bg-white border border-gray-300 rounded-[12px] p-4 flex flex-col gap-3">
-                      <div className="flex items-center justify-between gap-3">
-                        <p className="m-0 text-sm leading-5 font-semibold text-gray-700">
-                          Your uploaded ID
-                        </p>
-                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-xs leading-4 font-semibold text-emerald-600">
-                          <svg
-                            width="16"
-                            height="16"
-                            viewBox="0 0 16 16"
-                            fill="none"
-                            xmlns="http://www.w3.org/2000/svg"
-                            className="w-3.5 h-3.5"
-                          >
-                            <path
-                              d="M13.3327 4L5.99935 11.3333L2.66602 8"
-                              stroke="#059669"
-                              strokeWidth="2"
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                            />
-                          </svg>
-                          Verified
-                        </span>
-                      </div>
-                      <div
-                        className="w-full rounded-lg overflow-hidden"
-                        style={{ aspectRatio: "303/194" }}
-                      >
+                    {/* Figma: gray panel, title row, the ID, caption row. */}
+                    <div className="bg-[#f0f0f1] rounded-[12px] flex flex-col">
+                      <p className="m-0 px-5 py-[15px] text-sm leading-5 font-semibold text-gray-900">
+                        Your Uploaded Government Issued ID
+                      </p>
+                      <div className="px-5 md:px-[34px]">
                         <img
-                          className="w-full h-full object-cover block"
+                          className="block w-full h-auto rounded-lg"
                           src={idCardImageUrl}
                           alt="Uploaded government issued ID"
                         />
                       </div>
-                      <div className="flex gap-2 items-start">
-                        <div className="w-4 h-4 shrink-0 flex items-center justify-center">
-                          <LockIcon />
-                        </div>
-                        <p className="m-0 text-xs leading-4 font-normal text-gray-400">
-                          Government-issued ID, locked for this session. Used
-                          only to check against your live selfie.
-                        </p>
-                      </div>
+                      <p className="m-0 px-5 py-4 text-xs leading-[18px] text-gray-700">
+                        Uploaded earlier and used to verify your identity.
+                      </p>
                     </div>
                   </div>
                 </div>
@@ -1220,14 +989,13 @@ export default function CaptureSelfieTrack() {
           {/* Phones: actions sit at the end of the step (scroll down to reach
               them); desktop uses the fixed footer instead. */}
           <div className="md:hidden flex flex-col gap-3 border-x border-b border-[#e4e8f0] bg-white px-4 pb-6 pt-2">
-            {nextBlocked && <p className="m-0 text-center text-xs text-gray-500">{nextBlockedHint}</p>}
             <Button variant="tertiary" size="md" className="w-full">
               Save as draft
             </Button>
             <Button variant="secondary" size="md" className="w-full" disabled={previousStep === undefined} onClick={handlePrevious}>
               Previous
             </Button>
-            <Button variant="primary" size="md" className="w-full" disabled={nextBlocked || submitted} onClick={handleNext}>
+            <Button variant="primary" size="md" className="w-full" disabled={submitted} onClick={handleNext}>
               {nextLabel}
             </Button>
           </div>
@@ -1247,11 +1015,6 @@ export default function CaptureSelfieTrack() {
             Previous
           </Button>
           <div className="flex flex-wrap items-center gap-2 md:gap-4 w-full md:w-auto">
-            {nextBlocked && (
-              <span className="w-full md:w-auto text-xs text-gray-500 text-center md:text-left">
-                {nextBlockedHint}
-              </span>
-            )}
             <Button
               variant="tertiary"
               size="sm"
@@ -1263,7 +1026,7 @@ export default function CaptureSelfieTrack() {
               variant="primary"
               size="sm"
               className={`flex-1 md:flex-none ${currentStep === REVIEW_STEP ? "md:w-32" : "md:w-24"}`}
-              disabled={nextBlocked || submitted}
+              disabled={submitted}
               onClick={handleNext}
             >
               {nextLabel}
