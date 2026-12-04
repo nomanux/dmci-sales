@@ -4,10 +4,10 @@ import "./tailwind.css";
 import "./disabled-row.css";
 import RAFormV4 from "./RAFormV4";
 
-// The form is the whole site: it lives at the root, e.g. /?step=additional-documents.
-// Any other address (old /ra-form4 links included) opens it there, keeping ?step=.
-if (window.location.pathname !== "/") {
-  window.history.replaceState(null, "", "/" + window.location.search);
+// The form is the whole site and lives at /ra-form, e.g. /ra-form?step=additional-documents.
+// Any other address (/, old /ra-form4 links) opens it there, keeping ?step=.
+if (window.location.pathname !== "/ra-form") {
+  window.history.replaceState(null, "", "/ra-form" + window.location.search);
 }
 
 ReactDOM.createRoot(document.getElementById("root")!).render(

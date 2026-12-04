@@ -251,7 +251,7 @@ const CONSENT_STEP = 8;
 const REVIEW_STEP = 9;
 // Steps that have a screen in this prototype; the rest can't be opened yet.
 const STEPS_WITH_CONTENT = [BUYER_PROPERTY_STEP, BUYER_DETAILS_STEP, IDENTITY_STEP, SELFIE_STEP, DOCUMENTS_STEP, TERMS_STEP, PRIVACY_STEP, CONSENT_STEP, REVIEW_STEP];
-// URL slug per step (index = step - 1), shown as /?step=<slug> so the
+// URL slug per step (index = step - 1), shown as /ra-form?step=<slug> so the
 // address bar tracks the current step and a refresh reopens it.
 const STEP_SLUGS = [
   "buyer-property",
