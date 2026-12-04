@@ -1,4 +1,4 @@
-// RA form v3 copy of ReviewStep.tsx: StepHeaderV3 banner, focused card and compact fields. The original stays as v1/v2 use it.
+// Review & Submit, laid out as Figma 175216:181478 (grey section cards, "Label : value" rows).
 import { useEffect, useState, type ReactNode } from "react";
 import Checkbox from "./Checkbox";
 import StepHeaderV3 from "./StepHeaderV3";
@@ -9,6 +9,7 @@ import { AGREEMENTS as TERMS_AGREEMENTS, TermsAgreementText } from "./TermsStep"
 import { PRIVACY_AGREEMENT, PrivacyPolicyText } from "./DataPrivacyStep";
 import { CONSENTS, ConsentPolicyText } from "./ConsentStep";
 import {
+  arrowSquareRightIconUrl,
   coBuyerIconUrl,
   reviewSampleIdUrl,
   reviewSamplePassportUrl,
@@ -172,53 +173,67 @@ const PEP_CONNECTION: Pair[] = [
 ];
 
 /* ------------------------------------------------------------------ */
-/* Building blocks                                                     */
+/* Building blocks (Figma 175216:181478 "Review & Submit")             */
 /* ------------------------------------------------------------------ */
 
-/** Label above value, in a responsive grid. `wide` = one pair per row (long answers). */
+/**
+ * "Label : value" rows, two columns from md up (Figma "preview information":
+ * 160px semibold grey label, a colon, the value). `wide` = one column, for
+ * long answers.
+ */
 function Pairs({ pairs, wide = false }: { pairs: Pair[]; wide?: boolean }) {
   return (
-    <dl className={`m-0 grid gap-x-6 gap-y-4 ${wide ? "grid-cols-1" : "grid-cols-1 sm:grid-cols-[repeat(auto-fill,minmax(190px,1fr))]"}`}>
+    <dl className={`m-0 grid grid-cols-1 gap-x-4 gap-y-1 ${wide ? "" : "md:grid-cols-2"}`}>
       {pairs.map(([label, value]) => (
-        <div key={label} className="flex min-w-0 flex-col gap-0.5">
-          <dt className="text-xs leading-4 text-gray-500">{label}</dt>
-          <dd className="m-0 min-w-0 break-words text-sm font-medium leading-5 text-gray-900">{value}</dd>
+        <div key={label} className="flex min-w-0 gap-2 py-0.5 text-sm leading-5">
+          <dt className="w-[120px] flex-shrink-0 font-semibold text-gray-500 md:w-[160px]">{label}</dt>
+          <span aria-hidden="true" className="font-semibold text-gray-500">
+            :
+          </span>
+          <dd className="m-0 min-w-0 flex-1 break-words text-gray-900">{value}</dd>
         </div>
       ))}
     </dl>
   );
 }
 
+/** Sub-heading inside a section: brand arrow icon and an 18px brand title. */
 function SubSection({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="flex flex-col gap-3 border-0 border-t border-solid border-gray-100 pt-4">
-      <h4 className="m-0 text-[13px] font-semibold leading-5 text-gray-900">{title}</h4>
+    <div className="flex flex-col gap-2">
+      <h4 className="m-0 flex items-center gap-3 text-lg font-semibold leading-7 text-brand-500">
+        <img src={arrowSquareRightIconUrl} alt="" width={24} height={24} className="flex-shrink-0" />
+        {title}
+      </h4>
       {children}
     </div>
   );
 }
 
+/** "Business and Employment Information" / "Office Address Information". */
 function MinorHeading({ children }: { children: ReactNode }) {
-  return <h5 className="m-0 mt-1 text-xs font-semibold leading-4 text-gray-600">{children}</h5>;
+  return <h5 className="m-0 mt-4 text-sm font-medium leading-5 text-brand-500">{children}</h5>;
 }
 
+/** Outlined "Edit" button next to a section title. */
 function EditButton({ label, onClick }: { label: string; onClick: () => void }) {
   return (
     <button
       type="button"
       aria-label={"Edit " + label}
       onClick={onClick}
-      className="ml-auto inline-flex h-8 flex-shrink-0 cursor-pointer items-center gap-1.5 rounded-md border-0 bg-transparent px-2.5 text-[13px] font-semibold text-brand-400 transition-colors hover:bg-[#F2F6FF]"
+      className="inline-flex h-9 flex-shrink-0 cursor-pointer items-center rounded-lg border border-solid border-brand-500 bg-white px-3 text-sm font-semibold leading-5 text-brand-700 transition-colors hover:bg-brand-25"
     >
-      <svg viewBox="0 0 16 16" fill="none" className="size-3.5" aria-hidden="true">
-        <path d="M10.5 2.5 13.5 5.5 6 13H3v-3z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
-      </svg>
       Edit
     </button>
   );
 }
 
-/** One top-level section: title and Edit on one line, a thin line between sections, no box. */
+/**
+ * One top-level section: a light grey card with a brand title and Edit.
+ * `icon` sections (Co-Buyer, Representative, PEP) use the people icon and an
+ * 18px title, as in Figma.
+ */
 function SectionCard({
   title,
   icon = false,
@@ -231,10 +246,10 @@ function SectionCard({
   children: ReactNode;
 }) {
   return (
-    <section className="flex flex-col gap-4 border-0 border-t border-solid border-gray-100 pt-6 first:border-t-0 first:pt-0">
-      <div className="flex items-center gap-2.5">
-        {icon && <img src={coBuyerIconUrl} alt="" width={20} height={20} />}
-        <h3 className="m-0 text-base font-semibold leading-6 tracking-[-0.01em] text-gray-900">{title}</h3>
+    <section className={`flex flex-col rounded-xl border border-solid border-gray-200 bg-gray-50 p-4 md:p-5 ${icon ? "gap-4" : "gap-5"}`}>
+      <div className="flex flex-wrap items-center gap-3">
+        {icon && <img src={coBuyerIconUrl} alt="" width={24} height={24} />}
+        <h3 className={`m-0 font-semibold text-brand-500 ${icon ? "text-lg leading-7" : "text-xl leading-[30px]"}`}>{title}</h3>
         {onEdit && <EditButton label={title} onClick={onEdit} />}
       </div>
       {children}
@@ -242,45 +257,51 @@ function SectionCard({
   );
 }
 
-/** Collapsible entry inside a section (co-buyer, PEP entry, representative), on a soft fill. */
+/** Sub-sections inside a section, 32px apart. */
+function Stack({ children }: { children: ReactNode }) {
+  return <div className="flex flex-col gap-8">{children}</div>;
+}
+
+/** White entry card inside a section (Co-Buyer #1, PEP Entry #1, representative), collapsible when titled. */
 function EntryCard({ title, onEdit, children }: { title?: string; onEdit?: () => void; children: ReactNode }) {
   const [open, setOpen] = useState(true);
   return (
-    <div className="rounded-xl bg-gray-50 px-3 md:px-5">
+    <div className="flex flex-col gap-6 rounded-xl border border-solid border-gray-200 bg-white px-4 py-4 md:px-5">
       {title && (
-        <div className="flex items-center gap-2 py-3">
-          <h4 className="m-0 text-sm font-semibold leading-5 text-gray-900">{title}</h4>
-          {onEdit && <EditButton label={title} onClick={onEdit} />}
-          <button
-            type="button"
-            aria-label={(open ? "Collapse " : "Expand ") + title}
-            aria-expanded={open}
-            onClick={() => setOpen((o) => !o)}
-            className={`${onEdit ? "" : "ml-auto "}flex h-8 w-8 cursor-pointer items-center justify-center rounded-md border-0 bg-transparent text-gray-500 hover:bg-white`}
-          >
-            {open ? <ChevronUpIcon className="h-4 w-4" /> : <ChevronDownIcon className="h-4 w-4" />}
-          </button>
-        </div>
+        <>
+          <div className="flex items-center gap-3">
+            <h4 className="m-0 text-base font-semibold leading-6 text-brand-500">{title}</h4>
+            {onEdit && <EditButton label={title} onClick={onEdit} />}
+            <button
+              type="button"
+              aria-label={(open ? "Collapse " : "Expand ") + title}
+              aria-expanded={open}
+              onClick={() => setOpen((o) => !o)}
+              className="ml-auto flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border-0 bg-transparent text-brand-500 hover:bg-gray-50"
+            >
+              {open ? <ChevronUpIcon className="h-5 w-5" /> : <ChevronDownIcon className="h-5 w-5" />}
+            </button>
+          </div>
+          {open && <hr className="m-0 border-0 border-t border-solid border-gray-200" />}
+        </>
       )}
-      {open && <div className={`flex flex-col gap-4 pb-4 ${title ? "" : "pt-4"} [&>div:first-child]:border-t-0 [&>div:first-child]:pt-0`}>{children}</div>}
+      {open && <Stack>{children}</Stack>}
     </div>
   );
 }
 
-/** Pairs on the left, document thumbnails in a narrow column on the right. */
+/** Pairs on the left, the uploaded ID / selfie on the right ("ID:" over a framed thumbnail). */
 function WithPhotos({ photos, children }: { photos: { label: string; src: string; alt: string }[]; children: ReactNode }) {
   return (
-    <div className="flex flex-col gap-4 md:flex-row md:items-start">
+    <div className="flex flex-col gap-4 md:flex-row md:items-start md:gap-6">
       <div className="min-w-0 flex-1">{children}</div>
-      <div className="flex flex-row gap-4 md:w-[144px] md:flex-col">
+      <div className="flex flex-row gap-4 md:w-[140px] md:flex-col">
         {photos.map((photo) => (
           <figure key={photo.label} className="m-0 flex flex-col gap-2">
-            <figcaption className="text-xs leading-4 text-gray-500">{photo.label}</figcaption>
-            <img
-              src={photo.src}
-              alt={photo.alt}
-              className="block h-[100px] w-[144px] rounded-lg object-cover ring-1 ring-black/5"
-            />
+            <figcaption className="text-sm font-semibold leading-5 text-gray-500">{photo.label}</figcaption>
+            <span className="block rounded-md border border-solid border-gray-200 bg-white p-1">
+              <img src={photo.src} alt={photo.alt} className="block h-[91px] w-[132px] rounded object-cover" />
+            </span>
           </figure>
         ))}
       </div>
@@ -288,12 +309,9 @@ function WithPhotos({ photos, children }: { photos: { label: string; src: string
   );
 }
 
+/** Full-width pale blue bar before the spouse's details. */
 function SpouseBanner() {
-  return (
-    <h4 className="m-0 w-fit rounded-full bg-[#F4F3FF] px-2.5 py-0.5 text-xs font-semibold leading-5 text-[#6941C6]">
-      Spouse information
-    </h4>
-  );
+  return <h4 className="m-0 rounded-md bg-brand-50 px-2 py-1 text-xl font-semibold leading-[30px] text-brand-500">Spouse information</h4>;
 }
 
 function OccupationBlock() {
@@ -330,7 +348,7 @@ function SpouseBlock() {
 
 function ReadOnlyCheck({ children }: { children: ReactNode }) {
   return (
-    <span className="flex items-start gap-2.5 text-sm font-medium leading-5 text-gray-800">
+    <span className="flex items-start gap-2 text-sm font-medium leading-5 text-gray-700">
       <span className="pt-0.5">
         <Checkbox checked readOnly disabled aria-label={typeof children === "string" ? children : undefined} />
       </span>
@@ -339,33 +357,31 @@ function ReadOnlyCheck({ children }: { children: ReactNode }) {
   );
 }
 
-/** Agreement preview that shows the first few lines until "See More". */
-function AgreementPreview({ title, agreement, children }: { title: string; agreement: string; children: ReactNode }) {
+/**
+ * Terms / Data Privacy / Consent: a section card with the agreement text cut
+ * off until "See More", and the box(es) the buyer ticked on that step.
+ */
+function AgreementPreview({ title, agreements, children }: { title: string; agreements: readonly string[]; children: ReactNode }) {
   const [expanded, setExpanded] = useState(false);
   return (
-    <section className="flex flex-col gap-3 border-0 border-t border-solid border-gray-100 pt-6">
-      <h3 className="m-0 text-base font-semibold leading-6 tracking-[-0.01em] text-gray-900">{title}</h3>
-      <div
-        className={`relative text-sm leading-6 text-gray-700 ${expanded ? "" : "max-h-[112px] overflow-hidden"}`}
-      >
-        {children}
-        {!expanded && (
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-white to-transparent"
-          />
-        )}
+    <SectionCard title={title}>
+      <div className="flex flex-col gap-4">
+        <div className={`text-base leading-6 text-gray-600 ${expanded ? "" : "max-h-[275px] overflow-hidden"}`}>{children}</div>
+        <div className="flex flex-col gap-3">
+          {agreements.map((agreement) => (
+            <ReadOnlyCheck key={agreement}>{agreement}</ReadOnlyCheck>
+          ))}
+        </div>
+        <button
+          type="button"
+          aria-expanded={expanded}
+          onClick={() => setExpanded((e) => !e)}
+          className="w-fit cursor-pointer border-0 bg-transparent p-0 text-sm font-semibold leading-5 text-brand-700 hover:underline"
+        >
+          {expanded ? "See Less" : "See More"}
+        </button>
       </div>
-      <ReadOnlyCheck>{agreement}</ReadOnlyCheck>
-      <button
-        type="button"
-        aria-expanded={expanded}
-        onClick={() => setExpanded((e) => !e)}
-        className="w-fit cursor-pointer border-0 bg-transparent p-0 text-[13px] font-semibold text-brand-400 hover:underline"
-      >
-        {expanded ? "See Less" : "See More"}
-      </button>
-    </section>
+    </SectionCard>
   );
 }
 
@@ -379,7 +395,7 @@ export default function ReviewStepV4({
 }: {
   /** Jump back to a step (1–7) to change its answers. */
   onEdit: (step: number) => void;
-  /** Fires with true once the final confirmation is ticked — gates Submit. */
+  /** Fires with true once the final confirmation is ticked. */
   onReadyChange?: (ready: boolean) => void;
 }) {
   const [confirmed, setConfirmed] = useState(false);
@@ -388,128 +404,116 @@ export default function ReviewStepV4({
     onReadyChange?.(confirmed);
   }, [confirmed, onReadyChange]);
 
+  // The whole page scrolls (no scrolling inside the card), as in Figma.
   return (
-    <section className="antialiased w-full md:max-h-full rd-v3 flex flex-col px-4 pt-4 md:px-0 md:pt-0">
+    <section className="antialiased w-full rd-v3 flex flex-col px-4 pt-4 md:px-0 md:pt-0">
       <StepHeaderV3 hideStep step={9} total={9} icon={TaskDone01Icon} title="Review & Submit" className="flex-shrink-0 pb-6">
         Review the details below to ensure they are correct and up to date before submission.
       </StepHeaderV3>
 
-      <div className="flex min-h-0 flex-col overflow-hidden bg-white pt-6 md:flex-1 md:rounded-xl md:border md:border-solid md:border-gray-200">
-
-      {/* Only the card body scrolls; the title stays put. */}
-      <div className="md:flex-1 md:min-h-0 md:overflow-y-auto [scrollbar-width:thin] [scrollbar-color:#cbd5e1_transparent] [scrollbar-gutter:stable]">
-      <div className="px-4 md:pl-8 md:pr-6 pb-6 flex flex-col gap-6">
+      <div className="flex flex-col gap-8 bg-white p-0 md:rounded-xl md:border md:border-solid md:border-gray-200 md:p-5">
         <SectionCard title="Buyer & Property Information" onEdit={() => onEdit(1)}>
           <Pairs pairs={BUYER_PROPERTY} />
         </SectionCard>
 
         <SectionCard title="Client/Company Representative" onEdit={() => onEdit(2)}>
-          <SubSection title="Personal Details">
-            <WithPhotos
-              photos={[
-                { label: "ID:", src: reviewSampleIdUrl, alt: "Your uploaded government ID" },
-                { label: "Selfie:", src: reviewSampleSelfieUrl, alt: "Your live selfie" },
-              ]}
-            >
-              <div className="flex flex-col gap-3">
-                <Pairs
-                  wide
-                  pairs={[
-                    [
-                      "Account Type",
-                      <>
-                        <b className="font-semibold">Private Individual (Adult)</b>
-                        <span className="block font-normal text-gray-600">
-                          I am a private individual OR a representative of a private partnership.
+          <Stack>
+            <SubSection title="Personal Details">
+              <WithPhotos
+                photos={[
+                  { label: "ID:", src: reviewSampleIdUrl, alt: "Your uploaded government ID" },
+                  { label: "Selfie:", src: reviewSampleSelfieUrl, alt: "Your live selfie" },
+                ]}
+              >
+                <div className="flex flex-col gap-4">
+                  <Pairs
+                    wide
+                    pairs={[
+                      [
+                        "Account Type",
+                        <>
+                          <b className="font-semibold">Private Individual (Adult)</b>
+                          <span className="block text-gray-500">I am a private individual OR a representative of a private partnership.</span>
+                        </>,
+                      ],
+                    ]}
+                  />
+                  <Pairs pairs={BUYER_PERSONAL} />
+                </div>
+              </WithPhotos>
+            </SubSection>
+            <SubSection title="Birth Place Information">
+              <Pairs pairs={BIRTH_PLACE} />
+            </SubSection>
+            <SubSection title="Contact Information">
+              <Pairs pairs={CONTACT} />
+            </SubSection>
+            <SubSection title="Present Address">
+              <Pairs pairs={ADDRESS} />
+            </SubSection>
+            <SubSection title="Home Address">
+              <Pairs pairs={ADDRESS} />
+            </SubSection>
+            <SubSection title="Home Ownership">
+              <Pairs
+                pairs={[
+                  ["Ownership Category", "Owned"],
+                  ["Length of Stay (In Year)", "1 year"],
+                ]}
+              />
+            </SubSection>
+            <OccupationBlock />
+            <SubSection title="Preferred Mailing Address">
+              <Pairs
+                pairs={[
+                  ["Preferred Mailing Address Source", "Primary Buyer"],
+                  ["Preferred Mailing Address", "Home address"],
+                  ["Preferred Mailing Method", "Courier"],
+                ]}
+              />
+              <Pairs
+                wide
+                pairs={[
+                  ["Special Mailing Instruction", "Please send your correspondence to the following address: 123 Maple Street, Quezon City, Philippines."],
+                ]}
+              />
+            </SubSection>
+            <SubSection title="Reason for Buying">
+              <Pairs
+                wide
+                pairs={[
+                  [
+                    "Chosen option",
+                    <span className="flex flex-wrap gap-2">
+                      {["Upgrade", "Relocate", "Other"].map((reason) => (
+                        <span key={reason} className="rounded-full border border-solid border-gray-200 bg-white px-2.5 py-0.5 text-xs font-medium leading-[18px] text-gray-700">
+                          {reason}
                         </span>
-                      </>,
-                    ],
-                  ]}
-                />
-                <Pairs pairs={BUYER_PERSONAL} />
-              </div>
-            </WithPhotos>
-          </SubSection>
-          <SubSection title="Birth Place Information">
-            <Pairs pairs={BIRTH_PLACE} />
-          </SubSection>
-          <SubSection title="Contact Information">
-            <Pairs pairs={CONTACT} />
-          </SubSection>
-          <SubSection title="Present Address">
-            <Pairs pairs={ADDRESS} />
-          </SubSection>
-          <SubSection title="Home Address">
-            <Pairs pairs={ADDRESS} />
-          </SubSection>
-          <SubSection title="Home Ownership">
-            <Pairs
-              pairs={[
-                ["Ownership Category", "Owned"],
-                ["Length of Stay (In Year)", "1 year"],
-              ]}
-            />
-          </SubSection>
-          <OccupationBlock />
-          <SubSection title="Preferred Mailing Address">
-            <Pairs
-              pairs={[
-                ["Preferred Mailing Address Source", "Primary Buyer"],
-                ["Preferred Mailing Address", "Home address"],
-                ["Preferred Mailing Method", "Courier"],
-              ]}
-            />
-            <Pairs
-              wide
-              pairs={[
-                [
-                  "Special Mailing Instruction",
-                  "Please send your correspondence to the following address: 123 Maple Street, Quezon City, Philippines.",
-                ],
-              ]}
-            />
-          </SubSection>
-          <SubSection title="Reason for Buying">
-            <Pairs
-              wide
-              pairs={[
-                [
-                  "Chosen option",
-                  <span className="flex flex-wrap gap-2">
-                    {["Upgrade", "Relocate", "Other"].map((reason) => (
-                      <span
-                        key={reason}
-                        className="rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium leading-[18px] text-gray-700"
-                      >
-                        {reason}
-                      </span>
-                    ))}
-                  </span>,
-                ],
-                [
-                  "Buying Reason",
-                  "I am interested in purchasing this item because it meets my needs for quality and functionality.",
-                ],
-              ]}
-            />
-          </SubSection>
-          <SubSection title="Source of Awareness">
-            <Pairs
-              wide
-              pairs={[
-                [
-                  "Chosen option",
-                  <span className="flex flex-col gap-2">
-                    {["Other Sources (Social media)", "Referral: Homeowner", "Other Sources"].map((source) => (
-                      <ReadOnlyCheck key={source}>{source}</ReadOnlyCheck>
-                    ))}
-                  </span>,
-                ],
-              ]}
-            />
-          </SubSection>
-          <hr className="m-0 border-0 border-t border-solid border-gray-100" />
-          <SpouseBlock />
+                      ))}
+                    </span>,
+                  ],
+                  ["Buying Reason", "I am interested in purchasing this item because it meets my needs for quality and functionality."],
+                ]}
+              />
+            </SubSection>
+            <SubSection title="Source of Awareness">
+              <Pairs
+                wide
+                pairs={[
+                  [
+                    "Chosen option",
+                    <span className="flex flex-col gap-2">
+                      {["Other Sources (Social media)", "Referral: Homeowner", "Other Sources"].map((source) => (
+                        <ReadOnlyCheck key={source}>{source}</ReadOnlyCheck>
+                      ))}
+                    </span>,
+                  ],
+                ]}
+              />
+            </SubSection>
+            <hr className="m-0 border-0 border-t border-solid border-gray-200" />
+            <SpouseBlock />
+          </Stack>
         </SectionCard>
 
         <SectionCard title="Co-Buyer Information" icon>
@@ -532,7 +536,7 @@ export default function ReviewStepV4({
               <Pairs pairs={ADDRESS} />
             </SubSection>
             <OccupationBlock />
-            <hr className="m-0 border-0 border-t border-solid border-gray-100" />
+            <hr className="m-0 border-0 border-t border-solid border-gray-200" />
             <SpouseBlock />
           </EntryCard>
         </SectionCard>
@@ -581,41 +585,28 @@ export default function ReviewStepV4({
           </EntryCard>
         </SectionCard>
 
-        <AgreementPreview title="Terms and Condition" agreement={TERMS_AGREEMENTS[0]}>
+        <AgreementPreview title="Terms and Condition" agreements={[TERMS_AGREEMENTS[0]]}>
           <TermsAgreementText />
         </AgreementPreview>
 
-        <AgreementPreview title="Data Privacy Policy" agreement={PRIVACY_AGREEMENT}>
+        <AgreementPreview title="Data Privacy Policy" agreements={[PRIVACY_AGREEMENT]}>
           <PrivacyPolicyText />
         </AgreementPreview>
 
-        <section className="flex flex-col gap-3 border-0 border-t border-solid border-gray-100 pt-6">
-          <h3 className="m-0 text-base font-semibold leading-6 tracking-[-0.01em] text-gray-900">
-            Customer Acceptance Policy &amp; Client Consent
-          </h3>
-          <div className="text-sm leading-6 text-gray-700">
-            <ConsentPolicyText />
-          </div>
-          <div className="flex flex-col gap-3">
-            {CONSENTS.map((consent) => (
-              <ReadOnlyCheck key={consent}>{consent}</ReadOnlyCheck>
-            ))}
-          </div>
-        </section>
+        <AgreementPreview title="Customer Acceptance Policy & Client Consent" agreements={CONSENTS}>
+          <ConsentPolicyText />
+        </AgreementPreview>
 
-      </div>
-      </div>
-
-      {/* Final confirmation: always in view, like the agreements on Terms and Data privacy. */}
-      <div className="flex-shrink-0 border-0 border-t border-solid border-gray-100 px-4 py-4 md:px-8">
-        <label className="flex cursor-pointer items-center gap-3 py-0.5">
-          <Checkbox checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} />
-          <span className="text-sm font-medium leading-5 text-gray-900">
+        {/* Final confirmation, at the end of the review (Figma "Checkbox"). */}
+        <label className="flex cursor-pointer items-start gap-2 py-2">
+          <span className="pt-0.5">
+            <Checkbox checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} />
+          </span>
+          <span className="text-sm font-medium leading-5 text-gray-700">
             I confirm that all information provided is accurate and complete to the best of my knowledge.
           </span>
         </label>
       </div>
-    </div>
     </section>
   );
 }
