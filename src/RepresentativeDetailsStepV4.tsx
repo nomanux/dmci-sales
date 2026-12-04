@@ -17,7 +17,7 @@ import Input from "./Input";
 import Select from "./SelectV3";
 import { PHONE_COUNTRIES, PhilippinesFlag } from "./BuyerDetailsStep";
 import { CheckIcon, ChevronDownIcon, SearchIcon } from "./icons";
-import StepHeaderV3 from "./StepHeaderV3";
+import StepHeaderV3 from "./StepHeaderV4";
 import IdCaptureField from "./IdCaptureField";
 import "./RepresentativeDetailsStepV3.css";
 import "./RepresentativeDetailsStepV4.css";
@@ -2075,6 +2075,9 @@ type SectionId =
 
 // `nav` is the short name for the side list; `title` heads the section itself.
 type GroupId = "buyer" | "address" | "work" | "people";
+// One label style for every block on step 2 ("Buying as", "About the buyer", …).
+const SECTION_LABEL = "m-0 mb-2.5 block text-xs font-semibold uppercase leading-4 tracking-[0.06em] text-gray-500";
+
 const GROUPS: { id: GroupId; label: string }[] = [
   { id: "buyer", label: "About the buyer" },
   { id: "address", label: "Addresses" },
@@ -2715,13 +2718,21 @@ export default function RepresentativeDetailsStepV4({ onNavChange }: { onNavChan
     <div ref={rootRef} className="form-lg rd-v3 rd-v4 w-full max-w-[800px] px-4 pb-6 pt-4 md:px-0 md:pt-0">
       <div className="min-w-0">
         {/* Same step banner as step 1, so every step opens the same way. */}
-        <StepHeaderV3 hideStep step={2} total={9} title="Representative Details" className="pb-6">
+        <StepHeaderV3 hideStep step={2} total={8} title="Representative Details" className="pb-6">
           Enter the buyer's details exactly as they appear on their ID.
         </StepHeaderV3>
 
-        <fieldset className="m-0 mb-8 border-0 p-0">
-          <legend className="mb-2 p-0 text-sm font-semibold leading-5 text-gray-900">Buying as</legend>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        {/* Every block on this step is a section label over a white card, with
+            the same spacing between them, so "Buying as" reads as part of the
+            form rather than floating above it. */}
+        <div className="flex flex-col gap-7">
+        <fieldset className="m-0 border-0 p-0">
+          <legend className={`${SECTION_LABEL} p-0`}>Buying as</legend>
+          {/* One white card holding both choices, each with its explanation.
+              Phones: stacked rows split by a hairline, the chosen row tinted
+              (no box inside the box). From sm up: side by side, the chosen one
+              outlined in brand blue. */}
+          <div className="grid grid-cols-1 divide-x-0 divide-y divide-solid divide-gray-100 overflow-hidden rounded-xl border border-solid border-gray-200 bg-white sm:grid-cols-2 sm:gap-1.5 sm:divide-y-0 sm:p-1.5">
             {[
               ["Private individual", "Yourself or a private partnership"],
               ["Company representative", "On behalf of a company or corporation"],
@@ -2730,8 +2741,8 @@ export default function RepresentativeDetailsStepV4({ onNavChange }: { onNavChan
               return (
                 <label
                   key={value}
-                  className={`flex cursor-pointer items-start gap-3 rounded-xl border-[1.5px] border-solid px-4 py-3.5 transition-colors ${
-                    on ? "border-brand-400 bg-brand-25" : "border-gray-200 bg-white hover:border-gray-300"
+                  className={`flex cursor-pointer items-start gap-3 px-4 py-3 transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-inset has-[:focus-visible]:ring-brand-400 sm:rounded-lg sm:border-[1.5px] sm:border-solid ${
+                    on ? "bg-brand-25 sm:border-brand-400" : "hover:bg-gray-50 sm:border-transparent"
                   }`}
                 >
                   <input
@@ -2751,13 +2762,12 @@ export default function RepresentativeDetailsStepV4({ onNavChange }: { onNavChan
           </div>
         </fieldset>
 
-        <div className="flex flex-col gap-7">
           {GROUPS.map((g) => {
             const list = visible.filter((s) => s.group === g.id);
             if (!list.length) return null;
             return (
               <div key={g.id}>
-                <h2 className="m-0 mb-2 text-sm font-semibold leading-5 text-gray-900">{g.label}</h2>
+                <h2 className={SECTION_LABEL}>{g.label}</h2>
                 <div className="rounded-xl border border-solid border-gray-200 bg-white [&>section:first-child>button]:rounded-t-xl [&>section:last-child>button]:rounded-b-xl">
                   {list.map((s) => {
                     const i = visible.indexOf(s);
