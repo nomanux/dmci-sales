@@ -1,29 +1,21 @@
 import { createContext, useContext, type ReactNode } from "react";
+import type { Building03Icon } from "hugeicons-react";
 
 /**
- * "banner" (default): the v4 gradient banner with icon and progress ring.
+ * "banner" (default): the v4 page title (step number, title, description).
  * "system": the current system's plain centred title and subtitle, used when
  * the page shows its own top stepper (e.g. the MyDMCI lessee RA form).
  */
 export const StepHeaderStyleContext = createContext<"banner" | "system">("banner");
-import { Building03Icon, Camera01Icon, File01Icon, IdIcon, Shield01Icon, SquareLock02Icon, TaskDone01Icon, UserIcon } from "hugeicons-react";
 
 /**
- * RA form v3 step header: a soft gradient banner with an icon for the
- * step, the step title and description, and a ring showing step N of 8.
- * Drop-in for StepHeader (same title / children / className), plus `step`.
+ * RA form step header, set like an editorial page title: a large outlined
+ * step number in brand blue ("01"…"08"), a thin divider, then the title and
+ * description. No banner, gradient or progress ring: the sidebar (desktop)
+ * and the step bar (mobile) already show progress, so the number only gives
+ * each step its identity. Drop-in for StepHeader (same title / children /
+ * className), plus `step`.
  */
-// One icon set (Hugeicons, stroke 1.5) in one brand colour for every step.
-const ICONS: Record<number, typeof Building03Icon> = {
-  1: Building03Icon,
-  2: UserIcon,
-  3: IdIcon,
-  4: Camera01Icon,
-  5: File01Icon,
-  6: SquareLock02Icon,
-  7: Shield01Icon,
-  8: TaskDone01Icon,
-};
 const TOTAL = 8;
 
 export default function StepHeaderV3({
@@ -31,25 +23,21 @@ export default function StepHeaderV3({
   step,
   children,
   className = "",
-  titleSize = "md:text-[22px]",
   plain = false,
   hideStep = false,
   total = TOTAL,
-  icon,
 }: {
   title: string;
   step: number;
   children?: ReactNode;
   className?: string;
-  /** Desktop title size class; v4 passes a smaller one. */
-  titleSize?: string;
-  /** Title and one line, no banner or ring: the sidebar already shows the step. */
+  /** Title and one line, no step number: the sidebar already shows the step. */
   plain?: boolean;
-  /** Drop the "Step N of 8" line: the sidebar and the ring already show it. */
+  /** Drop the "Step N of 8" line: the sidebar already shows it. */
   hideStep?: boolean;
   /** Steps in the flow (8). */
   total?: number;
-  /** Icon override, for flows whose step numbers differ from ICONS. */
+  /** No longer drawn (the header shows the step number); kept so callers still compile. */
   icon?: typeof Building03Icon;
 }) {
   const style = useContext(StepHeaderStyleContext);
@@ -69,42 +57,31 @@ export default function StepHeaderV3({
       </div>
     );
   }
-  const Icon = icon ?? ICONS[step] ?? ICONS[1];
-  const pct = Math.round((step / total) * 100);
+  const number = String(step).padStart(2, "0");
   return (
     <div className={className}>
-      <div className="flex items-center gap-4 rounded-2xl border border-solid border-[#E0E8FB] bg-[linear-gradient(135deg,#EEF4FF_0%,#F5F3FF_55%,#FDF2FA_100%)] px-4 py-4 md:px-5">
-        <span className="hidden size-10 flex-shrink-0 place-items-center rounded-xl bg-white text-brand-500 shadow-[0_1px_2px_rgba(16,24,40,0.06)] md:grid">
-          <Icon size={20} strokeWidth={1.5} color="currentColor" aria-hidden="true" />
+      {/* md:pt-4 lines the header up with the sidebar's "Reservation" row. */}
+      <div className="flex items-center gap-5 md:pt-4">
+        {/* Outlined numeral: decorative, the step is announced by the sidebar / step bar.
+            Phones skip the numeral, divider and title: the step bar right above
+            already names the step, so only the description is left as an intro. */}
+        <span
+          aria-hidden="true"
+          className="hidden flex-shrink-0 select-none text-[48px] font-bold leading-none tracking-[-0.04em] text-transparent tabular-nums md:block"
+          style={{ WebkitTextStroke: "1.25px #0a4de0" }}
+        >
+          {number}
         </span>
-        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span aria-hidden="true" className="hidden h-12 w-px flex-shrink-0 self-center bg-gray-300 md:block" />
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
           {!hideStep && (
-            <p className="m-0 text-xs font-semibold leading-4 text-brand-400">
+            <p className="m-0 hidden text-xs font-semibold uppercase leading-4 tracking-[0.06em] text-brand-400 md:block">
               Step {step} of {total}
             </p>
           )}
-          <h1 className={`m-0 text-lg font-bold leading-6 tracking-[-0.02em] text-gray-900 ${titleSize} md:leading-7`}>{title}</h1>
-          {children && <p className="m-0 text-[13px] leading-5 text-gray-600">{children}</p>}
-        </div>
-        {/* Progress ring: an SVG arc so both ends are round. */}
-        <div className="relative grid size-14 flex-shrink-0 place-items-center" aria-hidden="true">
-          <svg className="absolute inset-0 -rotate-90" width="56" height="56" viewBox="0 0 56 56">
-            <circle cx="28" cy="28" r="25" fill="none" stroke="#ffffff" strokeWidth="6" />
-            <circle
-              cx="28"
-              cy="28"
-              r="25"
-              fill="none"
-              stroke="#0a4de0"
-              strokeWidth="6"
-              strokeLinecap="round"
-              pathLength={100}
-              strokeDasharray={`${pct} 100`}
-            />
-          </svg>
-          <span className="relative grid size-[44px] place-items-center rounded-full bg-white text-xs font-semibold text-brand-500">
-            {step}/{total}
-          </span>
+          {/* sr-only on phones keeps the page's heading for screen readers. */}
+          <h1 className="sr-only m-0 text-2xl font-semibold leading-8 tracking-[-0.02em] text-gray-900 md:not-sr-only">{title}</h1>
+          {children && <p className="m-0 text-sm leading-5 text-gray-600">{children}</p>}
         </div>
       </div>
     </div>
