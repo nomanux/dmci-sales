@@ -5,7 +5,6 @@ import Input from "./Input";
 import Select from "./Select";
 import StepHeader from "./StepHeader";
 import ExamplePhotoPreview, { type ExamplePhoto } from "./ExamplePhotoPreview";
-import ExampleThumb from "./ExampleThumb";
 import {
   idCardImageUrl,
   idExampleBlurryUrl,
@@ -49,12 +48,11 @@ const PANEL_HINTS: Record<Phase, string> = {
   done: "We read these from your card. Check they match.",
 };
 
-// Bad examples first, the good one last (Figma).
 const EXAMPLES = [
+  { src: idExampleGoodUrl, ok: true, caption: "Clear & flat", alt: "ID photographed flat with all corners visible" },
   { src: idExampleTiltedUrl, ok: false, caption: "Tilted", alt: "ID photographed at an angle" },
   { src: idExampleHandUrl, ok: false, caption: "Covered", alt: "Fingers covering part of the ID" },
   { src: idExampleBlurryUrl, ok: false, caption: "Blurry", alt: "Blurry photo of an ID" },
-  { src: idExampleGoodUrl, ok: true, caption: "Clear & flat", alt: "ID photographed flat with all corners visible" },
 ];
 const PREVIEW_EXAMPLES: ExamplePhoto[] = EXAMPLES.map(({ src, caption, ok }) => ({
   photo: src,
@@ -63,13 +61,6 @@ const PREVIEW_EXAMPLES: ExamplePhoto[] = EXAMPLES.map(({ src, caption, ok }) => 
 }));
 
 const READ_DELAY_MS = 2200;
-
-// Step 3's ID box border: Figma's 7px dash / 7px gap in brand-500, which a
-// CSS `border-dashed` can't set. (Stroke is 2px; the outer half is clipped.)
-const DASHED_BOX_STYLE = {
-  backgroundImage:
-    "url(\"data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg'%3e%3crect width='100%25' height='100%25' fill='none' rx='12' ry='12' stroke='%2307389D' stroke-width='2' stroke-dasharray='7%2c7'/%3e%3c/svg%3e\")",
-} as const;
 
 function readIdDetails(): Promise<IdDetails> {
   return new Promise((resolve) =>
@@ -103,22 +94,10 @@ const CrossIcon = ({ size = 14 }: { size?: number }) => (
     <path d="M6 6l12 12M18 6L6 18" />
   </svg>
 );
-const LockIcon = ({ size = 16 }: { size?: number }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" strokeWidth={2} {...strokeProps}>
+const LockIcon = () => (
+  <svg width={16} height={16} viewBox="0 0 24 24" strokeWidth={2} {...strokeProps}>
     <rect x="5" y="11" width="14" height="10" rx="2" />
     <path d="M8 11V7a4 4 0 0 1 8 0v4" />
-  </svg>
-);
-const TrashIcon = ({ size = 16 }: { size?: number }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" strokeWidth={2} {...strokeProps}>
-    <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" />
-  </svg>
-);
-// Figma "credit-card-01", heading the ID information panel.
-const CardIcon = () => (
-  <svg width={32} height={32} viewBox="0 0 24 24" strokeWidth={1.5} {...strokeProps}>
-    <rect x="2.5" y="5" width="19" height="14" rx="2.5" />
-    <path d="M2.5 10h19" />
   </svg>
 );
 
@@ -126,24 +105,11 @@ const CardIcon = () => (
 /* Pieces                                                              */
 /* ------------------------------------------------------------------ */
 
-function FieldHead({
-  htmlFor,
-  id,
-  label,
-  edited,
-  required = false,
-}: {
-  htmlFor?: string;
-  id?: string;
-  label: string;
-  edited: boolean;
-  required?: boolean;
-}) {
+function FieldHead({ htmlFor, id, label, edited }: { htmlFor?: string; id?: string; label: string; edited: boolean }) {
   return (
     <div className="flex items-center justify-between gap-2">
-      <label htmlFor={htmlFor} id={id} className="flex gap-0.5 text-sm font-medium leading-5 text-gray-700">
+      <label htmlFor={htmlFor} id={id} className="text-sm font-medium leading-5 text-gray-700">
         {label}
-        {required && <span className="text-brand-600">*</span>}
       </label>
       {edited && (
         <span className="shrink-0 rounded-full bg-warning-50 px-2 py-0.5 text-xs font-medium leading-[18px] text-warning-700">
@@ -212,15 +178,7 @@ export function IdUploadPanel({
   compact = false,
   mobileDetailsAfterUpload = false,
   hideTakePhoto = false,
-  standalone = false,
 }: {
-  /**
-   * Step 3's own layout (Figma "Verify Your Identity"): equal columns, a
-   * dashed brand-blue ID box with the trash button on the photo, the
-   * "valid and not expired" note under it, and the "ID information" panel.
-   * Off for the spouse / co-buyer ID boxes in step 2.
-   */
-  standalone?: boolean;
   /** Fires with true once the ID has been read, false otherwise. */
   onReadyChange?: (ready: boolean) => void;
   /** Sitting on a grey box: give the empty details panel a white fill so it still reads as a panel. */
@@ -299,33 +257,12 @@ export function IdUploadPanel({
   const panelQuiet = phase !== "done";
 
   return (
-    <div className={`flex flex-col ${standalone ? "gap-6 md:gap-10" : "gap-6"}`}>
-      {/* Step 3 (Figma): example photos in one row above the upload, always shown. */}
-      {standalone && (
-        <ul aria-label="Example ID photos" className="m-0 grid list-none grid-cols-4 gap-2 p-0 md:gap-8">
-          {EXAMPLES.map((example, index) => (
-            <li key={example.caption}>
-              <ExampleThumb
-                photo={example.src}
-                label={example.caption}
-                ok={example.ok}
-                onClick={() => setPreviewIndex(index)}
-              />
-            </li>
-          ))}
-        </ul>
-      )}
+    <div className="flex flex-col gap-6">
 
-      <div
-        className={`grid grid-cols-1 ${
-          standalone
-            ? "gap-5 md:grid-cols-2 md:gap-10 md:items-start"
-            : `gap-4 md:gap-5 ${compact ? "" : "md:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]"}`
-        }`}
-      >
+      <div className={`grid grid-cols-1 gap-4 md:gap-5 ${compact ? "" : "md:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]"}`}>
         {/* Left: upload / reading / preview */}
         {/* Box fills the row so it matches the ID details panel height. */}
-        <section aria-label="ID photo" className={`flex flex-col ${standalone ? "gap-6" : ""}`}>
+        <section aria-label="ID photo" className="flex flex-col">
           {phase === "empty" && (
             <div
               onDragEnter={(e) => {
@@ -335,14 +272,8 @@ export function IdUploadPanel({
               onDragOver={(e) => e.preventDefault()}
               onDragLeave={() => setDragging(false)}
               onDrop={onDrop}
-              style={standalone ? DASHED_BOX_STYLE : undefined}
-              className={`flex min-h-[220px] flex-1 flex-col items-center justify-center gap-4 rounded-xl px-6 py-8 text-center transition-colors ${
-                standalone
-                  ? `md:min-h-[360px] ${dragging ? "bg-brand-25" : "bg-[#fdfdfd]"}`
-                  : "border border-dashed " +
-                    (dragging
-                      ? "border-brand-500 bg-brand-25"
-                      : "border-brand-200 bg-[#f7f9fe]")
+              className={`flex min-h-[220px] flex-1 flex-col items-center justify-center gap-4 rounded-xl border border-dashed px-6 py-8 text-center transition-colors ${
+                dragging ? "border-brand-500 bg-brand-25" : "border-brand-200 bg-[#f7f9fe]"
               }`}
             >
               <span className="flex h-12 w-12 items-center justify-center rounded-full bg-brand-100">
@@ -376,51 +307,7 @@ export function IdUploadPanel({
             </div>
           )}
 
-          {/* Step 3: the photo sits in the dashed box with the trash button on it (Figma). */}
-          {phase !== "empty" && standalone && (
-            <div
-              style={DASHED_BOX_STYLE}
-              className="relative flex min-h-[220px] md:min-h-[360px] flex-col items-center justify-center gap-3 rounded-xl bg-[#fdfdfd] px-6 py-4"
-            >
-              <div className="relative w-full max-w-[404px] overflow-hidden rounded-lg">
-                <img
-                  src={preview}
-                  alt={phase === "reading" ? "Front of your uploaded ID, being read" : "Front of your uploaded ID"}
-                  className={`block w-full h-auto ${phase === "reading" ? "opacity-85" : ""}`}
-                />
-                {phase === "reading" && (
-                  <span
-                    aria-hidden="true"
-                    className="id-scanline pointer-events-none absolute inset-x-0 h-0.5 bg-brand-400 shadow-[0_0_12px_4px_rgba(10,77,224,0.35)]"
-                  />
-                )}
-              </div>
-              {phase === "reading" ? (
-                <span aria-live="polite" className="text-sm font-medium text-brand-600">
-                  Reading your ID details…
-                </span>
-              ) : (
-                <button
-                  type="button"
-                  aria-label="Remove photo"
-                  title="Remove photo"
-                  onClick={removeFile}
-                  className="absolute right-2.5 top-2.5 flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border-none bg-error-600 text-white shadow-xs transition-colors hover:bg-error-700"
-                >
-                  <TrashIcon size={20} />
-                </button>
-              )}
-            </div>
-          )}
-
-          {standalone && (
-            <p className="m-0 flex items-center justify-center gap-2 text-sm font-medium leading-5 text-brand-500">
-              <LockIcon size={18} />
-              Make sure the ID is valid and not expired
-            </p>
-          )}
-
-          {phase !== "empty" && !standalone && (
+          {phase !== "empty" && (
             <div className="flex flex-1 flex-col overflow-hidden rounded-xl border border-gray-200 bg-white">
               <div className="flex flex-1 items-center justify-center bg-gray-50 p-4 md:p-6">
                 <div className="relative w-full max-w-[420px] overflow-hidden rounded-lg">
@@ -494,49 +381,27 @@ export function IdUploadPanel({
         {!compact && (
         <section
           aria-labelledby={uid + "-details"}
-          className={`${phase === "empty" && mobileDetailsAfterUpload ? "hidden md:flex" : "flex"} flex-col rounded-xl transition-colors ${
-            standalone
-              ? "gap-6 bg-gray-50 p-4 md:p-5 md:min-h-[360px]"
-              : `gap-4 border p-4 md:p-5 ${panelQuiet && !onGray ? "border-gray-100 bg-gray-50" : "border-gray-200 bg-white"}`
+          className={`${phase === "empty" && mobileDetailsAfterUpload ? "hidden md:flex" : "flex"} flex-col gap-4 rounded-xl border p-4 md:p-5 transition-colors ${
+            panelQuiet && !onGray ? "border-gray-100 bg-gray-50" : "border-gray-200 bg-white"
           }`}
         >
-          {standalone ? (
-            <div className="flex flex-col gap-1">
-              <div className="flex items-center gap-3 text-brand-400">
-                <CardIcon />
-                <h2 id={uid + "-details"} className="m-0 text-xl font-semibold leading-[30px] text-brand-500">
-                  ID information
-                </h2>
-              </div>
-              {/* Figma only shows the filled panel; before that, say what's coming. */}
-              {phase !== "done" && (
-                <p className="m-0 text-xs leading-[18px] text-gray-600">{PANEL_HINTS[phase]}</p>
-              )}
-            </div>
-          ) : (
-            <div className="flex flex-col gap-0.5">
-              <h2 id={uid + "-details"} className="m-0 text-base font-semibold leading-6 text-gray-900">
-                ID details
-              </h2>
-              <p className="m-0 text-xs leading-[18px] text-gray-600">{PANEL_HINTS[phase]}</p>
-            </div>
-          )}
+          <div className="flex flex-col gap-0.5">
+            <h2 id={uid + "-details"} className="m-0 text-base font-semibold leading-6 text-gray-900">
+              ID details
+            </h2>
+            <p className="m-0 text-xs leading-[18px] text-gray-600">{PANEL_HINTS[phase]}</p>
+          </div>
 
           {phase !== "done" ? (
-            <div className={`flex flex-col ${standalone ? "gap-5" : "gap-4"}`}>
-              <SkeletonField label={standalone ? "Government issued ID" : "ID type"} width="40%" loading={phase === "reading"} />
+            <div className="flex flex-col gap-4">
+              <SkeletonField label="ID type" width="40%" loading={phase === "reading"} />
               <SkeletonField label="ID number" width="60%" loading={phase === "reading"} />
               <SkeletonField label="Valid until" width="35%" loading={phase === "reading"} />
             </div>
           ) : (
-            <form className={`flex flex-col ${standalone ? "gap-5" : "gap-4"}`} noValidate onSubmit={(e) => e.preventDefault()}>
+            <form className="flex flex-col gap-4" noValidate onSubmit={(e) => e.preventDefault()}>
               <div className="flex flex-col gap-1.5">
-                <FieldHead
-                  id={uid + "-type"}
-                  label={standalone ? "Government issued ID" : "ID type"}
-                  required={standalone}
-                  edited={edited.idType}
-                />
+                <FieldHead id={uid + "-type"} label="ID type" edited={edited.idType} />
                 <Select
                   size="sm"
                   aria-label="ID type"
@@ -551,12 +416,7 @@ export function IdUploadPanel({
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <FieldHead
-                  htmlFor={uid + "-number"}
-                  label={standalone ? "ID number" : idTypeInfo.numberLabel}
-                  required={standalone}
-                  edited={edited.idNumber}
-                />
+                <FieldHead htmlFor={uid + "-number"} label={idTypeInfo.numberLabel} edited={edited.idNumber} />
                 <Input
                   id={uid + "-number"}
                   size="sm"
@@ -570,7 +430,7 @@ export function IdUploadPanel({
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <FieldHead label="Valid until" required={standalone} edited={edited.validUntil} />
+                <FieldHead label="Valid until" edited={edited.validUntil} />
                 {!noExpiry && (
                   <DatePicker
                     size="sm"
@@ -602,7 +462,7 @@ export function IdUploadPanel({
       </div>
 
       {/* Below both boxes so it doesn't make the left column taller than the panel. */}
-      {!compact && !standalone && (
+      {!compact && (
         <p className="m-0 -mt-3 flex items-center gap-2 text-xs leading-[18px] text-gray-500">
           <LockIcon />
           Your ID stays encrypted. DMCI uses it only to verify who you are.
@@ -610,7 +470,7 @@ export function IdUploadPanel({
       )}
 
       {/* Example photos — upload guidance, so hidden once the ID has been read */}
-      {!compact && !standalone && phase !== "done" && (
+      {!compact && phase !== "done" && (
         <section aria-labelledby={uid + "-tips"} className="flex flex-col gap-2 border-t border-gray-200 pt-4">
           <h2 id={uid + "-tips"} className="m-0 text-sm font-semibold leading-5 text-gray-900">
             Get the details read right the first time
@@ -678,14 +538,17 @@ export default function IdentityVerificationStep({
 }) {
   return (
     <section className="form-lg w-full md:max-h-full bg-white rounded-none md:rounded-[16px] flex flex-col border border-[#e4e8f0]">
-      <StepHeader title="Verify Your Identity" className="px-4 md:px-8 pt-6 pb-6">
-        Upload a clear photo of your valid government-issued ID for identity verification
+      <StepHeader title="Upload your government ID" className="px-4 md:px-8 pt-6 pb-6">
+        Upload the front of your ID. We read your details from the card and fill in the form for you.{" "}
+        <a href="#" className="font-semibold text-brand-600 underline hover:text-brand-700">
+          See accepted IDs
+        </a>
       </StepHeader>
 
       {/* Only the card body scrolls; the title stays put. */}
       <div className="md:flex-1 md:min-h-0 md:overflow-y-auto">
         <div className="px-4 md:px-8 pb-6">
-          <IdUploadPanel onReadyChange={onReadyChange} mobileDetailsAfterUpload hideTakePhoto standalone />
+          <IdUploadPanel onReadyChange={onReadyChange} mobileDetailsAfterUpload hideTakePhoto />
         </div>
       </div>
     </section>

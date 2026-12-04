@@ -1,4 +1,6 @@
 import {
+  createContext,
+  useContext,
   useEffect,
   useId,
   useRef,
@@ -13,6 +15,7 @@ import DatePicker from "./DatePicker";
 import Input from "./Input";
 import Select, { type SelectOption } from "./Select";
 import StepHeader from "./StepHeader";
+import StepHeaderV3 from "./StepHeaderV3";
 import { SelfieCamera, usePhoneOrientation } from "./selfieCapture";
 import { IdUploadPanel } from "./IdentityVerificationStep";
 import { ChevronDownIcon, ChevronUpIcon, XIcon } from "./icons";
@@ -173,7 +176,7 @@ const FUND_SOURCES = toOptions(
   "Other",
 );
 
-const PHONE_COUNTRIES = [
+export const PHONE_COUNTRIES = [
   { code: "PH", flag: "🇵🇭", dial: "+63", placeholder: "+63 (900) 000-0000" },
   { code: "US", flag: "🇺🇸", dial: "+1", placeholder: "+1 (555) 000-0000" },
   { code: "SG", flag: "🇸🇬", dial: "+65", placeholder: "+65 0000 0000" },
@@ -183,7 +186,7 @@ const PHONE_COUNTRIES = [
 
 // Windows has no flag-emoji glyphs (🇵🇭 renders as the letters "PH"), so the
 // default country's flag is drawn here to match the design on every OS.
-function PhilippinesFlag() {
+export function PhilippinesFlag() {
   return (
     <svg
       width="20"
@@ -288,6 +291,19 @@ function Field({
   );
 }
 
+/**
+ * Starting values for the primary person's fields, keyed by field label, one map
+ * per section (labels such as "Country" repeat across sections). MyDMCI uses it
+ * for an existing customer who signed in. Fields read it once as their default.
+ */
+export interface DetailsPrefill {
+  personal?: Record<string, string>;
+  birthPlace?: Record<string, string>;
+  contact?: Record<string, string>;
+}
+const PrefillContext = createContext<Record<string, string> | undefined>(undefined);
+const usePrefill = (label: string) => useContext(PrefillContext)?.[label];
+
 function TextField({
   label,
   required = false,
@@ -300,9 +316,10 @@ function TextField({
   hint?: string;
   className?: string;
 } & Omit<InputHTMLAttributes<HTMLInputElement>, "size" | "className">) {
+  const prefilled = usePrefill(label);
   return (
     <Field label={label} required={required} hint={hint} className={className}>
-      <Input size="sm" aria-label={label} {...inputProps} />
+      <Input size="sm" aria-label={label} defaultValue={inputProps.value === undefined ? prefilled : undefined} {...inputProps} />
     </Field>
   );
 }
@@ -328,6 +345,7 @@ function SelectField({
   onChange?: (value: string) => void;
   disabled?: boolean;
 }) {
+  const prefilled = usePrefill(label);
   return (
     <Field label={label} required={required} hint={hint} className={className}>
       <Select
@@ -335,6 +353,7 @@ function SelectField({
         aria-label={label}
         options={options}
         placeholder={placeholder}
+        defaultValue={value === undefined ? prefilled : undefined}
         value={value}
         onChange={onChange}
         disabled={disabled}
@@ -346,15 +365,42 @@ function SelectField({
 function DateField({
   label,
   required = false,
+  value,
+  onChange,
+  max,
 }: {
   label: string;
   required?: boolean;
+  value?: string;
+  onChange?: (value: string) => void;
+  max?: string;
 }) {
   return (
     <Field label={label} required={required}>
-      <DatePicker size="sm" aria-label={label} placeholder="MM/DD/YYYY" />
+      <DatePicker
+        size="sm"
+        aria-label={label}
+        placeholder="MM/DD/YYYY"
+        value={value}
+        onChange={onChange}
+        max={max}
+      />
     </Field>
   );
+}
+
+/** ISO "yyyy-mm-dd" for the latest birth date of someone who is 18 today. */
+function adultCutoffISO(): string {
+  const d = new Date();
+  d.setFullYear(d.getFullYear() - 18);
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return d.getFullYear() + "-" + m + "-" + day;
+}
+
+/** True when an ISO date of birth is set and that person is under 18 today. */
+function isMinor(dob: string | undefined): boolean {
+  return !!dob && dob > adultCutoffISO();
 }
 
 function TextArea({
@@ -378,6 +424,7 @@ function PhoneField({
   required?: boolean;
 }) {
   const [countryCode, setCountryCode] = useState(PHONE_COUNTRIES[0].code);
+  const prefilled = usePrefill(label);
   const country =
     PHONE_COUNTRIES.find((c) => c.code === countryCode) ?? PHONE_COUNTRIES[0];
 
@@ -412,6 +459,7 @@ function PhoneField({
             size="sm"
             type="tel"
             aria-label={label}
+            defaultValue={prefilled}
             placeholder={country.placeholder}
           />
         </div>
@@ -763,11 +811,13 @@ const NAME_FIELDS: PersonalFieldKey[] = [
 
 function MiddleNameField() {
   const [noMiddleName, setNoMiddleName] = useState(false);
+  const prefilled = usePrefill("Middle Name");
   return (
     <Field label="Middle Name">
       <Input
         size="sm"
         aria-label="Middle Name"
+        defaultValue={prefilled}
         placeholder="Enter middle name"
         disabled={noMiddleName}
       />
@@ -786,6 +836,8 @@ function PersonalDetailsFields({
   optional = [],
   civilStatus,
   onCivilStatusChange,
+  dob,
+  onDobChange,
   nationalityHint = false,
 }: {
   fields: PersonalFieldKey[];
@@ -793,6 +845,8 @@ function PersonalDetailsFields({
   optional?: PersonalFieldKey[];
   civilStatus?: string;
   onCivilStatusChange?: (value: string) => void;
+  dob?: string;
+  onDobChange?: (value: string) => void;
   nationalityHint?: boolean;
 }) {
   const required = (key: PersonalFieldKey) => !optional.includes(key);
@@ -839,7 +893,13 @@ function PersonalDetailsFields({
         );
       case "dob":
         return (
-          <DateField key={key} label="Date of Birth" required={required(key)} />
+          <DateField
+            key={key}
+            label="Date of Birth"
+            required={required(key)}
+            value={dob}
+            onChange={onDobChange}
+          />
         );
       case "religion":
         return (
@@ -1220,12 +1280,98 @@ function SpouseInformation({ onWhiteCard = false }: { onWhiteCard?: boolean }) {
   );
 }
 
+/** Collapsible gray block shown when the primary buyer is under 18. */
+function GuardianInformation() {
+  const [expanded, setExpanded] = useState(true);
+  const [civilStatus, setCivilStatus] = useState<string>();
+  const [spouseAsRepresentative, setSpouseAsRepresentative] = useState(false);
+
+  return (
+    <div className="-mx-2 md:mx-0 flex flex-col gap-6 rounded-xl bg-gray-50 px-2 py-4 md:p-5">
+      <button
+        type="button"
+        aria-expanded={expanded}
+        onClick={() => setExpanded((e) => !e)}
+        className="flex w-full cursor-pointer items-center justify-between border-0 bg-transparent p-0 text-left"
+      >
+        <span className="text-base leading-6 md:text-lg md:leading-7 font-semibold text-brand-500">
+          Guardian Information
+        </span>
+        <span className="flex h-8 w-8 items-center justify-center text-brand-700">
+          {expanded ? (
+            <ChevronUpIcon className="h-5 w-5" />
+          ) : (
+            <ChevronDownIcon className="h-5 w-5" />
+          )}
+        </span>
+      </button>
+
+      {expanded && (
+        <>
+          <div className="flex flex-col gap-3">
+            <SectionHeading title="Personal Details" size="md" />
+            <div className={GRID_3}>
+              <SelectField label="Prefix" required options={PREFIXES} />
+              <TextField
+                label="First Name"
+                required
+                placeholder="Enter first name"
+              />
+              <MiddleNameField />
+              <TextField
+                label="Last Name"
+                required
+                placeholder="Enter last name"
+              />
+              <SelectField
+                label="Suffix"
+                options={SUFFIXES}
+                placeholder="Select suffix"
+              />
+              {/* A guardian has to be an adult. */}
+              <DateField label="Date of Birth" required max={adultCutoffISO()} />
+              <TextField
+                label="Email Address"
+                required
+                type="email"
+                placeholder="demomail@gmail.com"
+              />
+              <PhoneField label="Mobile" required />
+              <SelectField
+                label="Nationality"
+                required
+                options={NATIONALITIES}
+              />
+              <SelectField
+                label="Civil Status"
+                required
+                options={CIVIL_STATUSES}
+                value={civilStatus}
+                onChange={setCivilStatus}
+              />
+            </div>
+          </div>
+          <IdUploadCard title="Guardian ID (Front Side)" />
+          {civilStatus === "Married" && (
+            <CheckboxField
+              label="Do you want to add your spouse as a representative?"
+              checked={spouseAsRepresentative}
+              onChange={(e) => setSpouseAsRepresentative(e.target.checked)}
+            />
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+
 /**
  * "Co-Buyer #N Selfie with Valid ID" — shown once that co-buyer's ID is
  * uploaded. Upload a photo, or take a live selfie with the same guided
  * auto-capture camera as the Live Selfie step.
  */
 function CoBuyerSelfie({ index }: { index: number }) {
+  const coParty = useContext(CoPartyContext);
   // Phones start on Upload (the camera there needs the phone turned sideways).
   const { isPhone } = usePhoneOrientation();
   const [method, setMethod] = useState<"upload" | "camera">(isPhone ? "upload" : "camera");
@@ -1292,7 +1438,7 @@ function CoBuyerSelfie({ index }: { index: number }) {
   return (
     <div className="flex flex-col gap-4 rounded-2xl bg-gray-50 px-2 py-3 md:p-4">
       <h4 className="m-0 flex gap-1 text-base font-semibold leading-6 text-gray-900">
-        Co-Buyer #{index} Selfie with Valid ID
+        {coParty} #{index} Selfie with Valid ID
         <span className="text-brand-600">*</span>
       </h4>
 
@@ -1358,7 +1504,7 @@ function CoBuyerSelfie({ index }: { index: number }) {
         <div className="flex flex-col gap-2">
           <img
             src={photo}
-            alt={`Co-buyer #${index} selfie holding their ID`}
+            alt={`${coParty} #${index} selfie holding their ID`}
             className="block aspect-video w-full rounded-xl object-cover"
           />
           <button
@@ -1402,7 +1548,11 @@ function CoBuyerSelfie({ index }: { index: number }) {
   );
 }
 
+/** What the extra people are called: "Co-Buyer" (sales) or "Co-lessee" (MyDMCI lease). */
+const CoPartyContext = createContext("Co-Buyer");
+
 function CoBuyerFields({ index }: { index: number }) {
+  const coParty = useContext(CoPartyContext);
   const [civilStatus, setCivilStatus] = useState<string>();
   const [idUploaded, setIdUploaded] = useState(false);
   return (
@@ -1425,7 +1575,7 @@ function CoBuyerFields({ index }: { index: number }) {
         />
       </div>
       <IdUploadCard
-        title={`Co-Buyer #${index} ID (Front Side)`}
+        title={`${coParty} #${index} ID (Front Side)`}
         className="bg-gray-50"
         onReadyChange={setIdUploaded}
         compact
@@ -1627,13 +1777,25 @@ const AWARENESS_SOURCES = [
 /* Step                                                                */
 /* ------------------------------------------------------------------ */
 
-export default function BuyerDetailsStep() {
+export default function BuyerDetailsStep({
+  variant = "buyer",
+  prefill,
+}: {
+  /** "lessee": the MyDMCI lease form — no client type, mailing source, reason,
+   *  awareness, representative or PEP parts, and co-buyers become co-lessees. */
+  variant?: "buyer" | "lessee";
+  /** Existing customer: start the primary person's details from their account. */
+  prefill?: DetailsPrefill;
+} = {}) {
+  const lessee = variant === "lessee";
   const [clientType, setClientType] = useState<"individual" | "company">(
     "individual",
   );
   // Optional parts (spouse, co-buyers, representative, PEP) start hidden and
   // appear only once the buyer chooses Married / Yes / Add Co-buyer.
-  const [civilStatus, setCivilStatus] = useState<string>();
+  const [civilStatus, setCivilStatus] = useState<string | undefined>(prefill?.personal?.["Civil Status"]);
+  // A buyer under 18 needs a guardian (shown just before the co-buyers).
+  const [dob, setDob] = useState<string | undefined>(prefill?.personal?.["Date of Birth"]);
   const [ownership, setOwnership] = useState<string>();
   const [mailingSource, setMailingSource] = useState("primary");
   const [mailingAddress, setMailingAddress] = useState("home");
@@ -1692,16 +1854,33 @@ export default function BuyerDetailsStep() {
   ];
 
   return (
-    <section className="form-lg w-full h-fit bg-white rounded-none md:rounded-[16px] flex flex-col border border-[#e4e8f0]">
-      <StepHeader
-        title="Client/Company Representative"
-        className="px-4 md:px-8 pt-6 pb-6"
-      >
+    <CoPartyContext.Provider value={lessee ? "Co-lessee" : "Co-Buyer"}>
+    <div className="form-lg w-full flex flex-col">
+    {/* The lessee form puts its title above the card, like step 1. */}
+    {lessee && (
+      <StepHeaderV3 hideStep step={2} total={9} title="Lessee Personal Data and Contact" className="px-4 pt-4 pb-6 md:px-0 md:pt-0">
         Enter your personal information as it appears on your official records.
-      </StepHeader>
+      </StepHeaderV3>
+    )}
+    <section className="form-lg w-full h-fit bg-white rounded-none md:rounded-[16px] flex flex-col border border-[#e4e8f0]">
+      {!lessee && (
+        <StepHeader
+          title="Client/Company Representative"
+          className="px-4 md:px-8 pt-6 pb-6"
+        >
+          Enter your personal information as it appears on your official records.
+        </StepHeader>
+      )}
 
-      <div className="px-4 md:px-8 pb-6 flex flex-col gap-8">
-        {/* Client Type Selection */}
+      <div className={`px-4 md:px-8 pb-6 flex flex-col gap-8 ${lessee ? "pt-6" : ""}`}>
+        {prefill && (
+          <p className="m-0 rounded-lg border border-[#b2ccff] bg-[#eef4ff] px-4 py-3 text-sm leading-5 text-[#07389d]">
+            <span className="font-semibold">Filled in from your myDMCIHomes account.</span> Check your details and update anything
+            that has changed.
+          </p>
+        )}
+        {/* Client Type Selection (sales only) */}
+        {!lessee && (
         <div
           role="radiogroup"
           aria-label="Client type"
@@ -1756,11 +1935,13 @@ export default function BuyerDetailsStep() {
             );
           })}
         </div>
+        )}
 
         <div className="flex flex-col gap-6">
           {/* Personal Details */}
           <div className="flex flex-col gap-3">
             <SectionHeading title="Personal Details" />
+            <PrefillContext.Provider value={prefill?.personal}>
             <PersonalDetailsFields
               fields={[
                 ...NAME_FIELDS,
@@ -1773,20 +1954,27 @@ export default function BuyerDetailsStep() {
               ]}
               civilStatus={civilStatus}
               onCivilStatusChange={setCivilStatus}
+              dob={dob}
+              onDobChange={setDob}
               nationalityHint
             />
+            </PrefillContext.Provider>
           </div>
           <Divider />
 
           <div className="flex flex-col gap-3">
             <SectionHeading title="Birth Place Information" />
-            <BirthPlaceFields />
+            <PrefillContext.Provider value={prefill?.birthPlace}>
+              <BirthPlaceFields />
+            </PrefillContext.Provider>
           </div>
           <Divider />
 
           <div className="flex flex-col gap-3">
             <SectionHeading title="Contact Information" />
-            <ContactFields />
+            <PrefillContext.Provider value={prefill?.contact}>
+              <ContactFields />
+            </PrefillContext.Provider>
           </div>
           <Divider />
 
@@ -1821,13 +2009,16 @@ export default function BuyerDetailsStep() {
           <div className="flex flex-col gap-5">
             <div className="flex flex-col gap-3">
               <SectionHeading title="Preferred Mailing Address" />
+              {!lessee && (
               <p className="m-0 rounded-lg border border-gray-100 bg-gray-50 px-4 py-2 text-sm leading-5 text-gray-700">
                 <span className="font-semibold text-error-600">Note:</span> The
                 buyer shall ensure he/she is able to update DMCI Homes through
                 Customer Care in case of any changes to his/her contact
                 information.
               </p>
+              )}
             </div>
+            {!lessee && (
             <Field label="Preferred Mailing Address Source" required>
               <RadioGroup
                 label="Preferred mailing address source"
@@ -1837,6 +2028,7 @@ export default function BuyerDetailsStep() {
                 onChange={setMailingSource}
               />
             </Field>
+            )}
             <div className={GRID_2}>
               <Field label="Preferred Mailing Address" required>
                 <RadioGroup
@@ -1876,7 +2068,9 @@ export default function BuyerDetailsStep() {
           </div>
           <Divider />
 
-          {/* Reason For Buying */}
+          {/* Reason For Buying and Source Of Awareness (sales only) */}
+          {!lessee && (
+          <>
           <div className="flex flex-col gap-5">
             <SectionHeading
               title="Reason For Buying"
@@ -1940,6 +2134,8 @@ export default function BuyerDetailsStep() {
             </div>
           </div>
           <Divider />
+          </>
+          )}
 
           {civilStatus === "Married" && (
             <>
@@ -1948,12 +2144,19 @@ export default function BuyerDetailsStep() {
             </>
           )}
 
+          {isMinor(dob) && (
+            <>
+              <GuardianInformation />
+              <Divider />
+            </>
+          )}
+
           {/* Co-Buyers */}
-          <GroupPanel title="Co-Buyer Information (Optional)">
+          <GroupPanel title={lessee ? "Co-lessee Information" : "Co-Buyer Information (Optional)"}>
             {coBuyers.ids.map((id, i) => (
               <EntryCard
                 key={id}
-                title={`Co-Buyer #${i + 1}`}
+                title={`${lessee ? "Co-lessee" : "Co-Buyer"} #${i + 1}`}
                 onRemove={() => coBuyers.remove(id)}
               >
                 <CoBuyerFields index={i + 1} />
@@ -1961,14 +2164,20 @@ export default function BuyerDetailsStep() {
             ))}
             <AddEntryButton
               label={
-                coBuyers.ids.length > 0 ? "Additional Co-buyer" : "Add Co-buyer"
+                lessee
+                  ? coBuyers.ids.length > 0 ? "Additional lessee" : "Add Co-lessee"
+                  : coBuyers.ids.length > 0 ? "Additional Co-buyer" : "Add Co-buyer"
               }
               onClick={coBuyers.add}
             />
             {coBuyers.ids.length > 0 && (
-              <ConfirmBox label="I confirm that all co-buyer details provided are accurate." />
+              <ConfirmBox label={`I confirm that all ${lessee ? "co-lessee" : "co-buyer"} details provided are accurate.`} />
             )}
           </GroupPanel>
+
+          {/* Representative and Political Exposure (sales only) */}
+          {!lessee && (
+          <>
           <Divider />
 
           {/* Representative */}
@@ -2033,8 +2242,12 @@ export default function BuyerDetailsStep() {
               <ConfirmBox label="This is to certify that all information indicated above PEP questions are true and correct." />
             </GroupPanel>
           )}
+          </>
+          )}
         </div>
       </div>
     </section>
+    </div>
+    </CoPartyContext.Provider>
   );
 }
