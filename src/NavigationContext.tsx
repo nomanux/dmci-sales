@@ -42,10 +42,6 @@ export type Screen =
   | "tis"
   | "tis-details"
   | "payment-method"
-  | "ra-form"
-  | "capture-selfie-track"
-  | "ra-form-v2"
-  | "ra-form-v3"
   | "ra-form-v4"
   | "no-results";
 
@@ -105,23 +101,19 @@ const SCREEN_PATHS: Record<Screen, string> = {
   tis: "/rto-leasing/tis",
   "tis-details": "/rto-leasing/tis/details",
   "payment-method": "/payment-method",
-  // The 8-step CRF/RA track: v1 at /ra-form1, v2 (a copy to iterate on) at
-  // /ra-form2. The older single-file RA form moved to /ra-form-legacy.
-  "ra-form": "/ra-form-legacy",
-  "capture-selfie-track": "/ra-form1",
-  "ra-form-v2": "/ra-form2",
-  // v3: same as v2 except a compact Representative details step.
-  "ra-form-v3": "/ra-form3",
-  // v4: v3 reworked as a quieter enterprise form.
+  // The 8-step CRF/RA track. Only v4 is kept (v1-v3 and the legacy form were removed).
   "ra-form-v4": "/ra-form4",
   "no-results": "/no-results",
 };
 
 const PATH_TO_SCREEN: Record<string, Screen> = {
   ...(Object.fromEntries(Object.entries(SCREEN_PATHS).map(([screen, path]) => [path, screen])) as Record<string, Screen>),
-  // Old bookmarks: open v1 and the URL is rewritten to /ra-form1.
-  "/ra-form": "capture-selfie-track",
-  "/capture-selfie-track": "capture-selfie-track",
+  // Old RA form addresses open v4 and the URL is rewritten to /ra-form4.
+  "/ra-form": "ra-form-v4",
+  "/ra-form1": "ra-form-v4",
+  "/ra-form2": "ra-form-v4",
+  "/ra-form3": "ra-form-v4",
+  "/capture-selfie-track": "ra-form-v4",
 };
 
 function routeToUrl(route: Route): string {
