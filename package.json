@@ -9,13 +9,7 @@
     "prebuild": "node scripts/check-tailwind.cjs",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
-    "dev:mydmci": "vite --config vite.config.mydmci.ts",
-    "build:mydmci": "tsc -b && vite build --config vite.config.mydmci.ts",
-    "preview:mydmci": "vite preview --config vite.config.mydmci.ts",
-    "storybook": "storybook dev -p 6006",
-    "build-storybook": "storybook build",
-    "chromatic": "npx chromatic --project-token=chpt_022af6a10c651a2",
-    "build:vercel": "npm run build && vite build --config vite.config.mydmci.ts && node -e \"require('fs').cpSync('dist-mydmci','dist/mydmci',{recursive:true})\""
+    "build:vercel": "npm run build"
   },
   "dependencies": {
     "@hugeicons/react": "^1.1.10",
