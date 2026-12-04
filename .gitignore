@@ -10,3 +10,4 @@ storybook-static
 .env*
 
 .playwright-mcp/
+dist-mydmci/
