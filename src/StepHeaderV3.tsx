@@ -47,7 +47,7 @@ export default function StepHeaderV3({
   plain?: boolean;
   /** Drop the "Step N of 8" line: the sidebar and the ring already show it. */
   hideStep?: boolean;
-  /** Steps in the flow; v4 has 9 (Additional documents added). */
+  /** Steps in the flow (8). */
   total?: number;
   /** Icon override, for flows whose step numbers differ from ICONS. */
   icon?: typeof Building03Icon;

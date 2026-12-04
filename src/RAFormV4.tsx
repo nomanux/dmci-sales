@@ -5,7 +5,6 @@ import RepresentativeDetailsStepV4, { type SectionNav } from "./RepresentativeDe
 import BuyerPropertyStepV4 from "./BuyerPropertyStepV4";
 import BuyerDetailsStep from "./BuyerDetailsStep";
 import IdentityVerificationStepV4 from "./IdentityVerificationStepV4";
-import AdditionalDocumentsStepV4 from "./AdditionalDocumentsStepV4";
 import TermsStepV4 from "./TermsStepV4";
 import DataPrivacyStepV4 from "./DataPrivacyStepV4";
 import ConsentStepV4 from "./ConsentStepV4";
@@ -239,18 +238,18 @@ const PREVIEW_EXAMPLES: ExamplePhoto[] = THUMBNAIL_ATTEMPTS.map(({ photo, label,
   accepted: status === "accepted",
 }));
 
-const TOTAL_STEPS = 9;
+// 8 steps: the Additional documents step was removed.
+const TOTAL_STEPS = 8;
 const BUYER_PROPERTY_STEP = 1;
 const BUYER_DETAILS_STEP = 2;
 const IDENTITY_STEP = 3;
 const SELFIE_STEP = 4;
-const DOCUMENTS_STEP = 5;
-const TERMS_STEP = 6;
-const PRIVACY_STEP = 7;
-const CONSENT_STEP = 8;
-const REVIEW_STEP = 9;
+const TERMS_STEP = 5;
+const PRIVACY_STEP = 6;
+const CONSENT_STEP = 7;
+const REVIEW_STEP = 8;
 // Steps that have a screen in this prototype; the rest can't be opened yet.
-const STEPS_WITH_CONTENT = [BUYER_PROPERTY_STEP, BUYER_DETAILS_STEP, IDENTITY_STEP, SELFIE_STEP, DOCUMENTS_STEP, TERMS_STEP, PRIVACY_STEP, CONSENT_STEP, REVIEW_STEP];
+const STEPS_WITH_CONTENT = [BUYER_PROPERTY_STEP, BUYER_DETAILS_STEP, IDENTITY_STEP, SELFIE_STEP, TERMS_STEP, PRIVACY_STEP, CONSENT_STEP, REVIEW_STEP];
 // URL slug per step (index = step - 1), shown as /ra-form?step=<slug> so the
 // address bar tracks the current step and a refresh reopens it.
 const STEP_SLUGS = [
@@ -258,7 +257,6 @@ const STEP_SLUGS = [
   "representative-details",
   "identity-verification",
   "live-selfie",
-  "additional-documents",
   "terms-and-conditions",
   "data-privacy",
   "consent-and-acceptance",
@@ -268,6 +266,8 @@ const STEP_SLUGS = [
 function readStepFromUrl(): number {
   if (typeof window === "undefined") return BUYER_PROPERTY_STEP;
   const slug = new URLSearchParams(window.location.search).get("step");
+  // Old links to the removed Additional documents step open Terms, the step that followed it.
+  if (slug === "additional-documents") return TERMS_STEP;
   const step = slug ? STEP_SLUGS.indexOf(slug) + 1 : 0;
   return STEPS_WITH_CONTENT.includes(step) ? step : BUYER_PROPERTY_STEP;
 }
@@ -275,8 +275,8 @@ function readStepFromUrl(): number {
 /**
  * layout "v4" (default): the sales RA form with the sidebar stepper and banner headers.
  * layout "system": the current system's look used by the MyDMCI lessee flow: plain
- * DMCI logo, top "n/8 steps" bar, centred step titles, and no Additional
- * documents step (8 steps). Step content is the same in both.
+ * DMCI logo, top "n/8 steps" bar and centred step titles. Both have 8 steps
+ * (no Additional documents step). Step content is the same in both.
  */
 export default function RAFormV4({
   layout = "v4",
@@ -296,7 +296,7 @@ export default function RAFormV4({
   onSubmitted?: () => void;
 } = {}) {
   const system = layout === "system";
-  const flowSteps = system ? STEPS_WITH_CONTENT.filter((s) => s !== DOCUMENTS_STEP) : STEPS_WITH_CONTENT;
+  const flowSteps = STEPS_WITH_CONTENT;
   // Step 2's sections, shown as sub-items under it in the stepper.
   const [sectionNav, setSectionNav] = useState<SectionNav | null>(null);
   // Phones: the full step list opens as a panel under the top bar.
@@ -329,11 +329,7 @@ export default function RAFormV4({
   const [faceFit, setFaceFit] = useState<FaceFit>("none");
   const faceDetected = faceFit === "ok";
   const [idHeld, setIdHeld] = useState(false);
-  // The system layout has no Additional documents step; an old ?step=documents link opens Terms.
-  const [currentStep, setCurrentStep] = useState(() => {
-    const s = readStepFromUrl();
-    return system && s === DOCUMENTS_STEP ? TERMS_STEP : s;
-  });
+  const [currentStep, setCurrentStep] = useState(readStepFromUrl);
   // Mirror the step into the URL. replaceState keeps the router's history
   // depth, so browser Back still leaves the form rather than stepping through it.
   useEffect(() => {
@@ -637,7 +633,6 @@ export default function RAFormV4({
     "Representative details",
     "Identity verification",
     "Live selfie",
-    "Additional documents",
     "Terms & conditions",
     "Data privacy",
     "Consent & acceptance",
@@ -1034,8 +1029,6 @@ export default function RAFormV4({
           </div>
           {currentStep === BUYER_PROPERTY_STEP || currentStep === BUYER_DETAILS_STEP ? null : currentStep === IDENTITY_STEP ? (
             renderIdentityStep ? renderIdentityStep(setIdentityReady) : <IdentityVerificationStepV4 onReadyChange={setIdentityReady} />
-          ) : currentStep === DOCUMENTS_STEP ? (
-            <AdditionalDocumentsStepV4 />
           ) : currentStep === TERMS_STEP ? (
             <TermsStepV4 onReadyChange={setTermsReady} />
           ) : currentStep === PRIVACY_STEP ? (
@@ -1050,7 +1043,7 @@ export default function RAFormV4({
             <section className="rd-v3 w-full md:max-h-full flex flex-col px-4 pt-4 md:px-0 md:pt-0">
               <StepHeaderV3 hideStep
                 step={4}
-                total={9}
+                total={TOTAL_STEPS}
                 title="Capture Live Selfie with ID"
                 className="flex-shrink-0 pb-6"
               >

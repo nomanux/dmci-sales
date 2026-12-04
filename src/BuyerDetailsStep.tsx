@@ -1858,7 +1858,7 @@ export default function BuyerDetailsStep({
     <div className="form-lg w-full flex flex-col">
     {/* The lessee form puts its title above the card, like step 1. */}
     {lessee && (
-      <StepHeaderV3 hideStep step={2} total={9} title="Lessee Personal Data and Contact" className="px-4 pt-4 pb-6 md:px-0 md:pt-0">
+      <StepHeaderV3 hideStep step={2} total={8} title="Lessee Personal Data and Contact" className="px-4 pt-4 pb-6 md:px-0 md:pt-0">
         Enter your personal information as it appears on your official records.
       </StepHeaderV3>
     )}
