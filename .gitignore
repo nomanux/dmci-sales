@@ -8,3 +8,5 @@ tsconfig.tsbuildinfo
 storybook-static
 .vercel
 .env*
+
+.playwright-mcp/
