@@ -16,7 +16,7 @@ import {
   reviewSampleSelfieUrl,
 } from "./assets/figmaAssets";
 import { RESERVATION_DETAILS } from "./reservation/apply/LeasingPropertyStep";
-import { TIS_LESSEE, usDate } from "./tis/tisLessee";
+import { TIS_LESSEE, usDate } from "./reservation/apply/tisLessee";
 
 /**
  * Step 8 of the CRF track — "Review & Submit".

@@ -5,13 +5,13 @@ import IdentityStep from "./IdentityStep";
 import SelfieStep from "./SelfieStep";
 import ReservationPrivacyStep from "./ReservationPrivacyStep";
 import LeasingPropertyStep from "./LeasingPropertyStep";
-import { TIS_LESSEE } from "../../tis/tisLessee";
+import { TIS_LESSEE } from "./tisLessee";
 
 /**
  * The RA form: the reservation flow from MyDMCI ("Reservation Agreement"
  * button in the TIS confirmation email), served at /ra-form. It depends on
- * the TIS (/tis-form): the lessee submits the TIS first, and step 2
- * ("Lessee information") starts from those TIS answers.
+ * the TIS (/tis-form on the tis-old branch): the lessee submits the TIS
+ * first, and step 2 ("Lessee information") starts from those TIS answers.
  *
  * The sales app's RA form v4 in the current system's layout (layout="system"):
  * plain DMCI logo, top "n/8 steps" bar, centred step titles, 8 steps (no

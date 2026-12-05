@@ -1,11 +1,12 @@
-import type { DetailsPrefill } from "../BuyerDetailsStep";
+import type { DetailsPrefill } from "../../BuyerDetailsStep";
 
 /**
  * What the lessee entered in the TIS, as the RA form receives it.
  * The RA comes after the TIS, so its "Lessee information" step starts from
- * these answers instead of empty fields. The TIS steps don't share form
- * state yet, so these are the sample answers the TIS Review shows; swap
- * them for the submitted TIS once there is a backend.
+ * these answers instead of empty fields. The TIS form itself lives on the
+ * tis-old branch; it doesn't save its answers yet, so these are the sample
+ * answers its Review shows. Swap them for the submitted TIS once there is
+ * a backend.
  */
 export const TIS_LESSEE: Required<DetailsPrefill> = {
   personal: {
