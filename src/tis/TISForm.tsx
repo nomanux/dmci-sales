@@ -7,19 +7,18 @@ import { Logo, StepCard } from "../reservation/apply/ApplyLayout";
 import privacyLockUrl from "./assets/privacy-lock.png";
 import checkCircle from "../reservation/assets/icons/check-circle-success.svg";
 import PrivacyStep from "./PrivacyStep";
-import PersonalInfoStep from "./PersonalInfoStep";
-import AdditionalInfoStep from "./AdditionalInfoStep";
-import InquiryStep from "./InquiryStep";
-import AgreementStep from "./AgreementStep";
+import PersonalDataStep from "./PersonalDataStep";
+import LeaseInfoStep from "./LeaseInfoStep";
+import HouseholdStep from "./HouseholdStep";
 import ReviewStep, { type ReviewTarget } from "./ReviewStep";
-import { initialCrfData, type CrfData } from "./data";
 
 /**
- * The CRF (Client Registration Form) flow, served at /crf-form?step=<slug>.
- * Same shell as the RA form's "system" layout: DMCI logo header, "n/6 steps"
- * bar on top, the step in a white card, and a fixed Previous / Save as draft /
- * Next footer. The Privacy Policy page comes first, without the stepper.
- * Figma: DMCI-CRF-RA, Page 14, CRF flow (175307:197588).
+ * The TIS (Tenant Information Sheet) flow, served at /tis-form?step=<slug>.
+ * A copy of the CRF-old form shell (crf-old branch, src/crf/CRFForm.tsx): DMCI logo header,
+ * "n/5 steps" bar, the step in a white card, and the fixed Previous /
+ * Save as draft / Next footer. Only the steps inside the card differ.
+ * The Privacy Policy page comes first, without the stepper.
+ * Figma: DMCI-SID-Portal, Customer Portal (Client), New Client_TIS Submission.
  */
 
 type StepDef = { slug: string; title: string; description: string };
@@ -27,14 +26,22 @@ type StepDef = { slug: string; title: string; description: string };
 const PRIVACY = "privacy-policy";
 const STEPS: StepDef[] = [
   { slug: "verify-identity", title: "Verify Your Identity", description: "Upload a clear photo of your valid government-issued ID for identity verification" },
-  { slug: "personal-information", title: "Your Personal Information", description: "Please enter your name and contact details as they appear on official documents." },
-  { slug: "additional-information", title: "Additional Personal Information", description: "Please tell us more about yourself so we can assist you." },
-  { slug: "inquiry-details", title: "Inquiry Details", description: "Tell us how you learned about DMCI Homes and what you’re interested in." },
-  { slug: "registration-agreement", title: "Client Registration Agreement", description: "Enter your personal information as it appears on your official records." },
+  { slug: "personal-data", title: "Lessee Personal Data and Contact", description: "Enter your personal information as it appears on your official records" },
+  { slug: "lease-information", title: "Lessee Information", description: "Your seller set these details. Review them before you continue." },
+  { slug: "household-and-vehicles", title: "Household and vehicles", description: "List everyone who will live in the unit." },
   { slug: "review-and-submit", title: "Review & Submit", description: "Review the details below to ensure they are correct and up to date before submission." },
 ];
 const LAST = STEPS.length - 1;
-const DRAFT_KEY = "crf-form-draft";
+const DRAFT_KEY = "tis-form-draft";
+
+/** What the TIS shell keeps itself; the step sections hold their own field values. */
+type TisData = {
+  privacyAgreed: boolean;
+  lesseeId: { name: string; preview: string } | null;
+  confirmed: boolean;
+  email: string;
+};
+const initialTisData = (): TisData => ({ privacyAgreed: false, lesseeId: null, confirmed: false, email: "" });
 
 /** -1 is the privacy page; 0..5 are the numbered steps. */
 function readStepFromUrl(): number {
@@ -42,18 +49,18 @@ function readStepFromUrl(): number {
   return STEPS.findIndex((s) => s.slug === slug);
 }
 
-function loadDraft(): CrfData {
+function loadDraft(): TisData {
   try {
     const raw = localStorage.getItem(DRAFT_KEY);
-    if (raw) return { ...initialCrfData(), ...JSON.parse(raw) };
+    if (raw) return { ...initialTisData(), ...JSON.parse(raw) };
   } catch {
     /* storage blocked or bad JSON: start fresh */
   }
-  return initialCrfData();
+  return initialTisData();
 }
 
-export default function CRFForm() {
-  const [data, setData] = useState<CrfData>(loadDraft);
+export default function TISForm() {
+  const [data, setData] = useState<TisData>(loadDraft);
   const [step, setStep] = useState(readStepFromUrl);
   const [submitted, setSubmitted] = useState(false);
   const [savedNote, setSavedNote] = useState<string | null>(null);
@@ -93,7 +100,7 @@ export default function CRFForm() {
     }
   };
 
-  const goEdit = (target: ReviewTarget) => setStep(target === "personal" ? 1 : target === "additional" ? 2 : 3);
+  const goEdit = (target: ReviewTarget) => setStep(target === "personal" ? 1 : 3);
 
   const onNext = () => {
     if (step < LAST) return setStep(step + 1);
@@ -109,7 +116,7 @@ export default function CRFForm() {
   const current = step >= 0 ? STEPS[step] : null;
 
   let body: ReactNode;
-  if (submitted) body = <Submitted email={data.personal.email} />;
+  if (submitted) body = <Submitted email={data.email} />;
   else if (step < 0)
     body = <PrivacyStep agreed={data.privacyAgreed} onAgreedChange={(privacyAgreed) => setData({ ...data, privacyAgreed })} onContinue={() => setStep(0)} />;
   else
@@ -117,17 +124,16 @@ export default function CRFForm() {
       <StepCard title={current!.title} description={current!.description}>
         {step === 0 && (
           <IdentityStep
-            fileName={data.buyerId?.name ?? null}
-            preview={data.buyerId?.preview ?? null}
-            onFile={(name, preview) => setData({ ...data, buyerId: { name, preview: preview ?? "" } })}
-            onRemove={() => setData({ ...data, buyerId: null })}
+            fileName={data.lesseeId?.name ?? null}
+            preview={data.lesseeId?.preview ?? null}
+            onFile={(name, preview) => setData({ ...data, lesseeId: { name, preview: preview ?? "" } })}
+            onRemove={() => setData({ ...data, lesseeId: null })}
           />
         )}
-        {step === 1 && <PersonalInfoStep data={data} onChange={setData} />}
-        {step === 2 && <AdditionalInfoStep data={data} onChange={setData} />}
-        {step === 3 && <InquiryStep data={data} onChange={setData} />}
-        {step === 4 && <AgreementStep />}
-        {step === 5 && <ReviewStep confirmed={data.confirmed} onConfirmedChange={(confirmed) => setData({ ...data, confirmed })} onEdit={goEdit} />}
+        {step === 1 && <PersonalDataStep />}
+        {step === 2 && <LeaseInfoStep />}
+        {step === 3 && <HouseholdStep />}
+        {step === 4 && <ReviewStep confirmed={data.confirmed} onConfirmedChange={(confirmed) => setData({ ...data, confirmed })} onEdit={goEdit} />}
       </StepCard>
     );
 
@@ -146,7 +152,7 @@ export default function CRFForm() {
               <p className="m-0 text-sm leading-5 text-gray-900">
                 {step + 1}/{STEPS.length} steps
               </p>
-              <div role="progressbar" aria-label="Client Registration Form progress" aria-valuemin={1} aria-valuemax={STEPS.length} aria-valuenow={step + 1} className="flex gap-1.5">
+              <div role="progressbar" aria-label="Tenant Information Sheet progress" aria-valuemin={1} aria-valuemax={STEPS.length} aria-valuenow={step + 1} className="flex gap-1.5">
                 {STEPS.map((s, i) => (
                   <span key={s.slug} className={`h-1.5 flex-1 rounded-full transition-colors ${i <= step ? "bg-[#0a4dd7]" : "bg-gray-100"}`} />
                 ))}
@@ -193,7 +199,7 @@ export default function CRFForm() {
   );
 }
 
-/** The privacy note and help line under every CRF page. */
+/** The privacy note and help line under every TIS page (same as the CRF form). */
 function SiteFooter() {
   return (
     <div className="mt-auto flex flex-col pb-6">
@@ -221,9 +227,9 @@ function Submitted({ email }: { email: string }) {
   return (
     <section className="mt-6 flex flex-col items-center gap-4 rounded-[20px] bg-white px-6 py-12 text-center">
       <img src={checkCircle} alt="" width={48} height={48} className="block size-12" />
-      <h1 className="m-0 text-2xl font-bold leading-8 text-brand-500">CRF Submitted</h1>
+      <h1 className="m-0 text-2xl font-bold leading-8 text-brand-500">TIS Submitted</h1>
       <p className="m-0 max-w-[560px] text-base leading-6 text-gray-700">
-        Thank you. Your Client Registration Form has been sent to your agent{email ? <> and a copy goes to <strong>{email}</strong></> : null}.
+        Thank you. Your Tenant Information Sheet has been sent to your seller{email ? <> and a copy goes to <strong>{email}</strong></> : null}.
       </p>
     </section>
   );
