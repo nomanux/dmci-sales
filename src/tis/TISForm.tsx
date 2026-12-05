@@ -231,6 +231,16 @@ function Submitted({ email }: { email: string }) {
       <p className="m-0 max-w-[560px] text-base leading-6 text-gray-700">
         Thank you. Your Tenant Information Sheet has been sent to your seller{email ? <> and a copy goes to <strong>{email}</strong></> : null}.
       </p>
+      <p className="m-0 max-w-[560px] text-base leading-6 text-gray-700">
+        Next, complete your Reservation Agreement. We have filled it in from your TIS.
+      </p>
+      {/* The RA form depends on the TIS: it opens with the TIS answers in "Lessee information". */}
+      <a
+        href="/ra-form"
+        className="inline-flex h-10 items-center justify-center rounded-lg bg-brand-600 px-4 text-sm font-semibold text-white no-underline hover:bg-brand-700"
+      >
+        Continue to Reservation Agreement
+      </a>
     </section>
   );
 }

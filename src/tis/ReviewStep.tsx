@@ -6,6 +6,7 @@ import usersIcon from "../reservation/assets/icons/users-02.svg";
 import lesseeIdImg from "./assets/review-buyer-id.png";
 import spouseIdImg from "./assets/review-spouse-id.png";
 import coLesseeIdImg from "../assets/review-sample-passport.png";
+import { TIS_LESSEE, usDate } from "./tisLessee";
 
 /**
  * TIS step 5, "Review & Submit". Figma: DMCI-SID-Portal, 163747:135723.
@@ -16,19 +17,8 @@ export type ReviewTarget = "personal" | "household";
 
 type Row = [label: string, value: string];
 
-const LESSEE: Row[] = [
-  ["Prefix", "Mr"],
-  ["First Name", "JOHN"],
-  ["Middle Name", "RANSON"],
-  ["Last Name", "DOE"],
-  ["Suffix", "Jr."],
-  ["Date of Birth", "08/12/1996"],
-  ["Religion", "Catholic"],
-  ["Nationality", "Filipino"],
-  ["Civil Status", "Married"],
-  ["Citizenship", "Filipino"],
-  ["Gender", "Male"],
-];
+// The lessee's own answers; the RA form starts from the same data (./tisLessee).
+const LESSEE: Row[] = Object.entries(TIS_LESSEE.personal).map(([l, v]) => [l, l === "Date of Birth" ? usDate(v) : v]);
 const SPOUSE: Row[] = [
   ["Prefix", "Ms."],
   ["First Name", "ARYA"],
@@ -54,18 +44,8 @@ const CO_LESSEE: Row[] = [
   ["Citizenship", "American"],
   ["Gender", "Male"],
 ];
-const BIRTH_PLACE: Row[] = [
-  ["Country", "Philippines"],
-  ["State/Province", "Metro Manila (NCR)"],
-  ["City/Municipality", "Quezon City"],
-];
-const CONTACT: Row[] = [
-  ["Email Address 1", "dr.alvarez@email.com"],
-  ["Email Address 2", "luna.nova@email.com"],
-  ["Mobile Number 1", "+63 917 984 3485"],
-  ["Mobile Number 2", "+63 917 349 2938"],
-  ["Landline", "(02) 8234 2345"],
-];
+const BIRTH_PLACE: Row[] = Object.entries(TIS_LESSEE.birthPlace);
+const CONTACT: Row[] = Object.entries(TIS_LESSEE.contact).map(([l, v]) => [l, l.startsWith("Email") ? v : `+63 ${v}`]);
 const ADDRESS: Row[] = [
   ["Country", "Philippines"],
   ["State/Province", "Metro Manila (NCR)"],
@@ -145,7 +125,6 @@ export default function ReviewStep({
         <Block title="Home Ownership" rows={OWNERSHIP} />
         <Occupation />
         <Block title="Preferred Mailing Address" rows={MAILING} />
-        <Spouse />
       </Section>
 
       <CoLesseeSection onEdit={() => onEdit("personal")} />

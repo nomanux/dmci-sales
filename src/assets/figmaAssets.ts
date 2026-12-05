@@ -127,14 +127,25 @@ export const thumbnailOverexposedUrl = thumbnailOverexposedPng;
 // 4px dot between the upload box's file-type and size limits.
 export { default as coBuyerIconUrl } from "./co-buyer-icon.svg";
 export { default as trashIconUrl } from "./trash-02.svg";
+export { default as plusBrandIconUrl } from "./plus-brand.svg";
 export { default as plusWhiteIconUrl } from "./plus-white.svg";
+export { default as dotSeparatorUrl } from "./dot-separator.svg";
 
 // Identity Verification step (node 167635:167877): good/bad example-ID photos
 // shown as captioned examples under the upload area (840×560 WebP, 3:2).
+export { default as idExampleTiltedUrl } from "./id-example-tilted.webp";
+export { default as idExampleHandUrl } from "./id-example-hand.webp";
+export { default as idExampleBlurryUrl } from "./id-example-blurry.webp";
+export { default as idExampleGoodUrl } from "./id-example-good.webp";
 
 // Data Privacy step (node 167635:167885): clock beside each signer's "Signed on" time.
+export { default as clockIconUrl } from "./clock.svg";
 
 // Review & Submit step (node 167635:167900): sub-section arrow, Submit's send
 // icon, and the sample ID / selfie / passport photos shown until the review
 // is wired to the real uploads from steps 3-4.
+export { default as arrowSquareRightIconUrl } from "./arrow-square-right.svg";
 export { default as sendIconUrl } from "./send-01.svg";
+export { default as reviewSampleIdUrl } from "./review-sample-id.png";
+export { default as reviewSampleSelfieUrl } from "./review-sample-selfie.png";
+export { default as reviewSamplePassportUrl } from "./review-sample-passport.png";
