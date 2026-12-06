@@ -1,10 +1,12 @@
 import { useState, type ReactNode } from "react";
 import { AnimatePresence } from "motion/react";
 import { PreviewDialog } from "../admin/DocumentsTab";
+import SignContractDialog from "./SignContractDialog";
+import { samplePreview } from "./sampleDocs";
 import {
   formatDate,
+  formatDateTime,
   formatPhp,
-  signContract,
   type BillStatus,
   type ContractStatus,
   type PortalApplication,
@@ -33,6 +35,7 @@ const td = "border-0 border-t border-solid border-[#e9eaeb] px-2 py-3.5 text-sm 
 
 export default function ContractTab({ app }: { app: PortalApplication }) {
   const [viewing, setViewing] = useState(false);
+  const [signing, setSigning] = useState(false);
   const { contract } = app;
 
   if (!contract) {
@@ -47,6 +50,11 @@ export default function ContractTab({ app }: { app: PortalApplication }) {
 
   return (
     <div className="flex flex-col gap-5 p-6">
+      {contract.status === "Released" && (
+        <Alert tone="brand" title="Your lease contract is ready to sign">
+          Read the contract, then sign it. We send a one-time code to your mobile and email to confirm it's you.
+        </Alert>
+      )}
       <div className="flex flex-col gap-4 rounded-[10px] border border-solid border-[#e9eaeb] bg-[#fafafa] p-4 sm:flex-row">
         <dl className="m-0 grid min-w-0 flex-1 grid-cols-2 gap-x-5 gap-y-4">
           <Field label="Contract no.">{contract.contractNo}</Field>
@@ -55,6 +63,13 @@ export default function ContractTab({ app }: { app: PortalApplication }) {
           <Field label="Status">
             <StatusPill tone={CONTRACT_TONE[contract.status]}>{contract.status}</StatusPill>
           </Field>
+          {contract.signature && (
+            <div className="col-span-2">
+              <Field label="Signed by">
+                {contract.signature.name} on {formatDateTime(contract.signature.signedAt)}
+              </Field>
+            </div>
+          )}
         </dl>
         <div className="flex shrink-0 flex-col gap-3 sm:w-[152px]">
           <button type="button" onClick={() => setViewing(true)} className={`${secondaryButton} w-full`}>
@@ -62,12 +77,18 @@ export default function ContractTab({ app }: { app: PortalApplication }) {
           </button>
           <button
             type="button"
-            disabled={contract.status === "Signed"}
-            onClick={() => signContract(app.tisNo)}
+            disabled={contract.status !== "Released"}
+            onClick={() => setSigning(true)}
+            aria-describedby={contract.status === "Draft" ? "sign-hint" : undefined}
             className={`${primaryButton} w-full`}
           >
             {contract.status === "Signed" ? "Signed" : "Sign contract"}
           </button>
+          {contract.status === "Draft" && (
+            <p id="sign-hint" className="m-0 text-center text-xs leading-[18px] text-[#717680]">
+              Opens after DICD releases the contract
+            </p>
+          )}
         </div>
       </div>
 
@@ -112,9 +133,14 @@ export default function ContractTab({ app }: { app: PortalApplication }) {
       </BrandCard>
 
       <AnimatePresence>
+        {signing && <SignContractDialog tisNo={app.tisNo} contract={contract} onClose={() => setSigning(false)} />}
+      </AnimatePresence>
+
+      <AnimatePresence>
         {viewing && (
           <PreviewDialog
             title={`${contract.contractNo} lease contract`}
+            preview={samplePreview("lease contract", app)}
             meta={<StatusPill tone={CONTRACT_TONE[contract.status]}>{contract.status}</StatusPill>}
             onClose={() => setViewing(false)}
           />

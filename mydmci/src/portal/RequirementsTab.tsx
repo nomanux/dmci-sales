@@ -2,6 +2,7 @@ import { useState } from "react";
 import { AnimatePresence } from "motion/react";
 import Badge, { type BadgeTone } from "../admin/Badge";
 import { PreviewDialog } from "../admin/DocumentsTab";
+import { samplePreview } from "./sampleDocs";
 import { submitRequirement, type PortalApplication, type ReqStatus, type Requirement } from "./portalData";
 import { Alert, UploadButton, secondaryButton } from "./ui";
 
@@ -97,6 +98,7 @@ export default function RequirementsTab({ app }: { app: PortalApplication }) {
           <PreviewDialog
             key={viewing.name}
             title={viewing.name}
+            preview={samplePreview(viewing.name, app)}
             meta={<Badge tone={STATUS_TONE[viewing.status]}>{viewing.status}</Badge>}
             onClose={() => setViewing(null)}
           />
