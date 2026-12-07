@@ -102,14 +102,14 @@ const SCREEN_PATHS: Record<Screen, string> = {
   "tis-details": "/rto-leasing/tis/details",
   "payment-method": "/payment-method",
   // The 8-step CRF/RA track. Only v4 is kept (v1-v3 and the legacy form were removed).
-  "ra-form-v4": "/ra-form4",
+  "ra-form-v4": "/ra-form",
   "no-results": "/no-results",
 };
 
 const PATH_TO_SCREEN: Record<string, Screen> = {
   ...(Object.fromEntries(Object.entries(SCREEN_PATHS).map(([screen, path]) => [path, screen])) as Record<string, Screen>),
-  // Old RA form addresses open v4 and the URL is rewritten to /ra-form4.
-  "/ra-form": "ra-form-v4",
+  // Old RA form addresses open v4 and the URL is rewritten to /ra-form.
+  "/ra-form4": "ra-form-v4",
   "/ra-form1": "ra-form-v4",
   "/ra-form2": "ra-form-v4",
   "/ra-form3": "ra-form-v4",
