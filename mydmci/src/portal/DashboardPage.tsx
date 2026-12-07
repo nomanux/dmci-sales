@@ -4,7 +4,7 @@ import { PreviewDialog } from "../admin/DocumentsTab";
 import PortalLayout from "./PortalLayout";
 import { navigate } from "../router";
 import { toIsoDate } from "../admin/dates";
-import { formatDate, formatPhp, programLabel, usePortalApplications, type PortalApplication } from "./portalData";
+import { formatDate, formatPhp, programLabel, useLesseeApplications, type PortalApplication } from "./portalData";
 import { StatusPill, primaryButton, secondaryButton } from "./ui";
 import building07 from "../assets/icons/building-07.svg";
 import chevronDownWhite from "../assets/icons/chevron-down-white.svg";
@@ -146,7 +146,7 @@ function UnitPicker({ units, value, onChange }: { units: PortalApplication[]; va
 }
 
 export default function DashboardPage() {
-  const applications = usePortalApplications();
+  const applications = useLesseeApplications();
   const units = applications.filter((a) => a.step > 8 && a.lease);
   const inProgress = applications.filter((a) => a.step <= 8);
   const [selected, setSelected] = useState(units[0]?.tisNo ?? "");

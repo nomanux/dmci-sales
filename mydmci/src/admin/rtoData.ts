@@ -1,7 +1,15 @@
-/** Sample RTO / leasing applications until the API is wired in. */
+/**
+ * Sample RTO / leasing applications until the API is wired in.
+ *
+ * This is the one list every admin page reads its client, type and unit
+ * from (Docs-in, Credit, Lease Contracts, Turnover), so a TIS number shows the
+ * same client everywhere. TIS-0001, 0003, 0005 and 0007 are also the client
+ * portal samples (John Doe), so moving between the portal and the admin shows
+ * the same application.
+ */
 
 export type CustomerType = "Existing" | "New";
-export type UnitStatus = "Hold for Lease" | "For Lease" | "Leased";
+export type UnitStatus = "Hold for Lease" | "For Lease" | "Leased" | "Maintenance";
 export type SyncStatus = "Synced" | "Pending" | "Failed";
 export type Stage = "TIS" | "RA" | "Docs-in" | "Credit" | "Contract";
 export type Track = "rto" | "dmci" | "non-dmci";
@@ -11,53 +19,80 @@ export interface RtoApplication {
   client: string;
   customerType: CustomerType;
   unit: string;
+  project: string;
   seller: string;
   unitStatus: UnitStatus;
   stage: Stage;
+  /** Credit investigation failed: the application stopped at Credit and the unit went back to maintenance. */
+  deactivated: boolean;
   sync: SyncStatus;
   track: Track;
 }
 
-type Row = [string, CustomerType, string, string, UnitStatus, Stage, SyncStatus, Track];
+type Row = [string, CustomerType, string, string, string, UnitStatus, Stage | "Deactivated", SyncStatus, Track];
 
+/** One row per TIS number, in order: TIS-0001 first. */
 const ROWS: Row[] = [
-  ["John Doe", "Existing", "1204", "M. Santos", "Hold for Lease", "TIS", "Synced", "rto"],
-  ["Mary Reyes", "New", "0815", "T. Nguyen", "Hold for Lease", "RA", "Synced", "dmci"],
-  ["Peter Cruz", "New", "2210", "R. Lim", "For Lease", "Docs-in", "Synced", "non-dmci"],
-  ["Ana Lopez", "Existing", "0507", "K. Patel", "Hold for Lease", "TIS", "Failed", "rto"],
-  ["Ben Tan", "New", "1101", "J. Uy", "Leased", "Contract", "Synced", "dmci"],
-  ["Dang Ong", "New", "1803", "D. Kim", "For Lease", "Credit", "Pending", "dmci"],
-  ["Sofia Garcia", "Existing", "0906", "A. Reyes", "Hold for Lease", "TIS", "Failed", "rto"],
-  ["Miguel Santos", "New", "1502", "C. Cruz", "Leased", "Contract", "Synced", "non-dmci"],
-  ["Isabel Lim", "New", "0712", "L. Garcia", "Hold for Lease", "TIS", "Pending", "rto"],
-  ["Carlo Mendoza", "Existing", "2005", "P. Tan", "Leased", "Contract", "Synced", "dmci"],
-  ["Grace Flores", "New", "0310", "S. Flores", "Leased", "Contract", "Synced", "non-dmci"],
-  ["Hannah Kim", "New", "0408", "F. Chen", "For Lease", "RA", "Failed", "dmci"],
-  ["Liam Chen", "Existing", "0921", "E. Johnson", "For Lease", "Docs-in", "Pending", "rto"],
-  ["Zoe Patel", "New", "1604", "H. Thompson", "Hold for Lease", "TIS", "Failed", "dmci"],
-  ["Ethan Nguyen", "Existing", "1309", "O. Martinez", "Leased", "Contract", "Synced", "non-dmci"],
-  ["Chloe Ramirez", "New", "2107", "N. Brown", "For Lease", "Credit", "Pending", "rto"],
-  ["Oliver Smith", "New", "0756", "G. Walker", "Hold for Lease", "RA", "Failed", "dmci"],
-  ["Mia Johnson", "Existing", "0853", "J. Scott", "Leased", "TIS", "Synced", "non-dmci"],
-  ["Noah Torres", "New", "1412", "B. Ramos", "For Lease", "Docs-in", "Synced", "rto"],
-  ["Ava Castillo", "Existing", "0219", "V. Aquino", "Hold for Lease", "Credit", "Pending", "dmci"],
-  ["Lucas Navarro", "New", "1708", "M. Santos", "Leased", "Contract", "Synced", "non-dmci"],
-  ["Ella Bautista", "New", "0634", "T. Nguyen", "For Lease", "RA", "Synced", "rto"],
+  ["John Doe", "Existing", "1204", "Almond", "M. Santos", "Leased", "Contract", "Synced", "dmci"],
+  ["Mary Reyes", "New", "0912", "Prisma Residences", "T. Nguyen", "Hold for Lease", "RA", "Synced", "dmci"],
+  ["John Doe", "Existing", "0815", "Andea", "R. Lim", "For Lease", "Docs-in", "Synced", "rto"],
+  ["Ana Lopez", "Existing", "0507", "Satori Residences", "K. Patel", "Hold for Lease", "TIS", "Failed", "rto"],
+  ["John Doe", "Existing", "1507", "Allegra Garden Place", "J. Uy", "For Lease", "Contract", "Synced", "rto"],
+  ["Dan Ong", "New", "2210", "Kai Garden Residences", "D. Kim", "Maintenance", "Deactivated", "Synced", "dmci"],
+  ["John Doe", "Existing", "1803", "Almond", "A. Reyes", "For Lease", "Credit", "Synced", "non-dmci"],
+  ["Gil Yap", "New", "0901", "Alder Residences", "C. Cruz", "For Lease", "Contract", "Synced", "rto"],
+  ["Sara Kim", "New", "0712", "Prisma Residences", "L. Garcia", "For Lease", "Docs-in", "Pending", "dmci"],
+  ["Liam Nguyen", "Existing", "2005", "Satori Residences", "P. Tan", "Maintenance", "Deactivated", "Synced", "non-dmci"],
+  ["Olivia Chen", "New", "0305", "Allegra Garden Place", "S. Flores", "For Lease", "Contract", "Synced", "rto"],
+  ["Raj Patel", "New", "1408", "Kai Garden Residences", "F. Chen", "Leased", "Contract", "Synced", "dmci"],
+  ["Nina Rao", "Existing", "0921", "Alder Residences", "E. Johnson", "For Lease", "Docs-in", "Pending", "non-dmci"],
+  ["Tariq Ali", "New", "1604", "Allegra Garden Place", "H. Thompson", "Maintenance", "Deactivated", "Synced", "rto"],
+  ["Sophie Zhang", "Existing", "0717", "Satori Residences", "O. Martinez", "Leased", "Contract", "Synced", "non-dmci"],
+  ["Mohammed Khan", "New", "1922", "Prisma Residences", "N. Brown", "Leased", "Contract", "Synced", "non-dmci"],
+  ["Ava Brown", "New", "0756", "Andea", "G. Walker", "For Lease", "Docs-in", "Synced", "rto"],
+  ["Maya Thompson", "Existing", "0853", "Kai Garden Residences", "J. Scott", "For Lease", "Credit", "Synced", "dmci"],
+  ["Lucas White", "New", "0204", "Alder Residences", "B. Ramos", "For Lease", "Contract", "Synced", "non-dmci"],
+  ["Rita Co", "Existing", "0720", "Allegra Garden Place", "V. Aquino", "Leased", "Contract", "Synced", "rto"],
+  ["Hana Mori", "New", "1115", "Prisma Residences", "M. Santos", "For Lease", "Contract", "Synced", "dmci"],
+  ["Paolo Reyes", "New", "0508", "Andea", "T. Nguyen", "Leased", "Contract", "Synced", "rto"],
+  ["Ella Bautista", "New", "0634", "Alder Residences", "R. Lim", "Hold for Lease", "RA", "Failed", "rto"],
+  ["Isabel Lim", "New", "1412", "Satori Residences", "L. Garcia", "Hold for Lease", "TIS", "Pending", "dmci"],
 ];
 
 export const RTO_APPLICATIONS: RtoApplication[] = ROWS.map(
-  ([client, customerType, unit, seller, unitStatus, stage, sync, track], i) => ({
+  ([client, customerType, unit, project, seller, unitStatus, stage, sync, track], i) => ({
     tisNo: `TIS-${String(i + 1).padStart(4, "0")}`,
     client,
     customerType,
     unit: `Unit ${unit}`,
+    project,
     seller,
     unitStatus,
-    stage,
+    stage: stage === "Deactivated" ? "Credit" : stage,
+    deactivated: stage === "Deactivated",
     sync,
     track,
   }),
 );
+
+/** The shared record for a TIS number. Every sample list is built from this, so it always exists. */
+export function sampleApp(tisNo: string): RtoApplication {
+  const app = RTO_APPLICATIONS.find((a) => a.tisNo === tisNo);
+  if (!app) throw new Error(`No sample application ${tisNo}`);
+  return app;
+}
+
+const STAGE_ORDER: Stage[] = ["TIS", "RA", "Docs-in", "Credit", "Contract"];
+
+/** Applications that have reached a stage (deactivated ones stay at Credit). */
+export function appsFrom(stage: Stage): RtoApplication[] {
+  return RTO_APPLICATIONS.filter((a) => STAGE_ORDER.indexOf(a.stage) >= STAGE_ORDER.indexOf(stage));
+}
+
+/** Stage text for lists: a failed credit check reads "Deactivated". */
+export function stageLabel(app: RtoApplication) {
+  return app.deactivated ? "Deactivated" : app.stage;
+}
 
 /** Extra fields shown on the TIS details page (sample values). */
 export interface RtoApplicationDetails extends RtoApplication {

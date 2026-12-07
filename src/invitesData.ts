@@ -4,6 +4,8 @@
  * TIS), 163789:118287 (details, TIS submitted).
  */
 
+import { LINK_EXPIRY_MS } from "./linkExpiry";
+
 export type InviteType = "RTO" | "Leasing: DMCI owned" | "Leasing: non-DMCI owned";
 export type InviteStatus = "Active" | "TIS Submitted" | "Expired" | "Unit Taken" | "Cancelled";
 
@@ -42,18 +44,22 @@ const DETAILS = {
   startDate: "10/12/2025",
 };
 
-const row = (n: number, email: string, type: InviteType, unit: string, leaseRate: string, day: number, status: InviteStatus, tisNo?: string): Invite => ({
-  id: `INV-2026-${String(410 + n).padStart(5, "0")}`,
-  email,
-  type,
-  unit,
-  leaseRate,
-  sent: `Jan ${day}, 2025 11:00 AM`,
-  expires: `Jan ${day}, 2025 11:00 AM`,
-  status,
-  tisNo,
-  ...DETAILS,
-});
+/** Active samples were sent `day` days ago, so they are still open; the rest keep their old dates. */
+const row = (n: number, email: string, type: InviteType, unit: string, leaseRate: string, day: number, status: InviteStatus, tisNo?: string): Invite => {
+  const sent = new Date(Date.now() - day * 24 * 60 * 60 * 1000);
+  return {
+    id: `INV-2026-${String(410 + n).padStart(5, "0")}`,
+    email,
+    type,
+    unit,
+    leaseRate,
+    sent: status === "Active" ? formatStamp(sent) : `Jan ${day}, 2025 11:00 AM`,
+    expires: status === "Active" ? formatStamp(new Date(sent.getTime() + LINK_EXPIRY_MS)) : `Jan ${day}, 2025 11:00 AM`,
+    status,
+    tisNo,
+    ...DETAILS,
+  };
+};
 
 export const INVITES: Invite[] = [
   row(8, "olivia@bjitgroup.com", "RTO", "Tower A · Unit", "PHP 25,000", 3, "Active"),
@@ -96,8 +102,18 @@ export function formatStamp(date: Date): string {
   return `${day} · ${time}`;
 }
 
-/** Links expire this long after sending. */
-const LINK_MS = 24 * 60 * 60 * 1000;
+/** Links expire this long after sending (shared with the MyDMCI admin). */
+const LINK_MS = LINK_EXPIRY_MS;
+
+/** "29d 23h" / "5h 12m" until a "Nov 29, 2026 · 3:12 PM" stamp; "Expired" once past. */
+export function timeLeft(stamp: string, now = Date.now()): string {
+  const ms = new Date(stamp.replace(" · ", " ")).getTime() - now;
+  if (!Number.isFinite(ms) || ms <= 0) return "Expired";
+  const mins = Math.floor(ms / 60000);
+  const days = Math.floor(mins / 1440);
+  const hours = Math.floor((mins % 1440) / 60);
+  return days > 0 ? `${days}d ${hours}h` : `${hours}h ${mins % 60}m`;
+}
 
 /** The ID the next new invite gets, so the review popup can show its link before sending. */
 export const nextInviteId = () => `INV-2026-${String(420 + INVITES.length).padStart(5, "0")}`;

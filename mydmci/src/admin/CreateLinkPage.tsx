@@ -8,6 +8,7 @@ import QrCode from "../QrCode";
 import { inviteUrl, saveInvite } from "../invite";
 import { sendMail } from "../apply/tisData";
 import { toIsoDate } from "./dates";
+import { LINK_EXPIRY_DAYS } from "@/linkExpiry";
 import backChevron from "../assets/icons/back-chevron.svg";
 import checkCircle from "../assets/icons/check-circle-success.svg";
 import xClose from "../assets/icons/x-close.svg";
@@ -165,8 +166,8 @@ function CardHeader({ title, children }: { title: string; children?: ReactNode }
   );
 }
 
-/** Links stay open this many days after sending. */
-const LINK_DAYS = 30;
+/** Links stay open this many days after sending (shared with the seller portal). */
+const LINK_DAYS = LINK_EXPIRY_DAYS;
 const expiryFrom = (sent: Date) => {
   const d = new Date(sent);
   d.setDate(d.getDate() + LINK_DAYS);

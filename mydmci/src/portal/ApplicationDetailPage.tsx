@@ -6,7 +6,7 @@ import RequirementsTab from "./RequirementsTab";
 import ContractTab from "./ContractTab";
 import OriginalCopiesTab from "./OriginalCopiesTab";
 import { hrefFor, navigate } from "../router";
-import { ACCOUNT_LABEL, usePortalApplications } from "./portalData";
+import { ACCOUNT_LABEL, useLesseeApplications } from "./portalData";
 import chevronLeft from "../assets/icons/chevron-left-18.svg";
 
 /**
@@ -28,7 +28,7 @@ const TABS: { key: DetailTab; label: string }[] = [
 const TITLE_TYPE = { rto: "RTO", dmci: "Leasing", "non-dmci": "Leasing" } as const;
 
 export default function ApplicationDetailPage({ tisNo, tab }: { tisNo: string; tab: DetailTab }) {
-  const app = usePortalApplications().find((a) => a.tisNo === tisNo);
+  const app = useLesseeApplications().find((a) => a.tisNo === tisNo);
 
   const breadcrumb = (
     <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-sm leading-5">

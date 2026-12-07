@@ -16,6 +16,9 @@ import { LEASE_TRACK_LABEL, LEASE_TRACK_TONE, saveTurnover, useTurnovers, type T
  * Figma: DMCI-SID-Portal, "Turnover Schedule" 163988:138906.
  */
 
+/** Signed-in admin, until real sign-in is wired in. */
+const STAFF = "Olivia Rhye";
+
 type TabKey = "all" | DocsTrack;
 
 const TABS: { key: TabKey; label: string }[] = [
@@ -104,6 +107,8 @@ export default function TurnoverSchedulePage() {
               <tbody>
                 {visible.map((row) => {
                   const scheduled = row.date !== null;
+                  // PCG sets the date only after DICD releases the Docs-in clearance.
+                  const cleared = row.clearance === "Cleared";
                   return (
                     <tr key={row.tisNo} className="hover:bg-[#fafafa]">
                       <td className={`${cell} font-medium text-[#181d27]`}>{row.tisNo}</td>
@@ -126,8 +131,10 @@ export default function TurnoverSchedulePage() {
                         <button
                           type="button"
                           aria-label={`${scheduled ? "Edit turnover date for" : "Set turnover date for"} ${row.tisNo}`}
+                          disabled={!cleared}
+                          title={cleared ? undefined : "Waiting for the Docs-in clearance from DICD"}
                           onClick={() => setOpenTis(row.tisNo)}
-                          className="inline-flex h-8 cursor-pointer items-center rounded-lg border-0 bg-transparent px-3 py-2 text-xs font-medium leading-[18px] text-[#10398e] hover:bg-[#f5f8ff]"
+                          className="inline-flex h-8 cursor-pointer items-center rounded-lg border-0 bg-transparent px-3 py-2 text-xs font-medium leading-[18px] text-[#10398e] hover:bg-[#f5f8ff] disabled:cursor-not-allowed disabled:text-[#a4a7ae] disabled:hover:bg-transparent"
                         >
                           <span className="px-0.5">{scheduled ? "Edit" : "Set date"}</span>
                         </button>
@@ -166,7 +173,7 @@ export default function TurnoverSchedulePage() {
             turnover={open}
             onClose={() => setOpenTis(null)}
             onSave={(values) => {
-              saveTurnover(open.tisNo, values);
+              saveTurnover(open.tisNo, values, STAFF);
               setOpenTis(null);
             }}
           />

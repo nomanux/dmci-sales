@@ -2,7 +2,7 @@ import { useState } from "react";
 import Badge from "../admin/Badge";
 import PortalLayout from "./PortalLayout";
 import { navigate } from "../router";
-import { TYPE_LABEL, formatDate, nextAction, usePortalApplications, type PortalApplication } from "./portalData";
+import { TYPE_LABEL, formatDate, nextAction, useLesseeApplications, type PortalApplication } from "./portalData";
 import { primaryButton, secondaryButton } from "./ui";
 
 /**
@@ -20,7 +20,7 @@ function matches(app: PortalApplication, q: string) {
 }
 
 export default function ApplicationsPage() {
-  const applications = usePortalApplications();
+  const applications = useLesseeApplications();
   const [query, setQuery] = useState("");
   const rows = applications.filter((a) => matches(a, query.trim()));
 

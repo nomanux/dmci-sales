@@ -5,6 +5,7 @@ import QrCode from "../QrCode";
 import { hrefFor } from "../router";
 import { inviteUrl } from "../invite";
 import type { RtoApplicationDetails } from "./rtoData";
+import { LINK_EXPIRY_DAYS } from "@/linkExpiry";
 
 /**
  * The client's application link with its QR code, on the admin TIS details
@@ -15,8 +16,9 @@ import type { RtoApplicationDetails } from "./rtoData";
  * - Closed: the client used the link and submitted the TIS.
  */
 
-/** Links stay open this many days after sending (as in Create Link). */
-const LINK_DAYS = 30;
+/** Links stay open this many days after sending (shared with Create Link and the seller portal). */
+const LINK_DAYS = LINK_EXPIRY_DAYS;
+
 
 type LinkState = "active" | "expired" | "closed";
 

@@ -13,6 +13,8 @@ import {
   type DocsInApplication,
   type DocsTrack,
 } from "./docsInData";
+import { usePortalApplications, type PortalApplication } from "../portal/portalData";
+import { sampleApp } from "./rtoData";
 import searchLg from "../assets/icons/search-lg.svg";
 import filterLines from "../assets/icons/filter-lines.svg";
 
@@ -32,12 +34,32 @@ const TABS: { key: TabKey; label: string }[] = [
 
 const COLUMNS: { label: string; width: number; center?: boolean }[] = [
   { label: "Application", width: 130 },
-  { label: "Client", width: 270 },
-  { label: "Type", width: 270 },
-  { label: "Documents", width: 270 },
-  { label: "Status", width: 270 },
+  { label: "Client", width: 220 },
+  { label: "Type", width: 200 },
+  { label: "Documents", width: 200 },
+  { label: "Status", width: 200 },
+  { label: "Original copies", width: 260 },
   { label: "Action", width: 78, center: true },
 ];
+
+/**
+ * Original copies verified so far, for applications past contract signing.
+ * Documents status above covers only the review copies, so a row can read
+ * Sufficient while paper originals are still missing.
+ */
+function originalsProgress(app: PortalApplication | undefined) {
+  if (!app || app.account !== "developer" || !app.contract || app.originals.length === 0) return null;
+  const files = app.originals.filter((o) => o.kind === "file");
+  return { verified: files.filter((o) => o.status === "Received").length, total: files.length };
+}
+
+/** Why a row has no original copies yet, in place of a bare dash. */
+function noOriginalsReason(tisNo: string, track: DocsTrack) {
+  if (track === "non-dmci") return "Not used (enrolled)";
+  const app = sampleApp(tisNo);
+  if (app.deactivated) return "Application deactivated";
+  return app.stage === "Contract" ? "Not started" : "After contract";
+}
 
 const cell = "h-11 border-0 border-b border-solid border-[#e9eaeb] px-5 text-sm leading-5 whitespace-nowrap";
 
@@ -49,6 +71,7 @@ function matches(row: DocsInApplication, query: string) {
 
 export default function DocsInReviewPage() {
   const applications = useDocsInApplications();
+  const portal = usePortalApplications();
   const [tab, setTab] = useState<TabKey>("all");
   const [query, setQuery] = useState("");
 
@@ -123,6 +146,7 @@ export default function DocsInReviewPage() {
                 <tbody>
                   {rows.map((row) => {
                     const status = applicationStatus(row);
+                    const originals = originalsProgress(portal.find((a) => a.tisNo === row.tisNo));
                     return (
                       <tr key={row.tisNo} className="hover:bg-[#fafafa] [&:last-child>td]:border-b-0">
                         <td className={`${cell} font-medium text-[#181d27]`}>{row.tisNo}</td>
@@ -133,6 +157,15 @@ export default function DocsInReviewPage() {
                         <td className={`${cell} text-[#535862]`}>{row.documents.length} documents</td>
                         <td className={cell}>
                           <Badge tone={STATUS_TONE[status]}>{status}</Badge>
+                        </td>
+                        <td className={cell}>
+                          {originals ? (
+                            <Badge tone={originals.verified === originals.total ? "success" : "warning"}>
+                              {`${originals.verified} of ${originals.total} verified`}
+                            </Badge>
+                          ) : (
+                            <span className="text-[#a4a7ae]">{noOriginalsReason(row.tisNo, row.track)}</span>
+                          )}
                         </td>
                         <td className={`${cell} px-2 text-center`}>
                           <button

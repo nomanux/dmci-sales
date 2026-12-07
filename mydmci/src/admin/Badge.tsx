@@ -20,6 +20,7 @@ const TONE_BY_VALUE: Record<string, keyof typeof TONES> = {
   "Hold for Lease": "warning",
   "For Lease": "blue",
   Leased: "success",
+  Maintenance: "error",
   Synced: "success",
   Pending: "warning",
   Failed: "error",

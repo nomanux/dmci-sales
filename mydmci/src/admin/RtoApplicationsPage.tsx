@@ -5,7 +5,7 @@ import TablePagination from "./TablePagination";
 import Badge from "./Badge";
 import UnderlineTabs from "./UnderlineTabs";
 import { navigate } from "../router";
-import { RTO_APPLICATIONS, type RtoApplication, type Track } from "./rtoData";
+import { RTO_APPLICATIONS, stageLabel, type RtoApplication, type Track } from "./rtoData";
 import searchLg from "../assets/icons/search-lg.svg";
 import filterLines from "../assets/icons/filter-lines.svg";
 import share06 from "../assets/icons/share-06.svg";
@@ -143,7 +143,7 @@ export default function RtoApplicationsPage() {
                     <td className={`${cell} text-[#535862]`}>{row.unit}</td>
                     <td className={`${cell} text-[#535862]`}>{row.seller}</td>
                     <td className={cell}><Badge>{row.unitStatus}</Badge></td>
-                    <td className={`${cell} text-[#535862]`}>{row.stage}</td>
+                    <td className={`${cell} ${row.deactivated ? "text-[#d92d20]" : "text-[#535862]"}`}>{stageLabel(row)}</td>
                     <td className={cell}><Badge>{row.sync}</Badge></td>
                     <td className={`${cell} px-4 text-center`}>
                       <button

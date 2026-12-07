@@ -142,6 +142,12 @@ export interface PortalApplication {
   originals: Original[];
   pmo: PmoItem[];
   lease?: ActiveLease;
+  /**
+   * Another client's application, kept here only so the admin (Docs-in
+   * original copies, Lease Contracts) has more samples. The lessee portal
+   * never lists it.
+   */
+  staffSample?: boolean;
 }
 
 /** "Residential Regular Leasing" / "Residential Rent-To-Own". */
@@ -182,6 +188,54 @@ const ORIGINALS: Original[] = [
   // Soft copy uploaded; staff still need the paper checks.
   { name: "PDCs / approved ADA", kind: "file", status: "Submitted", copyUploadedAt: "2026-12-05T16:20:00" },
 ];
+
+/**
+ * Original copies part way through: the first `verified` documents checked
+ * against the paper original, the next `waiting` uploaded and waiting for
+ * staff, the rest not uploaded yet. Leasing accounts skip the RTO-only rows.
+ */
+function originalsInProgress(track: Track, verified: number, waiting: number, depositsPaid: boolean): Original[] {
+  let file = 0;
+  return ORIGINALS.filter((o) => track === "rto" || !o.rtoOnly).map((o) => {
+    if (o.kind === "pay") return { ...o, status: depositsPaid ? "Received" : "Not Received", copyUploadedAt: undefined };
+    file += 1;
+    if (file <= verified) return { ...o, ...RECEIVED };
+    if (file <= verified + waiting) return { ...o, status: "Submitted", copyUploadedAt: "2026-12-04T11:05:00", hardCopy: undefined };
+    return { ...o, status: "Not Received", copyUploadedAt: undefined, hardCopy: undefined };
+  });
+}
+
+/** A contract for the staff-only samples; the number and status match Lease Contracts. */
+function sampleContract(contractNo: string, unit: string, rent: number, status: ContractStatus): Contract {
+  return { contractNo, unit, advanceRental: rent, status, monthlyRent: rent, termMonths: 12, securityDeposit: rent * 2, leaseStart: "2026-12-01" };
+}
+
+/** Staff-only samples (other clients) at the contract stage, for the admin lists. */
+function staffSample(
+  tisNo: string,
+  track: Track,
+  project: string,
+  unit: string,
+  contract: Contract,
+  originals: Original[],
+): PortalApplication {
+  return {
+    tisNo,
+    track,
+    account: "developer",
+    project,
+    unit,
+    submitted: "2026-09-20",
+    stage: "Contract and deposits",
+    step: contract.status === "Signed" ? 7 : 6,
+    requirements: DEVELOPER_REQUIREMENTS.map((r) => ({ ...r, status: "Sufficient", remarks: "" })),
+    contract,
+    bills: [],
+    originals,
+    pmo: PMO,
+    staffSample: true,
+  };
+}
 
 const PMO: PmoItem[] = [
   { code: "PMO", title: "House rules conformed", done: false },
@@ -288,6 +342,17 @@ let applications: PortalApplication[] = [
   },
 ];
 
+applications = [
+  ...applications,
+  // Released, not signed yet: only the first documents are in.
+  staffSample("TIS-0008", "rto", "Alder Residences", "Unit 0901", sampleContract("LC-0002", "Unit 0901", 28000, "Released"), originalsInProgress("rto", 2, 1, false)),
+  // Signed; originals still coming in, so the Docs-in clearance is open.
+  staffSample("TIS-0012", "dmci", "Kai Garden Residences", "Unit 1408", sampleContract("LC-0004", "Unit 1408", 30000, "Signed"), originalsInProgress("dmci", 5, 1, true)),
+  staffSample("TIS-0020", "rto", "Allegra Garden Place", "Unit 0720", sampleContract("LC-0008", "Unit 0720", 26000, "Signed"), originalsInProgress("rto", 8, 2, true)),
+  // Every original verified: cleared for turnover.
+  staffSample("TIS-0022", "rto", "Andea", "Unit 0508", sampleContract("LC-0010", "Unit 0508", 24000, "Signed"), originalsInProgress("rto", 10, 0, true)),
+];
+
 const listeners = new Set<() => void>();
 
 function subscribe(listener: () => void) {
@@ -300,8 +365,19 @@ function update(tisNo: string, change: (app: PortalApplication) => PortalApplica
   listeners.forEach((l) => l());
 }
 
+/** Every application in the store, staff samples included (admin pages). */
 export function usePortalApplications() {
   return useSyncExternalStore(subscribe, () => applications);
+}
+
+const lesseeOnly = (list: PortalApplication[]) => list.filter((a) => !a.staffSample);
+let lesseeCache: { from: PortalApplication[]; list: PortalApplication[] } | null = null;
+
+/** The signed-in lessee's own applications (portal pages). */
+export function useLesseeApplications() {
+  const all = usePortalApplications();
+  if (lesseeCache?.from !== all) lesseeCache = { from: all, list: lesseeOnly(all) };
+  return lesseeCache.list;
 }
 
 /** The first thing the lessee has to do, or null when nothing is waiting on them. */
@@ -324,6 +400,27 @@ export function signContract(tisNo: string, signature: ContractSignature) {
   update(tisNo, (a) =>
     a.contract?.status === "Released" ? { ...a, contract: { ...a.contract, status: "Signed", signature } } : a,
   );
+}
+
+/** Admin released the contract (Lease Contracts): the lessee can now sign it. */
+export function releasePortalContract(tisNo: string, contractNo: string) {
+  update(tisNo, (a) =>
+    a.contract?.contractNo === contractNo && a.contract.status === "Draft" ? { ...a, contract: { ...a.contract, status: "Released" } } : a,
+  );
+}
+
+/**
+ * Treasury confirms (or rejects) a deposit the lessee paid online. Only a
+ * payment the lessee started (Payment pending) can be confirmed; rejecting it
+ * sends the row back to Not paid so the lessee can pay again.
+ */
+export function confirmDeposit(tisNo: string, name: string, confirmed: boolean) {
+  update(tisNo, (a) => ({
+    ...a,
+    originals: a.originals.map((o) =>
+      o.name === name && o.kind === "pay" && o.status === "Submitted" ? { ...o, status: confirmed ? "Received" : "Not Received" } : o,
+    ),
+  }));
 }
 
 /** Names match when they differ only in case or spacing. */

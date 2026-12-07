@@ -6,6 +6,8 @@
  * nothing has been generated yet, the Figma sample invite is used.
  */
 
+import { LINK_EXPIRY_DAYS } from "@/linkExpiry";
+
 export type InviteType = "rto" | "lease-dmci" | "lease-non-dmci";
 
 export interface Invite {
@@ -73,7 +75,7 @@ export const SAMPLE_INVITE: Invite = {
   leaseTerm: "12 months",
   leaseRate: 25000,
   sentOn: isoInDays(0),
-  expires: isoInDays(30),
+  expires: isoInDays(LINK_EXPIRY_DAYS),
 };
 
 const KEY = "mydmci.latestInvite";

@@ -3,6 +3,7 @@ import Button from "@/Button";
 import Badge from "./Badge";
 import SideDrawer from "./SideDrawer";
 import { LEASE_TRACK_LABEL, LEASE_TRACK_TONE, type Turnover } from "./leaseData";
+import { formatDate } from "./dates";
 import calendarIcon from "../assets/icons/calendar-20.svg";
 import clockIcon from "../assets/icons/clock-rewind-20.svg";
 import checkboxCheck from "../assets/icons/checkbox-check.svg";
@@ -153,6 +154,25 @@ export default function TurnoverDrawer({
           </span>
         </label>
       </section>
+
+      {turnover.history.length > 0 && (
+        <section className="flex flex-col gap-3">
+          <h3 className="m-0 text-sm font-semibold leading-5 text-[#181d27]">Previous dates</h3>
+          <ul className="m-0 flex list-none flex-col gap-2 p-0">
+            {turnover.history.map((h) => (
+              <li key={`${h.changedOn}-${h.date}-${h.time}`} className="flex flex-wrap items-center gap-x-2 text-sm leading-5 text-[#535862]">
+                <span className="font-medium text-[#414651] line-through">
+                  {formatDate(h.date)}
+                  {h.time ? ` · ${h.time}` : ""}
+                </span>
+                <span>
+                  changed by {h.changedBy} on {formatDate(h.changedOn)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </SideDrawer>
   );
 }

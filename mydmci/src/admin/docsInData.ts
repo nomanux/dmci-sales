@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 import type { BadgeTone } from "./Badge";
+import { appsFrom } from "./rtoData";
 
 /**
  * Sample Docs-in Review data until the API is wired in. Reviews saved in the
@@ -63,32 +64,25 @@ function slug(name: string) {
   return name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 }
 
-/** [TIS no., client, track, one letter per document: S sufficient, D deficient, U submitted] */
-const ROWS: [string, string, DocsTrack, string][] = [
-  ["TIS-0003", "Peter Cruz", "rto", "SDSU"],
-  // Same application as the client portal sample at the contract stage.
-  ["TIS-0005", "John Doe", "rto", "SSSSS"],
-  ["TIS-0006", "Dan Ong", "dmci", "SDS"],
-  ["TIS-0007", "Eva Lim", "non-dmci", "SSUSS"],
-  ["TIS-0008", "Gil Yap", "rto", "DSSU"],
-  ["TIS-0009", "Sara Kim", "dmci", "SUSSU"],
-  ["TIS-0010", "Liam Nguyen", "non-dmci", "SD"],
-  ["TIS-0011", "Olivia Chen", "rto", "SSS"],
-  ["TIS-0012", "Raj Patel", "dmci", "SSSS"],
-  ["TIS-0013", "Nina Rao", "non-dmci", "UU"],
-  ["TIS-0014", "Tariq Ali", "rto", "SSDSU"],
-  ["TIS-0015", "Sophie Zhang", "non-dmci", "SSSS"],
-  ["TIS-0016", "Mohammed Khan", "non-dmci", "SSS"],
-  ["TIS-0017", "Ava Brown", "rto", "SU"],
-  ["TIS-0018", "Maya Thompson", "dmci", "SDSS"],
-  ["TIS-0019", "Lucas White", "non-dmci", "SSSSS"],
-];
+/**
+ * Documents still under review, one letter per document: S sufficient,
+ * D deficient, U submitted. Applications past Docs-in have every document
+ * Sufficient (RTO: 5 documents, leasing: 4). TIS-0003 matches the client
+ * portal sample: Valid IDs Deficient, payment proof waiting.
+ */
+const IN_REVIEW: Record<string, string> = {
+  "TIS-0003": "SDSU",
+  "TIS-0009": "SUSSU",
+  "TIS-0013": "UU",
+  "TIS-0017": "SU",
+};
 
-let applications: DocsInApplication[] = ROWS.map(([tisNo, client, track, codes]) => ({
+/** Client, type and unit come from the shared application list. */
+let applications: DocsInApplication[] = appsFrom("Docs-in").map(({ tisNo, client, track }) => ({
   tisNo,
   client,
   track,
-  documents: codes.split("").map((code, i) => {
+  documents: (IN_REVIEW[tisNo] ?? "S".repeat(track === "rto" ? 5 : 4)).split("").map((code, i) => {
     const name = DOC_NAMES[i];
     const status = STATUS_CODE[code];
     const version = status === "Deficient" ? "v2" : "v1";

@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 import type { DocsTrack } from "./docsInData";
 import { addDays, toIsoDate } from "./dates";
+import { appsFrom } from "./rtoData";
 
 /**
  * Sample Credit Review data until the API is wired in. Results recorded in
@@ -29,23 +30,15 @@ export { formatDate } from "./dates";
 
 const FAILED_REMARKS = "Income could not be verified with the employer.";
 
-const ROWS: [string, string, DocsTrack, string, CiResult][] = [
-  ["TIS-0003", "Peter Cruz", "rto", "2026-10-20", "Pending"],
-  ["TIS-0006", "Dan Ong", "dmci", "2026-10-18", "Failed"],
-  ["TIS-0007", "Eva Lim", "non-dmci", "2026-10-15", "Passed"],
-  ["TIS-0008", "Gil Yap", "rto", "2026-10-14", "Passed"],
-  ["TIS-0009", "Sara Kim", "dmci", "2026-10-12", "Pending"],
-  ["TIS-0010", "Liam Nguyen", "non-dmci", "2026-10-10", "Failed"],
-  ["TIS-0011", "Olivia Chen", "rto", "2026-10-08", "Passed"],
-  ["TIS-0012", "Raj Patel", "dmci", "2026-10-06", "Passed"],
-  ["TIS-0013", "Nina Rao", "non-dmci", "2026-10-04", "Pending"],
-  ["TIS-0014", "Tariq Ali", "rto", "2026-10-02", "Failed"],
-  ["TIS-0015", "Sophie Zhang", "non-dmci", "2026-09-30", "Passed"],
-  ["TIS-0016", "Mohammed Khan", "non-dmci", "2026-09-28", "Passed"],
-  ["TIS-0017", "Ava Brown", "rto", "2026-09-25", "Pending"],
-  ["TIS-0018", "Maya Thompson", "dmci", "2026-09-23", "Failed"],
-  ["TIS-0019", "Lucas White", "non-dmci", "2026-09-20", "Passed"],
-];
+/**
+ * Every application that reached Credit, from the shared list: still at
+ * Credit = Pending, moved on to Contract = Passed, deactivated = Failed.
+ */
+const ROWS = appsFrom("Credit").map((app) => {
+  const result: CiResult = app.deactivated ? "Failed" : app.stage === "Contract" ? "Passed" : "Pending";
+  const requested = addDays("2026-09-10", Number(app.tisNo.slice(4)) * 2);
+  return [app.tisNo, app.client, app.track, requested, result] as const;
+});
 
 let applications: CreditApplication[] = ROWS.map(([tisNo, client, track, requested, result]) => {
   const decided = result !== "Pending";

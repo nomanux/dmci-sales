@@ -3,7 +3,14 @@ import { AnimatePresence } from "motion/react";
 import Badge, { type BadgeTone } from "./Badge";
 import { PreviewDialog } from "./DocumentsTab";
 import { samplePreview } from "../portal/sampleDocs";
-import { formatDateTime, originalLabel, setHardCopyReceived, usePortalApplications, type Original } from "../portal/portalData";
+import {
+  confirmDeposit,
+  formatDateTime,
+  originalLabel,
+  setHardCopyReceived,
+  usePortalApplications,
+  type Original,
+} from "../portal/portalData";
 import eye from "../assets/icons/eye.svg";
 
 /**
@@ -154,15 +161,37 @@ export default function OriginalCopiesReview({ tisNo }: { tisNo: string }) {
       </div>
 
       {deposits.length > 0 && (
-        <p className="m-0 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm leading-5 text-[#535862]">
-          <span className="font-medium text-[#414651]">Deposits (paid online, no paper copy):</span>
-          {deposits.map((d) => (
-            <span key={d.name} className="inline-flex items-center gap-1.5">
-              {d.name}
-              <Badge tone={d.status === "Received" ? "success" : d.status === "Submitted" ? "info" : "gray"}>{originalLabel(d)}</Badge>
-            </span>
-          ))}
-        </p>
+        <div className="flex flex-col gap-2">
+          <p className="m-0 text-sm font-medium leading-5 text-[#414651]">
+            Deposits <span className="font-normal text-[#535862]">(paid online, no paper copy). Confirm once Treasury sees the payment.</span>
+          </p>
+          <ul className="m-0 flex list-none flex-col gap-2 p-0">
+            {deposits.map((d) => (
+              <li key={d.name} className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm leading-5 text-[#535862]">
+                <span className="min-w-[200px] text-[#181d27]">{d.name}</span>
+                <Badge tone={d.status === "Received" ? "success" : d.status === "Submitted" ? "info" : "gray"}>{originalLabel(d)}</Badge>
+                {d.status === "Submitted" && (
+                  <span className="inline-flex gap-1">
+                    <button
+                      type="button"
+                      onClick={() => confirmDeposit(app.tisNo, d.name, true)}
+                      className="inline-flex h-8 cursor-pointer items-center rounded-lg border-0 bg-transparent px-3 text-xs font-medium leading-[18px] text-[#10398e] hover:bg-[#f5f8ff]"
+                    >
+                      Confirm payment<span className="sr-only"> for {d.name}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => confirmDeposit(app.tisNo, d.name, false)}
+                      className="inline-flex h-8 cursor-pointer items-center rounded-lg border-0 bg-transparent px-3 text-xs font-medium leading-[18px] text-[#b42318] hover:bg-[#fef3f2]"
+                    >
+                      Not received<span className="sr-only"> for {d.name}</span>
+                    </button>
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
 
       <AnimatePresence>

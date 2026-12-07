@@ -55,10 +55,10 @@ const PAY_FILTERS: { key: PayFilter; label: string }[] = [
   { key: "RA pending", label: "RA pending" },
   { key: "For verification", label: "For verification" },
   { key: "Paid", label: "Paid" },
+  { key: "Rejected", label: "Rejected" },
 ];
 
 const AMOUNTS = [25000, 30000, 28000, 22000, 26000, 24000, 32000];
-const PROJECTS = ["Prisma Residences", "Kai Garden Residences", "Allegra Garden Place", "Alder Residences", "Satori Residences"];
 const CARDS = ["Mastercard •••• 1907", "Visa •••• 4421", "GCash •••• 7782"];
 const BANKS = ["BPI Fund Transfer", "BDO Bank Deposit", "UnionBank Transfer"];
 const PAID_DATES = ["Nov 4, 2026", "Nov 2, 2026", "Oct 30, 2026", "Oct 27, 2026", "Oct 22, 2026"];
@@ -74,7 +74,7 @@ function buildRows(apps: RtoApplication[]): OpsRow[] {
       client: app.client,
       track: app.track,
       unit: app.unit,
-      project: PROJECTS[i % PROJECTS.length],
+      project: app.project,
       ra: status === "RA pending" ? "Pending" : "Signed",
       amount: `PHP ${AMOUNTS[i % AMOUNTS.length].toLocaleString("en-US")}`,
       method,

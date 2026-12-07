@@ -6,7 +6,7 @@ import { useNavigation } from "./NavigationContext";
 import InviteSidebar from "./InviteSidebar";
 import InviteLinkCard from "./InviteLinkCard";
 import StageTimeline, { type TimelineStep } from "./StageTimeline";
-import { INVITES, INVITE_STATUS_STYLES, TYPE_PARTS, inviteLink, saveInvite, type Invite } from "./invitesData";
+import { INVITES, INVITE_STATUS_STYLES, TYPE_PARTS, inviteLink, saveInvite, timeLeft, type Invite } from "./invitesData";
 
 /**
  * InviteDetails — one invite from RTO & Leasing › Client Invites: what has
@@ -26,7 +26,8 @@ const HEADER_BADGE: Record<Invite["status"], string> = {
 
 /** The expiry card's label and big value per status (only an active link is counting down). */
 const EXPIRY: Record<Invite["status"], [string, string]> = {
-  Active: ["Link expires in", "23h 23m"],
+  // The Active countdown is worked out from the invite's expiry (timeLeft).
+  Active: ["Link expires in", ""],
   "TIS Submitted": ["Link closed", "TIS received"],
   Expired: ["Link expired", "Resend needed"],
   "Unit Taken": ["Link closed", "Unit taken"],
@@ -153,7 +154,7 @@ export default function InviteDetails() {
                   <StageTimeline steps={linkSteps(invite, () => invite.tisNo && navigate({ screen: "tis-details", itemId: invite.tisNo }))} />
                   <div className="w-full shrink-0 rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 md:w-[230px]">
                     <p className="text-sm text-gray-700">{EXPIRY[invite.status][0]}</p>
-                    <p className="my-1 text-2xl font-bold text-primary-700">{EXPIRY[invite.status][1]}</p>
+                    <p className="my-1 text-2xl font-bold text-primary-700">{invite.status === "Active" ? timeLeft(invite.expires) : EXPIRY[invite.status][1]}</p>
                     <div className="h-1.5 overflow-hidden rounded-full bg-gray-200">
                       <div className="h-full rounded-full bg-primary-600" style={{ width: invite.status === "Active" ? "3%" : "100%" }} />
                     </div>
