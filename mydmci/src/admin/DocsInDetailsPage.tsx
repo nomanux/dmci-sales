@@ -3,6 +3,7 @@ import { AnimatePresence } from "motion/react";
 import AdminLayout from "./AdminLayout";
 import Badge from "./Badge";
 import DocsInReviewDrawer from "./DocsInReviewDrawer";
+import OriginalCopiesReview from "./OriginalCopiesReview";
 import { STATUS_TONE, saveFindings, useDocsInApplications } from "./docsInData";
 import { navigate } from "../router";
 import backChevron from "../assets/icons/back-chevron.svg";
@@ -114,6 +115,8 @@ export default function DocsInDetailsPage({ tisNo }: { tisNo: string }) {
         <div className="rounded-[10px] border border-solid border-[#abefc6] bg-[#ecfdf3] px-4 py-3.5 text-sm leading-5 text-[#067647]">
           When all documents are sufficient: documents are attached in D365 and the customer is updated from Non-Client.
         </div>
+
+        <OriginalCopiesReview tisNo={app.tisNo} />
       </div>
 
       <AnimatePresence>

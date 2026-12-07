@@ -332,7 +332,8 @@ export default function CreateInvitePage() {
           {/* Editing: no sidebar, the form takes the full width. */}
           <div className="grid grid-cols-1 items-start gap-5">
             {/* Form */}
-            <section className="card overflow-hidden">
+            {/* No overflow-hidden: it clipped the dropdown lists of the bottom row. */}
+            <section className="card">
               <h2 className="border-b border-gray-200 px-5 py-3 text-base font-semibold text-gray-900">Invitation Details</h2>
               <div className="flex flex-col gap-4 px-5 py-4">
                 <fieldset className="m-0 flex flex-col gap-1.5 border-0 p-0">

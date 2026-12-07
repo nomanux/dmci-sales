@@ -42,6 +42,11 @@ export function PreviewDialog({
   preview?: string;
   onClose: () => void;
 }) {
+  // Zoom for document previews: 100% fits the width of the dialog.
+  const [zoom, setZoom] = useState(100);
+  const ZOOMS = [100, 150, 200];
+  const zi = ZOOMS.indexOf(zoom);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     document.addEventListener("keydown", onKey);
@@ -64,7 +69,7 @@ export function PreviewDialog({
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.97, y: 6 }}
         transition={{ type: "spring", stiffness: 420, damping: 32, mass: 0.8 }}
-        className="flex w-full max-w-lg flex-col gap-4 rounded-xl bg-white p-5 shadow-[0_20px_24px_-4px_rgba(10,13,18,0.08),0_8px_8px_-4px_rgba(10,13,18,0.03)]"
+        className={`flex max-h-[calc(100vh-32px)] w-full flex-col gap-4 rounded-xl bg-white p-5 ${preview ? "max-w-4xl" : "max-w-lg"} shadow-[0_20px_24px_-4px_rgba(10,13,18,0.08),0_8px_8px_-4px_rgba(10,13,18,0.03)]`}
       >
         <div className="flex items-start justify-between gap-3">
           <div className="flex flex-col gap-1">
@@ -74,14 +79,29 @@ export function PreviewDialog({
             {meta && <div className="flex items-center gap-2 text-sm leading-5 text-[#535862]">{meta}</div>}
           </div>
         </div>
+        {preview ? (
+          <div className="min-h-48 flex-1 overflow-auto rounded-lg border border-solid border-[#e9eaeb] bg-[#f5f5f5] p-4">
+            <img src={preview} alt={title} className="mx-auto block h-auto max-w-none" style={{ width: `${zoom}%` }} />
+          </div>
+        ) : (
         <div className="flex min-h-48 items-center justify-center rounded-lg border border-solid border-[#e9eaeb] bg-[#fafafa] p-4">
-          {preview ? (
-            <img src={preview} alt={title} className="block max-h-72 w-full object-contain" />
-          ) : (
+          {(
             <p className="m-0 text-center text-sm leading-5 text-[#717680]">No file preview in this prototype yet.</p>
           )}
         </div>
-        <div className="flex justify-end">
+        )}
+        <div className={`flex items-center gap-2 ${preview ? "justify-between" : "justify-end"}`}>
+          {preview && (
+            <div className="flex items-center gap-2" role="group" aria-label="Zoom">
+              <Button variant="secondary" size="sm" className="h-9 w-9" aria-label="Zoom out" disabled={zi <= 0} onClick={() => setZoom(ZOOMS[zi - 1])}>
+                −
+              </Button>
+              <span className="w-12 text-center text-sm font-medium leading-5 text-[#414651]" aria-live="polite">{zoom}%</span>
+              <Button variant="secondary" size="sm" className="h-9 w-9" aria-label="Zoom in" disabled={zi >= ZOOMS.length - 1} onClick={() => setZoom(ZOOMS[zi + 1])}>
+                +
+              </Button>
+            </div>
+          )}
           <Button variant="secondary" size="sm" className="h-9" onClick={onClose} autoFocus>
             Close
           </Button>

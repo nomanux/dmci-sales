@@ -66,6 +66,8 @@ function slug(name: string) {
 /** [TIS no., client, track, one letter per document: S sufficient, D deficient, U submitted] */
 const ROWS: [string, string, DocsTrack, string][] = [
   ["TIS-0003", "Peter Cruz", "rto", "SDSU"],
+  // Same application as the client portal sample at the contract stage.
+  ["TIS-0005", "John Doe", "rto", "SSSSS"],
   ["TIS-0006", "Dan Ong", "dmci", "SDS"],
   ["TIS-0007", "Eva Lim", "non-dmci", "SSUSS"],
   ["TIS-0008", "Gil Yap", "rto", "DSSU"],

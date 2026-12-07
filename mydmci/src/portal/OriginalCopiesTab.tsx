@@ -2,7 +2,8 @@ import { useState } from "react";
 import { AnimatePresence } from "motion/react";
 import Badge, { type BadgeTone } from "../admin/Badge";
 import { PreviewDialog } from "../admin/DocumentsTab";
-import { submitOriginal, type Original, type OriginalStatus, type PmoItem, type PortalApplication } from "./portalData";
+import { samplePreview } from "./sampleDocs";
+import { formatDate, originalLabel, submitOriginal, type Original, type PmoItem, type PortalApplication } from "./portalData";
 import { Alert, BrandCard, UploadButton, primaryButton, secondaryButton } from "./ui";
 
 /**
@@ -11,11 +12,22 @@ import { Alert, BrandCard, UploadButton, primaryButton, secondaryButton } from "
  * Figma: DMCI-SID-Portal, "Lessee flow v2_Application detail_Original copies" 164057:183148.
  */
 
-const STATUS_TONE: Record<OriginalStatus, BadgeTone> = {
-  Received: "success",
-  "Not Received": "gray",
-  Submitted: "info",
+const LABEL_TONE: Record<string, BadgeTone> = {
+  Verified: "success",
+  Paid: "success",
+  "Copy uploaded": "info",
+  "Payment pending": "info",
+  "Not submitted": "gray",
+  "Not paid": "gray",
 };
+
+/** One line under the document name: what happens next with the hard copy. */
+function hardCopyNote(o: Original) {
+  if (o.kind !== "file") return null;
+  if (o.status === "Submitted") return { text: "Bring the original to the DMCI office", tone: "text-[#b54708]" };
+  if (o.status === "Received" && o.hardCopy) return { text: `Original received ${formatDate(o.hardCopy.receivedAt.slice(0, 10))}`, tone: "text-[#067647]" };
+  return null;
+}
 
 /** Ring showing how many PMO items are done (Figma "Group 7"). */
 function ProgressRing({ done, total }: { done: number; total: number }) {
@@ -108,8 +120,9 @@ export default function OriginalCopiesTab({ app }: { app: PortalApplication }) {
 
   return (
     <div className="flex flex-col gap-5 p-6">
-      <Alert tone="brand" title="Bring the originals in person">
-        You uploaded copies earlier. DMCI now needs the paper originals. Staff mark each one as received.
+      <Alert tone="brand" title="Upload a copy, then bring the original">
+        Upload a photo or scan of each document here. Then hand in the paper original at the DMCI office. A document is
+        verified once our staff receive the original.
       </Alert>
 
       <div className="flex flex-col items-start gap-5 xl:flex-row">
@@ -140,9 +153,12 @@ export default function OriginalCopiesTab({ app }: { app: PortalApplication }) {
                           </span>
                         )}
                       </span>
+                      {hardCopyNote(o) && (
+                        <span className={`block text-xs font-normal leading-[18px] ${hardCopyNote(o)!.tone}`}>{hardCopyNote(o)!.text}</span>
+                      )}
                     </td>
                     <td className={`${td} pr-0`}>
-                      <Badge tone={STATUS_TONE[o.status]}>{o.status}</Badge>
+                      <Badge tone={LABEL_TONE[originalLabel(o)]}>{originalLabel(o)}</Badge>
                     </td>
                     <td className={`${td} pl-0 text-right`}>
                       {o.status !== "Not Received" ? (
@@ -183,7 +199,8 @@ export default function OriginalCopiesTab({ app }: { app: PortalApplication }) {
           <PreviewDialog
             key={viewing.name}
             title={viewing.name}
-            meta={<Badge tone={STATUS_TONE[viewing.status]}>{viewing.status}</Badge>}
+            preview={samplePreview(viewing.name, app)}
+            meta={<Badge tone={LABEL_TONE[originalLabel(viewing)]}>{originalLabel(viewing)}</Badge>}
             onClose={() => setViewing(null)}
           />
         )}

@@ -32,10 +32,6 @@ import LotteryRegistrationList from "./LotteryRegistrationList";
 import LotteryUnitPicker from "./LotteryUnitPicker";
 import ComputationSheet from "./ComputationSheet";
 import ReservationPayment from "./ReservationPayment";
-import RAForm from "./RAForm";
-import CaptureSelfieTrack from "./CaptureSelfieTrack";
-import RAFormV2 from "./RAFormV2";
-import RAFormV3 from "./RAFormV3";
 import RAFormV4 from "./RAFormV4";
 import NoResults from "./NoResults";
 
@@ -110,14 +106,6 @@ function Screens() {
       return <ComputationSheet />;
     case "payment-method":
       return <ReservationPayment />;
-    case "ra-form":
-      return <RAForm />;
-    case "capture-selfie-track":
-      return <CaptureSelfieTrack />;
-    case "ra-form-v2":
-      return <RAFormV2 />;
-    case "ra-form-v3":
-      return <RAFormV3 />;
     case "ra-form-v4":
       return <RAFormV4 />;
     case "no-results":
@@ -133,16 +121,8 @@ export default function App() {
     if (typeof window !== "undefined") {
       const path = window.location.pathname;
       const step = new URLSearchParams(window.location.search).get("step") ?? "buyer-property";
-      if (path === "/ra-form" || path === "/ra-form1" || path === "/capture-selfie-track") {
-        return { screen: "capture-selfie-track" as const, step };
-      }
-      if (path === "/ra-form2") {
-        return { screen: "ra-form-v2" as const, step };
-      }
-      if (path === "/ra-form3") {
-        return { screen: "ra-form-v3" as const, step };
-      }
-      if (path === "/ra-form4") {
+      // Only RA form v4 is kept; the old v1-v3 addresses open it too.
+      if (["/ra-form", "/ra-form1", "/ra-form2", "/ra-form3", "/ra-form4", "/capture-selfie-track"].includes(path)) {
         return { screen: "ra-form-v4" as const, step };
       }
     }

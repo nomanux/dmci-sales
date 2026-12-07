@@ -1017,7 +1017,7 @@ export default function RAFormV4({
               to the viewport. Step 2 scrolls the page instead: its wrapper must
               grow with it, or main's footer padding lands mid-content and the
               last fields slide under the fixed footer. */}
-          <div className={`w-full flex flex-col ${currentStep === BUYER_DETAILS_STEP ? "" : "md:h-full"}`}>
+          <div className={`w-full flex flex-col ${currentStep === BUYER_DETAILS_STEP || currentStep === REVIEW_STEP ? "" : "md:h-full"}`}>
           {/* The two form steps stay mounted (only hidden) so what the buyer typed
               is still there after visiting another step and coming back. */}
           <div className={currentStep === BUYER_PROPERTY_STEP ? "contents" : "hidden"}>
