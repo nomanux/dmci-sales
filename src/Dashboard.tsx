@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from "react";
 import Layout from "./Layout";
+import DashboardSwitch from "./DashboardSwitch";
 import { CURRENT_USER } from "./currentUser";
 import {
   AlertCircleIcon,
@@ -322,7 +323,10 @@ export default function Dashboard() {
     <Layout active="dashboard" breadcrumb={["Dashboard"]}>
       <ProfileNoticeBanner />
       <div className="flex w-full flex-col gap-4 px-4 py-4 sm:gap-5 sm:px-5 sm:py-5">
-        <h1 className="text-lg font-semibold text-gray-900 sm:text-xl">Welcome back, {CURRENT_USER.name}</h1>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h1 className="text-lg font-semibold text-gray-900 sm:text-xl">Welcome back, {CURRENT_USER.name}</h1>
+          <DashboardSwitch current="dashboard" />
+        </div>
 
         {/* Unit Holding Overview */}
         <section className="card flex w-full flex-col gap-5 rounded-lg p-4 sm:rounded-xl sm:p-6">

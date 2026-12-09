@@ -15,6 +15,7 @@ export type Screen =
   | "profile"
   | "change-password"
   | "dashboard"
+  | "dashboard2"
   | "properties"
   | "project-details"
   | "tower"
@@ -74,6 +75,8 @@ const SCREEN_PATHS: Record<Screen, string> = {
   profile: "/profile",
   "change-password": "/profile/change-password",
   dashboard: "/dashboard",
+  // New dashboard design (Dashboard2.tsx); switch on both dashboards.
+  dashboard2: "/dashboard2",
   properties: "/properties",
   "project-details": "/properties/details",
   tower: "/properties/tower",

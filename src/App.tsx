@@ -4,6 +4,7 @@ import Login0 from "./Login0";
 import ProfilePage from "./ProfilePage";
 import ChangePasswordPage from "./ChangePasswordPage";
 import Dashboard from "./Dashboard";
+import Dashboard2 from "./Dashboard2";
 import PropertiesListView from "./PropertiesListView";
 import ProjectDetails from "./ProjectDetails";
 import TowerList from "./TowerList";
@@ -52,6 +53,8 @@ function Screens() {
       return <ChangePasswordPage />;
     case "dashboard":
       return <Dashboard />;
+    case "dashboard2":
+      return <Dashboard2 />;
     case "properties":
       return <PropertiesListView />;
     case "project-details":
