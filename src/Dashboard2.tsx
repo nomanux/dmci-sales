@@ -1,13 +1,12 @@
 import { useState } from "react";
 import Layout from "./Layout";
+import { AnimatedBuildingIcon, AnimatedCarIcon } from "./AnimatedHoldIcons";
 import DashboardSwitch from "./DashboardSwitch";
 import { useNavigation, type Screen } from "./NavigationContext";
 import { CURRENT_USER } from "./currentUser";
 import {
   ArrowRightIcon,
   BanknoteIcon,
-  BuildingIcon,
-  CarIcon,
   InfoIcon,
   type IconProps,
 } from "./icons";
@@ -57,7 +56,7 @@ function BentoStat({
   primary = false,
   className = "",
 }: {
-  icon: (props: IconProps) => React.JSX.Element;
+  icon: (props: IconProps & { active?: boolean }) => React.JSX.Element;
   label: string;
   value: number;
   note: string;
@@ -65,10 +64,13 @@ function BentoStat({
   className?: string;
 }) {
   const { navigate } = useNavigation();
+  const [hover, setHover] = useState(false);
   return (
     <button
       type="button"
       onClick={() => navigate({ screen: "unit-holding" })}
+      onPointerEnter={() => setHover(true)}
+      onPointerLeave={() => setHover(false)}
       className={`group relative flex cursor-pointer flex-col overflow-hidden rounded-2xl text-left transition-colors ${
         primary
           ? "justify-center gap-3 bg-gradient-to-br from-primary-600 to-primary-500 p-4 text-white hover:from-primary-600 hover:to-primary-600"
@@ -111,7 +113,7 @@ function BentoStat({
             primary ? "h-9 w-9 bg-white/15 text-white ring-1 ring-white/25" : "h-8 w-8 bg-[#eef4ff] text-primary-500"
           }`}
         >
-          <Icon className={primary ? "h-5 w-5" : "h-4 w-4"} />
+          <Icon className={primary ? "h-5 w-5" : "h-4 w-4"} active={hover} />
         </span>
         <span className={`min-w-0 flex-1 font-semibold ${primary ? "text-base text-white" : "text-base text-gray-800"}`}>{label}</span>
         <span
@@ -257,8 +259,8 @@ export default function Dashboard2() {
           {/* Bento: units and parking (small tiles) beside one hold status card. */}
           <section className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,30fr)_minmax(0,70fr)]">
             <div className="grid grid-cols-2 gap-3 lg:grid-cols-1 lg:grid-rows-[1.25fr_1fr]">
-              <BentoStat primary icon={BuildingIcon} label="Units on Hold" value={HELD_UNITS} note="Total units currently on hold" />
-              <BentoStat icon={CarIcon} label="Parking Slots on Hold" value={HELD_PARKING} note="Total parking slots currently on hold" />
+              <BentoStat primary icon={AnimatedBuildingIcon} label="Units on Hold" value={HELD_UNITS} note="Total units currently on hold" />
+              <BentoStat icon={AnimatedCarIcon} label="Parking Slots on Hold" value={HELD_PARKING} note="Total parking slots currently on hold" />
             </div>
 
             {/* One card for the seller's hold status: tiles by status and the bars. */}
