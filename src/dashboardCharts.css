@@ -1,0 +1,19 @@
+/* DMCI theme for Liniqo Charts on the seller dashboard (Dashboard.tsx).
+   Series order: Active, Expired, Closed, Cancelled. */
+.dmci-ch .ch {
+  --font: inherit;
+  --c1: #07389d; --c2: #9ca3af; --c3: #6293f8; --c4: #041e53;
+  --on1: #ffffff; --on2: #111827; --on3: #111827; --on4: #ffffff;
+  --ink: #111827; --ink2: #374151; --muted: #4b5563; --accent: #07389d;
+}
+/* Fixed chart height so the dashboard fits one screen; the drawing stays centred. */
+.dmci-ch .ch svg { height: var(--chart-h, 200px); }
+.dmci-ch .ch text { font-size: 11px; }
+/* The card already shows the status legend. */
+.dmci-ch.no-lg .ch .lg { display: none; }
+/* Round charts: Liniqo draws them in a 320-wide frame with blank sides;
+   widen the drawing past its box so the ring fills it. */
+.dmci-ch.round-fill .ch svg { width: 160%; max-width: none; height: auto; margin-left: -30%; }
+/* Small progress ring: keep only the ring and its big number. */
+.dmci-ch.mini .ch text:not(.big) { display: none; }
+.dmci-ch.mini .ch text.big { font-size: 40px; }
