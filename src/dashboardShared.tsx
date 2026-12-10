@@ -123,7 +123,7 @@ export function Card({ title, aside, children, className = "" }: { title: string
 }
 
 export function StatusDot({ color }: { color: string }) {
-  return <i aria-hidden className="inline-block h-2 w-2 shrink-0 rounded-[1px]" style={{ backgroundColor: color }} />;
+  return <i aria-hidden className="inline-block h-2.5 w-2.5 shrink-0 rounded-[3px]" style={{ backgroundColor: color }} />;
 }
 
 /** Compact Sales Group table; every exact number, rows ~32px. */

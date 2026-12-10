@@ -17,4 +17,3 @@
 /* Small progress ring: keep only the ring and its big number. */
 .dmci-ch.mini .ch text:not(.big) { display: none; }
 .dmci-ch.mini .ch text.big { font-size: 40px; }
-
