@@ -18,6 +18,3 @@
 .dmci-ch.mini .ch text:not(.big) { display: none; }
 .dmci-ch.mini .ch text.big { font-size: 40px; }
 
-/* Hold Status block progress list: fill the width, slightly larger labels. */
-.dmci-ch.plist .ch svg { width: 100%; height: 188px; }
-.dmci-ch.plist .ch text { font-size: 14px; }

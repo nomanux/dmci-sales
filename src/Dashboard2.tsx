@@ -2,18 +2,17 @@ import { useState } from "react";
 import Layout from "./Layout";
 import DashboardSwitch from "./DashboardSwitch";
 import { useNavigation, type Screen } from "./NavigationContext";
-import { ProgressList, StackedColumnChart } from "./components/charts";
 import { CURRENT_USER } from "./currentUser";
 import {
   ArrowRightIcon,
   BanknoteIcon,
   BuildingIcon,
   CarIcon,
-  LayersIcon,
   type IconProps,
 } from "./icons";
 import {
   ADVANCE,
+  type HoldStatus,
   HELD_PARKING,
   HELD_UNITS,
   PERIOD,
@@ -30,18 +29,13 @@ import {
 
 /**
  * Dashboard 2 (/dashboard2) — a new design of the seller dashboard.
- * A blue summary band; then the sales groups compared in a Liniqo stacked
- * column chart, the hold status (Liniqo block progress list) and advance commission;
- * then the Sales Group table, whose rows pick the group the hold status shows,
- * beside the commission journey. Fits one screen without scrolling.
+ * Units and parking on hold; "My Unit Hold Status" (the seller's own holds by
+ * status); "My Sales Groups" (the seller's position and holds in each sales group
+ * he belongs to, with small in-cell bars; clicking a status highlights its column);
+ * the Commission Registry on the right. Fits one screen without scrolling.
  */
 
-const ALL = "all";
 
-const GROUP_COLUMNS = {
-  labels: SALES_GROUP_ROWS.map((r) => r.short),
-  series: STATUSES.map((s) => ({ name: s.label, values: SALES_GROUP_ROWS.map((r) => r.counts[s.key]) })),
-};
 
 const [QUALIFIED, POSTED, RELEASED, COMPLIANCE] = QUALIFIED_COMMISSION;
 
@@ -88,22 +82,33 @@ function KpiCard({
   );
 }
 
-/** All holds split by status, as one thin bar with the counts under it. */
-function StatusSplit() {
+/** Largest single cell in the sales group table, so the in-cell bars share one scale. */
+const CELL_MAX = Math.max(1, ...SALES_GROUP_ROWS.flatMap((r) => STATUSES.map((s) => r.counts[s.key])));
+
+/** A count with a small bar behind it, sized against the largest cell in the table. */
+function CellBar({ value, color }: { value: number; color: string }) {
   return (
-    <span className="flex w-full flex-col gap-1">
-      <span className="flex h-1.5 w-full gap-[2px] overflow-hidden rounded-full" aria-hidden>
-        {STATUSES.map((s) => (
-          <span key={s.key} style={{ flexGrow: STATUS_TOTALS[s.key], backgroundColor: s.color }} />
-        ))}
+    <span className="flex items-center gap-2">
+      <span className="w-6 text-right tabular-nums">{value}</span>
+      <span className="h-1.5 w-14 overflow-hidden rounded-full bg-gray-100" aria-hidden>
+        <span className="block h-full rounded-full" style={{ width: `${Math.round((value / CELL_MAX) * 100)}%`, backgroundColor: color }} />
       </span>
-      <span className="flex justify-between text-[11px] text-gray-500">
-        {STATUSES.map((s) => (
-          <span key={s.key} className="tabular-nums">
-            {s.label} <b className="font-semibold text-gray-800">{STATUS_TOTALS[s.key]}</b>
-          </span>
-        ))}
-      </span>
+    </span>
+  );
+}
+
+function FilterChip({ label, onClear }: { label: string; onClear: () => void }) {
+  return (
+    <span className="inline-flex items-center gap-1 rounded-full bg-[#eef4ff] py-0.5 pl-2.5 pr-1 text-xs font-semibold text-primary-500">
+      {label}
+      <button
+        type="button"
+        aria-label={`Clear ${label}`}
+        onClick={onClear}
+        className="cursor-pointer rounded-full border-0 bg-transparent px-1 text-primary-500 hover:bg-white"
+      >
+        ×
+      </button>
     </span>
   );
 }
@@ -120,31 +125,14 @@ function Panel({ title, aside, children, className = "" }: { title: string; asid
   );
 }
 
-function Legend() {
-  return (
-    <span className="flex flex-wrap items-center gap-3 text-xs text-gray-700">
-      {STATUSES.map((s) => (
-        <span key={s.key} className="inline-flex items-center gap-1.5">
-          <StatusDot color={s.color} />
-          {s.label}
-        </span>
-      ))}
-    </span>
-  );
-}
-
 export default function Dashboard2() {
-  const [group, setGroup] = useState<string>(ALL);
-
-  const row = SALES_GROUP_ROWS.find((r) => r.salesGroup === group) ?? null;
-  const counts = row ? row.counts : STATUS_TOTALS;
-  const total = row ? rowTotal(row) : TOTAL_HOLDS;
-  // Block progress list: each status's share of holds, with its count in the label.
-  const statusProgress = STATUSES.map((st) => ({
-    label: `${st.label} · ${counts[st.key]} holds`,
-    value: total ? Math.round((counts[st.key] / total) * 100) : 0,
-  }));
-  const cell = "px-3 py-[5px]";
+  // The seller's own holds by status (personal; not filtered by sales group).
+  const counts = STATUS_TOTALS;
+  const total = TOTAL_HOLDS;
+  const [focus, setFocus] = useState<HoldStatus | null>(null);
+  const cell = "px-3 py-[8px]";
+  /** Dim the other status columns while one status is highlighted. */
+  const colTone = (key: HoldStatus) => (focus ? (focus === key ? "bg-[#f5f8ff] text-gray-900" : "opacity-40") : "");
 
   return (
     <Layout active="dashboard" breadcrumb={["Dashboard 2"]}>
@@ -164,78 +152,78 @@ export default function Dashboard2() {
 
         <div className="grid grid-cols-1 gap-3 xl:grid-cols-[minmax(0,2.25fr)_minmax(0,0.75fr)]">
           <div className="flex min-w-0 flex-col gap-3">
-          {/* KPI cards */}
-          <section className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          {/* Units and parking on hold */}
+          <section className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <KpiCard icon={BuildingIcon} label="Units on hold" value={fmt(HELD_UNITS)}>
               <span className="text-xs text-gray-500">Units currently on hold</span>
             </KpiCard>
             <KpiCard icon={CarIcon} label="Parking slots on hold" value={fmt(HELD_PARKING)}>
               <span className="text-xs text-gray-500">Parking slots currently on hold</span>
             </KpiCard>
-            <KpiCard icon={LayersIcon} label="Total unit holds" value={fmt(TOTAL_HOLDS)}>
-              <StatusSplit />
-            </KpiCard>
           </section>
-        <div className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
+
+          {/* 1. The seller's own holds by status. */}
           <Panel
-            title="Hold Status"
+            title="My Unit Hold Status"
             aside={
-              <span className="inline-flex items-center gap-1 rounded-full bg-[#eef4ff] py-0.5 pl-2.5 pr-2.5 text-xs font-semibold text-primary-500">
-                {row ? row.salesGroup : "All groups"}
-                {row && (
-                  <button
-                    type="button"
-                    aria-label="Show all groups"
-                    onClick={() => setGroup(ALL)}
-                    className="-mr-1 ml-0.5 cursor-pointer rounded-full border-0 bg-transparent px-1 text-primary-500 hover:bg-white"
-                  >
-                    ×
-                  </button>
-                )}
-              </span>
+              focus ? (
+                <FilterChip label={STATUSES.find((s) => s.key === focus)!.label} onClear={() => setFocus(null)} />
+              ) : (
+                <span className="text-xs text-gray-500">Your unit holds by current hold status. Click a status to highlight it below.</span>
+              )
             }
           >
-            <div className="flex flex-1 items-center gap-5">
-              <div className="flex w-32 shrink-0 flex-col gap-1 border-r border-gray-200 pr-5">
-                <span className="text-xs font-medium text-gray-500">Total holds</span>
-                <span className="text-4xl font-semibold leading-none tabular-nums text-gray-900">{total}</span>
-                <span className="mt-2 text-xs font-medium text-gray-500">Active now</span>
-                <span className="text-xl font-semibold leading-none tabular-nums text-primary-500">{counts.active}</span>
+            <div className="grid grid-cols-5 gap-3">
+              <div className="flex flex-col gap-1 rounded-xl bg-gray-50 px-3 py-2.5">
+                <span className="text-xs font-medium text-gray-600">All my holds</span>
+                <span className="text-2xl font-bold leading-none tabular-nums text-gray-900">{total}</span>
+                <span className="text-[11px] text-gray-500">every status</span>
               </div>
-              <div className="dmci-ch plist min-w-0 flex-1">
-                <ProgressList data={statusProgress} colorful segments thick />
-              </div>
+              {STATUSES.map((s) => {
+                const on = focus === s.key;
+                const share = total ? Math.round((counts[s.key] / total) * 100) : 0;
+                return (
+                  <button
+                    key={s.key}
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() => setFocus(on ? null : s.key)}
+                    className={`relative flex cursor-pointer flex-col gap-1 overflow-hidden rounded-xl border px-3 py-2.5 text-left transition-colors ${
+                      on ? "border-primary-300 bg-[#f5f8ff]" : "border-gray-100 bg-white hover:border-gray-300"
+                    } ${focus && !on ? "opacity-50" : ""}`}
+                  >
+                    <span className="absolute inset-x-0 top-0 h-1" style={{ backgroundColor: s.color }} aria-hidden />
+                    <span className="text-xs font-medium text-gray-600">{s.label}</span>
+                    <span className="text-2xl font-bold leading-none tabular-nums text-gray-900">{counts[s.key]}</span>
+                    <span className="text-[11px] text-gray-500">{share}% of my holds</span>
+                  </button>
+                );
+              })}
             </div>
           </Panel>
 
-          <Panel title="Unit Holds by Sales Group" aside={<Legend />}>
-            <div className="dmci-ch no-lg" style={{ ["--chart-h" as string]: "178px" }}>
-              <StackedColumnChart data={GROUP_COLUMNS} radius={2} totals />
-            </div>
-          </Panel>
-        </div>
-
-
+          {/* 2. Where the seller stands in each sales group he is connected to. */}
           <Panel
-            title="Unit Hold Summary by Sales Group"
-            aside={<span className="text-xs italic text-primary-600">Click a row to see its hold status. Totals include all hold statuses.</span>}
+            title="My Sales Groups"
+            className="flex-1"
+            aside={<span className="text-xs text-gray-500">Your position and unit holds in each sales group you belong to. Total includes all hold statuses.</span>}
           >
             <div className="w-full overflow-x-auto">
               <table className="w-full min-w-[760px] border-collapse text-[13px]">
                 <thead>
-                  <tr className="bg-[#eef4ff] text-left text-gray-700">
-                    <th scope="col" className={`${cell} rounded-l-lg font-semibold`}>Sales Group</th>
-                    <th scope="col" className={`${cell} font-semibold`}>Position</th>
-                    <th scope="col" className={`${cell} font-semibold`}>Division</th>
+                  <tr className="border-b border-gray-200 text-left text-xs text-gray-500">
+                    <th scope="col" className={`${cell} font-medium`}>Sales Group</th>
+                    <th scope="col" className={`${cell} font-medium`}>My Position</th>
+                    <th scope="col" className={`${cell} font-medium`}>Division</th>
                     {STATUSES.map((s) => (
-                      <th key={s.key} scope="col" className={`${cell} text-right font-semibold`}>
+                      <th key={s.key} scope="col" className={`${cell} font-medium ${colTone(s.key)}`}>
                         <span className="inline-flex items-center gap-1.5">
                           <StatusDot color={s.color} />
                           {s.label}
                         </span>
                       </th>
                     ))}
-                    <th scope="col" className={`${cell} rounded-r-lg text-right font-semibold`}>Total</th>
+                    <th scope="col" className={`${cell} text-right font-medium`}>Total Unit Holds</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -247,38 +235,26 @@ export default function Dashboard2() {
                       </td>
                     </tr>
                   )}
-                  {SALES_GROUP_ROWS.map((r) => {
-                    const on = r.salesGroup === group;
-                    return (
-                      <tr key={r.salesGroup} className={`border-b border-gray-100 text-gray-700 ${on ? "bg-[#eef4ff]" : "hover:bg-gray-50"}`}>
-                        <td className={cell}>
-                          <button
-                            type="button"
-                            aria-pressed={on}
-                            onClick={() => setGroup(on ? ALL : r.salesGroup)}
-                            className={`cursor-pointer border-0 bg-transparent p-0 text-left text-[13px] ${on ? "font-semibold text-primary-500" : "text-gray-800 hover:text-primary-500 hover:underline"}`}
-                          >
-                            {r.salesGroup}
-                          </button>
+                  {SALES_GROUP_ROWS.map((r) => (
+                    <tr key={r.salesGroup} className="border-b border-gray-100 text-gray-700 hover:bg-gray-50">
+                      <td className={`${cell} font-medium text-gray-900`}>{r.salesGroup}</td>
+                      <td className={cell}>{r.position}</td>
+                      <td className={cell}>{r.division}</td>
+                      {STATUSES.map((s) => (
+                        <td key={s.key} className={`${cell} ${colTone(s.key)}`}>
+                          <CellBar value={r.counts[s.key]} color={s.color} />
                         </td>
-                        <td className={cell}>{r.position}</td>
-                        <td className={cell}>{r.division}</td>
-                        {STATUSES.map((s) => (
-                          <td key={s.key} className={`${cell} text-right tabular-nums`}>
-                            {r.counts[s.key]}
-                          </td>
-                        ))}
-                        <td className={`${cell} text-right font-semibold tabular-nums text-gray-900`}>{rowTotal(r)}</td>
-                      </tr>
-                    );
-                  })}
+                      ))}
+                      <td className={`${cell} text-right font-semibold tabular-nums text-gray-900`}>{rowTotal(r)}</td>
+                    </tr>
+                  ))}
                   {SALES_GROUP_ROWS.length > 0 && (
-                    <tr className="border-t border-primary-100 font-semibold text-gray-900">
+                    <tr className="font-semibold text-gray-900">
                       <td className={cell} colSpan={3}>
                         Overall Total
                       </td>
                       {STATUSES.map((s) => (
-                        <td key={s.key} className={`${cell} text-right tabular-nums`}>
+                        <td key={s.key} className={`${cell} tabular-nums ${colTone(s.key)}`}>
                           {STATUS_TOTALS[s.key]}
                         </td>
                       ))}
@@ -289,7 +265,6 @@ export default function Dashboard2() {
               </table>
             </div>
           </Panel>
-
           </div>
 
           <CommissionRegistry />
