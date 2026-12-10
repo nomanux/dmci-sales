@@ -63,7 +63,7 @@ export const QUALIFIED_COMMISSION = [
   { label: "For Compliance", short: "Compliance", value: 50 },
 ];
 
-export const ADVANCE = { qualified: 12, notQualified: 12 };
+export const ADVANCE = { qualified: 15, notQualified: 10 };
 
 export const fmt = (n: number) => n.toLocaleString("en-US");
 
