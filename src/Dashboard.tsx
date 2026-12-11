@@ -1,12 +1,12 @@
 import { useState, type ReactNode } from "react";
 import Layout from "./Layout";
+import { AnimatedBuildingIcon, AnimatedCarIcon } from "./AnimatedHoldIcons";
 import DashboardSwitch from "./DashboardSwitch";
 import { CURRENT_USER } from "./currentUser";
 import {
   AlertCircleIcon,
   BanknoteIcon,
   BuildingIcon,
-  CarIcon,
   CheckCircleIcon,
   InfoIcon,
   XIcon,
@@ -77,13 +77,43 @@ const ADVANCE_COMMISSION_METRICS = [
 
 // --- Small building blocks ---------------------------------------------
 
-function FeaturedIcon({ icon: Icon, size = 40 }: { icon: (props: IconProps) => React.JSX.Element; size?: number }) {
+function FeaturedIcon({
+  icon: Icon,
+  size = 40,
+  active,
+}: {
+  icon: (props: IconProps & { active?: boolean }) => React.JSX.Element;
+  size?: number;
+  /** For animated icons: true while the tile around it is hovered. */
+  active?: boolean;
+}) {
   return (
     <div
-      className="flex shrink-0 items-center justify-center rounded-lg border border-primary-200 bg-white text-primary-500"
+      className={`flex shrink-0 items-center justify-center rounded-lg border bg-white text-primary-500 transition-colors duration-300 ${
+        active ? "border-primary-400" : "border-primary-200"
+      }`}
       style={{ width: size, height: size }}
     >
-      <Icon className="h-1/2 w-1/2" />
+      <Icon className="h-1/2 w-1/2" active={active} />
+    </div>
+  );
+}
+
+/** Unit / parking tile; its animated icon plays while the tile is hovered. */
+function HoldMetricTile({ icon, title, value, note }: { icon: (props: IconProps & { active?: boolean }) => React.JSX.Element; title: string; value: number; note: string }) {
+  const [hover, setHover] = useState(false);
+  return (
+    <div
+      className="flex flex-1 items-start gap-6 rounded-xl border border-gray-100 bg-gray-50 p-5"
+      onPointerEnter={() => setHover(true)}
+      onPointerLeave={() => setHover(false)}
+    >
+      <FeaturedIcon icon={icon} size={42} active={hover} />
+      <div className="flex flex-col gap-3">
+        <p className="text-sm font-semibold text-primary-600">{title}</p>
+        <p className="text-[30px] font-bold leading-[38px] text-primary-500">{value}</p>
+        <p className="text-sm text-gray-600">{note}</p>
+      </div>
     </div>
   );
 }
@@ -334,19 +364,8 @@ export default function Dashboard() {
 
           <div className="flex flex-col gap-4 sm:gap-5 lg:flex-row">
             <div className="flex w-full flex-col gap-4 sm:gap-5 lg:w-[360px]">
-              {[
-                { icon: BuildingIcon, title: "Units currently on Hold", value: HELD_UNITS, note: "Total units currently on hold" },
-                { icon: CarIcon, title: "Parking Slots currently on Hold", value: HELD_PARKING, note: "Total parking slots currently on hold" },
-              ].map((m) => (
-                <div key={m.title} className="flex flex-1 items-start gap-6 rounded-xl border border-gray-100 bg-gray-50 p-5">
-                  <FeaturedIcon icon={m.icon} size={42} />
-                  <div className="flex flex-col gap-3">
-                    <p className="text-sm font-semibold text-primary-600">{m.title}</p>
-                    <p className="text-[30px] font-bold leading-[38px] text-primary-500">{m.value}</p>
-                    <p className="text-sm text-gray-600">{m.note}</p>
-                  </div>
-                </div>
-              ))}
+              <HoldMetricTile icon={AnimatedBuildingIcon} title="Units currently on Hold" value={HELD_UNITS} note="Total units currently on hold" />
+              <HoldMetricTile icon={AnimatedCarIcon} title="Parking Slots currently on Hold" value={HELD_PARKING} note="Total parking slots currently on hold" />
             </div>
             <StatusChart />
           </div>

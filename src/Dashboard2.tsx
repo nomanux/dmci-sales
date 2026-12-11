@@ -1,14 +1,18 @@
 import { useState } from "react";
 import Layout from "./Layout";
+import {
+  AnimatedAlertIcon,
+  AnimatedBanknoteIcon,
+  AnimatedBuildingIcon,
+  AnimatedCarIcon,
+  AnimatedCheckCircleIcon,
+  AnimatedInfoIcon,
+} from "./AnimatedHoldIcons";
 import DashboardSwitch from "./DashboardSwitch";
 import { useNavigation, type Screen } from "./NavigationContext";
 import { CURRENT_USER } from "./currentUser";
 import {
   ArrowRightIcon,
-  BanknoteIcon,
-  BuildingIcon,
-  CarIcon,
-  InfoIcon,
   type IconProps,
 } from "./icons";
 import {
@@ -46,7 +50,7 @@ function greeting(now = new Date()) {
 }
 
 /**
- * Hold tile; the whole tile opens Unit Holding.
+ * Hold tile (display only; the icon animates on hover).
  * primary: the main figure (solid brand blue, largest number). secondary: a quieter white tile.
  */
 function BentoStat({
@@ -55,24 +59,27 @@ function BentoStat({
   value,
   note,
   primary = false,
+  art,
   className = "",
 }: {
-  icon: (props: IconProps) => React.JSX.Element;
+  icon: (props: IconProps & { active?: boolean }) => React.JSX.Element;
   label: string;
   value: number;
   note: string;
   primary?: boolean;
+  /** Optional Liniqo illustration shown faintly at the right of a white tile. */
+  art?: string;
   className?: string;
 }) {
-  const { navigate } = useNavigation();
+  const [hover, setHover] = useState(false);
   return (
-    <button
-      type="button"
-      onClick={() => navigate({ screen: "unit-holding" })}
-      className={`group relative flex cursor-pointer flex-col overflow-hidden rounded-2xl text-left transition-colors ${
+    <div
+      onPointerEnter={() => setHover(true)}
+      onPointerLeave={() => setHover(false)}
+      className={`group relative flex flex-col overflow-hidden rounded-2xl text-left transition-colors ${
         primary
-          ? "justify-center gap-3 bg-gradient-to-br from-primary-600 to-primary-500 p-4 text-white hover:from-primary-600 hover:to-primary-600"
-          : "justify-center gap-3 border border-gray-200 bg-white p-4 hover:border-primary-200 hover:bg-[#fafbff]"
+          ? "justify-center gap-3 bg-gradient-to-br from-primary-600 to-primary-500 p-4 text-white"
+          : "justify-center gap-3 border border-gray-200 bg-white p-4"
       } ${className}`}
     >
       {primary && (
@@ -105,31 +112,29 @@ function BentoStat({
           </svg>
         </>
       )}
+      {art && (
+        <img
+          src={art}
+          alt=""
+          aria-hidden
+          className="pointer-events-none absolute bottom-0 -right-11 h-[85%] w-auto opacity-40 transition-transform duration-500 group-hover:-translate-x-1"
+        />
+      )}
       <span className="relative flex items-center gap-2.5">
         <span
           className={`flex shrink-0 items-center justify-center rounded-xl ${
             primary ? "h-9 w-9 bg-white/15 text-white ring-1 ring-white/25" : "h-8 w-8 bg-[#eef4ff] text-primary-500"
           }`}
         >
-          <Icon className={primary ? "h-5 w-5" : "h-4 w-4"} />
+          <Icon className={primary ? "h-5 w-5" : "h-4 w-4"} active={hover} />
         </span>
         <span className={`min-w-0 flex-1 font-semibold ${primary ? "text-base text-white" : "text-base text-gray-800"}`}>{label}</span>
-        <span
-          className={`flex shrink-0 items-center justify-center rounded-full transition-colors ${
-            primary
-              ? "h-8 w-8 bg-white/15 text-white group-hover:bg-white group-hover:text-primary-600"
-              : "h-7 w-7 border border-gray-200 text-gray-500 group-hover:border-primary-500 group-hover:bg-primary-500 group-hover:text-white"
-          }`}
-          aria-hidden
-        >
-          <ArrowRightIcon className="h-4 w-4" />
-        </span>
       </span>
       <span className="relative flex flex-col gap-1 pl-0.5">
         <span className={`font-bold leading-none tabular-nums ${primary ? "text-[38px] text-white" : "text-[32px] text-primary-500"}`}>{fmt(value)}</span>
         <span className={`text-xs ${primary ? "text-white/75" : "text-gray-500"}`}>{note}</span>
       </span>
-    </button>
+    </div>
   );
 }
 
@@ -149,7 +154,7 @@ function TrackBars({ data, focus }: { data: { key: HoldStatus; label: string; va
           ))}
         </div>
         {/* Plot */}
-        <div className="relative flex-1 border-b border-gray-300">
+        <div className="relative flex-1 border-b border-primary-300">
           {ticks.slice(1).map((t) => (
             <span key={t} className="absolute inset-x-0 border-t border-dashed border-gray-200" style={{ bottom: `${(t / top) * 100}%` }} aria-hidden />
           ))}
@@ -192,6 +197,22 @@ function FilterChip({ label, onClear }: { label: string; onClear: () => void }) 
   );
 }
 
+/** Info icon with its tooltip text; it wobbles on hover. */
+function InfoHint({ text }: { text: string }) {
+  const [hover, setHover] = useState(false);
+  return (
+    <span
+      title={text}
+      aria-label={text}
+      className="inline-flex cursor-help text-gray-400 transition-colors hover:text-primary-500"
+      onPointerEnter={() => setHover(true)}
+      onPointerLeave={() => setHover(false)}
+    >
+      <AnimatedInfoIcon className="h-4 w-4" active={hover} />
+    </span>
+  );
+}
+
 function Panel({
   title,
   subtitle,
@@ -214,9 +235,7 @@ function Panel({
           <h2 className="flex items-center gap-1.5 text-lg font-semibold text-gray-900">
             {title}
             {info && (
-              <span title={info} aria-label={info} className="inline-flex cursor-help text-gray-400">
-                <InfoIcon className="h-4 w-4" />
-              </span>
+              <InfoHint text={info} />
             )}
           </h2>
           {subtitle && <p className="text-[13px] text-gray-500">{subtitle}</p>}
@@ -229,12 +248,17 @@ function Panel({
 }
 
 export default function Dashboard2() {
-  // The seller's own holds by status (personal; not filtered by sales group).
-  const counts = STATUS_TOTALS;
-  const total = TOTAL_HOLDS;
+  // The distribution is the overall total; the table breaks it down by sales group.
+  // Picking a group shows that group's share in the distribution.
+  const [group, setGroup] = useState<string | null>(null);
+  const row = SALES_GROUP_ROWS.find((r) => r.salesGroup === group) ?? null;
+  const counts = row ? row.counts : STATUS_TOTALS;
+  const total = row ? rowTotal(row) : TOTAL_HOLDS;
   const statusBars = STATUSES.map((st) => ({ key: st.key, label: st.label, value: counts[st.key], color: st.color }));
   const [focus, setFocus] = useState<HoldStatus | null>(null);
   const cell = "px-3 py-[11px]";
+  /** Highlight the chosen status's column in the table; dim the others. */
+  const colTone = (key: HoldStatus) => (focus ? (focus === key ? "bg-[#f5f8ff] text-gray-900" : "text-gray-400") : "");
 
   return (
     <Layout active="dashboard" breadcrumb={["Dashboard 2"]}>
@@ -257,8 +281,8 @@ export default function Dashboard2() {
           {/* Bento: units and parking (small tiles) beside one hold status card. */}
           <section className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,30fr)_minmax(0,70fr)]">
             <div className="grid grid-cols-2 gap-3 lg:grid-cols-1 lg:grid-rows-[1.25fr_1fr]">
-              <BentoStat primary icon={BuildingIcon} label="Units on Hold" value={HELD_UNITS} note="Total units currently on hold" />
-              <BentoStat icon={CarIcon} label="Parking Slots on Hold" value={HELD_PARKING} note="Total parking slots currently on hold" />
+              <BentoStat primary icon={AnimatedBuildingIcon} label="Units on Hold" value={HELD_UNITS} note="Total units currently on hold" />
+              <BentoStat icon={AnimatedCarIcon} art="/illustrations/building-parking.svg" label="Parking Slots on Hold" value={HELD_PARKING} note="Total parking slots currently on hold" />
             </div>
 
             {/* One card for the seller's hold status: tiles by status and the bars. */}
@@ -268,13 +292,13 @@ export default function Dashboard2() {
                   <h2 className="text-lg font-semibold text-gray-900">Unit Hold Status Distribution</h2>
                   <p className="text-[13px] text-gray-500">Breakdown of unit holds by current hold status.</p>
                 </div>
-                {focus ? (
-                  <FilterChip label={STATUSES.find((s) => s.key === focus)!.label} onClear={() => setFocus(null)} />
-                ) : (
+                <span className="flex flex-wrap items-center justify-end gap-2">
+                  {row && <FilterChip label={row.salesGroup} onClear={() => setGroup(null)} />}
+                  {focus && <FilterChip label={STATUSES.find((s) => s.key === focus)!.label} onClear={() => setFocus(null)} />}
                   <span className="text-sm text-gray-500">
-                    <b className="text-lg font-bold tabular-nums text-gray-900">{total}</b> holds in all statuses
+                    <b className="text-lg font-bold tabular-nums text-gray-900">{total}</b> {row ? "holds in this group" : "holds in all statuses"}
                   </span>
-                )}
+                </span>
               </div>
               <div className="grid flex-1 grid-cols-1 items-stretch gap-5 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
                 <div className="grid h-full grid-cols-2 grid-rows-2 gap-2">
@@ -296,12 +320,12 @@ export default function Dashboard2() {
                           {s.label}
                         </span>
                         <span className="text-[28px] font-bold leading-tight tabular-nums text-primary-500">{counts[s.key]}</span>
-                        <span className="text-[11px] text-gray-500">{share}% of holds</span>
+                        <span className="text-[11px] text-gray-500">{share}% of {row ? "group" : ""} holds</span>
                       </button>
                     );
                   })}
                 </div>
-                <div className="flex rounded-xl border border-gray-100 bg-gray-50 px-3 pb-3 pt-2">
+                <div className="flex rounded-xl border border-primary-100 bg-[#f7f9ff] px-3 pb-3 pt-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.6)]">
                   <div className="flex-1">
                     <TrackBars data={statusBars} focus={focus} />
                   </div>
@@ -313,8 +337,8 @@ export default function Dashboard2() {
           {/* 2. Where the seller stands in each sales group he is connected to. */}
           <Panel
             title="Unit Hold Summary by Sales Group"
-            subtitle="Number of unit holds by status for each Sales Group."
-            info="Total Unit Holds includes all hold statuses."
+            subtitle="Number of unit holds by status for each sales group. Click a group to see it in the distribution above."
+            info="Shows unit hold counts by status across sales groups, positions, and divisions."
             className="flex-1"
           >
             <div className="w-full overflow-x-auto">
@@ -322,10 +346,10 @@ export default function Dashboard2() {
                 <thead>
                   <tr className="border-b border-gray-200 text-left text-xs text-gray-500">
                     <th scope="col" className={`${cell} font-medium`}>Sales Group</th>
-                    <th scope="col" className={`${cell} font-medium`}>My Position</th>
+                    <th scope="col" className={`${cell} font-medium`}>Position</th>
                     <th scope="col" className={`${cell} font-medium`}>Division</th>
                     {STATUSES.map((s) => (
-                      <th key={s.key} scope="col" className={`${cell} text-right font-medium`}>
+                      <th key={s.key} scope="col" className={`${cell} text-right font-medium ${colTone(s.key)}`}>
                         <span className="inline-flex items-center gap-1.5">
                           <StatusDot color={s.color} />
                           {s.label}
@@ -344,30 +368,53 @@ export default function Dashboard2() {
                       </td>
                     </tr>
                   )}
-                  {SALES_GROUP_ROWS.map((r) => (
-                    <tr key={r.salesGroup} className="border-b border-gray-100 text-gray-700 hover:bg-gray-50">
-                      <td className={`${cell} font-medium text-gray-900`}>{r.salesGroup}</td>
-                      <td className={cell}>{r.position}</td>
-                      <td className={cell}>{r.division}</td>
-                      {STATUSES.map((s) => (
-                        <td key={s.key} className={`${cell} text-right tabular-nums`}>
-                          {r.counts[s.key]}
+                  {SALES_GROUP_ROWS.map((r) => {
+                    const on = r.salesGroup === group;
+                    return (
+                      <tr
+                        key={r.salesGroup}
+                        onClick={() => setGroup(on ? null : r.salesGroup)}
+                        className={`cursor-pointer border-b border-gray-100 text-gray-700 ${on ? "bg-[#eef4ff]" : "hover:bg-gray-50"}`}
+                      >
+                        <td className={`${cell} font-medium ${on ? "text-primary-500" : "text-gray-900"}`}>
+                          <button
+                            type="button"
+                            aria-pressed={on}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setGroup(on ? null : r.salesGroup);
+                            }}
+                            className="cursor-pointer border-0 bg-transparent p-0 text-left text-[13px] font-medium text-inherit hover:underline"
+                          >
+                            {r.salesGroup}
+                          </button>
                         </td>
-                      ))}
-                      <td className={`${cell} text-right font-semibold tabular-nums text-gray-900`}>{rowTotal(r)}</td>
-                    </tr>
-                  ))}
+                        <td className={cell}>{r.position}</td>
+                        <td className={cell}>{r.division}</td>
+                        {STATUSES.map((s) => (
+                          <td key={s.key} className={`${cell} text-right tabular-nums ${colTone(s.key)}`}>
+                            {r.counts[s.key]}
+                          </td>
+                        ))}
+                        <td className={`${cell} text-right font-semibold tabular-nums text-gray-900`}>{rowTotal(r)}</td>
+                      </tr>
+                    );
+                  })}
                   {SALES_GROUP_ROWS.length > 0 && (
-                    <tr className="font-semibold text-gray-900">
-                      <td className={cell} colSpan={3}>
-                        Overall Total
+                    <tr className={`font-semibold text-gray-900 ${row ? "" : "bg-[#f5f8ff]"}`}>
+                      <td className={`${cell} rounded-l-lg`} colSpan={3}>
+                        <span className="inline-flex items-center gap-1.5">
+                          Overall Total
+                          <InfoHint text="Combined unit hold totals across all sales groups, including every status." />
+                          <span className="text-xs font-normal text-gray-500">· same as the distribution above</span>
+                        </span>
                       </td>
                       {STATUSES.map((s) => (
-                        <td key={s.key} className={`${cell} text-right tabular-nums`}>
+                        <td key={s.key} className={`${cell} text-right tabular-nums ${colTone(s.key)}`}>
                           {STATUS_TOTALS[s.key]}
                         </td>
                       ))}
-                      <td className={`${cell} text-right tabular-nums text-primary-500`}>{TOTAL_HOLDS}</td>
+                      <td className={`${cell} rounded-r-lg text-right tabular-nums text-primary-500`}>{TOTAL_HOLDS}</td>
                     </tr>
                   )}
                 </tbody>
@@ -385,116 +432,157 @@ export default function Dashboard2() {
 
 // --- Commission Registry ---------------------------------------------------
 
-/** Bars compare the stages with each other (the largest stage fills its bar); no link to the qualified total is assumed. */
-const STAGE_MAX = Math.max(POSTED.value, RELEASED.value, COMPLIANCE.value);
-
 function GoButton({ label, screen }: { label: string; screen: Screen }) {
   const { navigate } = useNavigation();
   return (
     <button
       type="button"
       onClick={() => navigate({ screen })}
-      className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-lg border-0 bg-transparent px-1.5 py-0.5 text-xs font-semibold text-primary-500 hover:bg-[#eef4ff]"
+      className="group/go inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-lg border-0 bg-transparent px-1.5 py-0.5 text-xs font-semibold text-primary-500 hover:bg-[#eef4ff]"
     >
       {label}
-      <ArrowRightIcon className="h-3.5 w-3.5" />
+      <ArrowRightIcon className="h-3.5 w-3.5 transition-transform duration-200 group-hover/go:translate-x-0.5" />
     </button>
   );
 }
 
-function StageBar({ label, value, color, action }: { label: string; value: number; color: string; action?: React.ReactNode }) {
+/** Section heading inside a card: a short brand-blue bar and bold text (as on the staging dashboard). */
+function SectionHeading({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex flex-col gap-1.5 py-3">
-      <span className="flex items-center justify-between text-[13px]">
-        <span className="inline-flex items-center gap-2 font-medium text-gray-700">
-          <span className="h-2 w-2 rounded-full" style={{ backgroundColor: color }} />
-          {label}
-          {action}
-        </span>
-        <span className="text-[15px] font-bold tabular-nums text-gray-900">{fmt(value)}</span>
-      </span>
-      <span className="h-2.5 overflow-hidden rounded-full bg-[#eef1f6]" aria-hidden>
-        <span
-          className="block h-full rounded-full transition-[width] duration-700"
-          style={{ width: `${Math.round((value / STAGE_MAX) * 100)}%`, backgroundColor: color }}
-        />
-      </span>
-    </div>
+    <h3 className="flex items-center gap-2 text-[15px] font-semibold text-gray-900">
+      <span className="h-4 w-1 rounded-full bg-primary-500" aria-hidden />
+      {children}
+    </h3>
   );
 }
 
-/** One row of the advance split: colour key, label, count and its status badge. */
-function AdvanceRow({ label, value, badge, color, ok }: { label: string; value: number; badge: string; color: string; ok: boolean }) {
+/** One commission count as a list row; the whole row opens its list. `attention` marks the item the seller must act on. */
+function CountRow({ label, value, screen, attention = false }: { label: string; value: number; screen: Screen; attention?: boolean }) {
+  const { navigate } = useNavigation();
+  const [hover, setHover] = useState(false);
+  const Icon = attention ? AnimatedAlertIcon : AnimatedBanknoteIcon;
   return (
-    <div className="flex items-center gap-2 py-2.5 text-[13px]">
-      <span className="h-2.5 w-2.5 shrink-0 rounded-[3px]" style={{ backgroundColor: color }} />
-      <span className="flex-1 font-medium text-gray-700">{label}</span>
+    <button
+      type="button"
+      onClick={() => navigate({ screen })}
+      onPointerEnter={() => setHover(true)}
+      onPointerLeave={() => setHover(false)}
+      aria-label={`${label}: ${fmt(value)}. View list`}
+      className="group flex w-full flex-1 cursor-pointer items-center gap-3 border-0 bg-transparent px-3 py-[11px] text-left transition-colors first:rounded-t-xl last:rounded-b-xl hover:bg-gray-50"
+    >
       <span
-        className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${ok ? "bg-[#ecfdf3] text-[#067647]" : "bg-[#fffaeb] text-[#b54708]"}`}
+        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border bg-white ${
+          attention ? "border-[#fedf89] text-[#b54708]" : "border-primary-200 text-primary-500"
+        }`}
       >
-        {badge}
+        <Icon className="h-4 w-4" active={hover} />
       </span>
-      <span className="w-7 text-right text-[15px] font-bold tabular-nums text-gray-900">{value}</span>
-    </div>
+      <span className="min-w-0 flex-1 text-sm font-medium text-gray-800">{label}</span>
+      <span className={`w-12 text-right text-lg font-bold tabular-nums ${attention ? "text-[#b54708]" : "text-primary-500"}`}>{fmt(value)}</span>
+      <ArrowRightIcon className="h-3.5 w-3.5 shrink-0 text-gray-300 transition-all duration-200 group-hover:translate-x-0.5 group-hover:text-primary-500" />
+    </button>
   );
 }
+
+/** One advance count as a small card (staging tile style, stacked); the whole card opens its list. */
+function CountCard({
+  label,
+  value,
+  screen,
+  attention = false,
+  icon,
+  badge,
+}: {
+  label: string;
+  value: number;
+  screen: Screen;
+  attention?: boolean;
+  icon?: (props: IconProps & { active?: boolean }) => React.JSX.Element;
+  badge?: { text: string; tone: "ok" | "warn" };
+}) {
+  const { navigate } = useNavigation();
+  const [hover, setHover] = useState(false);
+  const Icon = icon ?? (attention ? AnimatedAlertIcon : AnimatedBanknoteIcon);
+  const warn = attention || badge?.tone === "warn";
+  return (
+    <button
+      type="button"
+      onClick={() => navigate({ screen })}
+      onPointerEnter={() => setHover(true)}
+      onPointerLeave={() => setHover(false)}
+      aria-label={`${label}: ${fmt(value)}. View list`}
+      className={`group flex w-full cursor-pointer items-center gap-3 rounded-xl border px-3 py-6 text-left transition-colors ${
+        badge?.tone === "ok"
+          ? "border-primary-100 bg-[#eef4ff] hover:border-primary-300"
+          : warn
+            ? "border-[#fedf89] bg-[#fffaeb] hover:border-[#fdb022]"
+            : "border-gray-200 bg-white hover:border-primary-300"
+      }`}
+    >
+      <span
+        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border bg-white ${
+          warn ? "border-[#fedf89] text-[#b54708]" : "border-primary-200 text-primary-500"
+        }`}
+      >
+        <Icon className="h-[18px] w-[18px]" active={hover} />
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span className={`text-[26px] font-bold leading-none tabular-nums ${warn ? "text-[#b54708]" : "text-primary-500"}`}>{fmt(value)}</span>
+        <span className="text-xs font-medium text-gray-600">{label}</span>
+      </span>
+      {badge && (
+        <span
+          className={`self-start whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold text-white ${
+            badge.tone === "ok" ? "bg-[#17b26a]" : "bg-[#f79009]"
+          }`}
+        >
+          {badge.text}
+        </span>
+      )}
+    </button>
+  );
+}
+
 
 /** Qualified total, Posted, Released and For Compliance stages and the advance commission in one column. */
 function CommissionRegistry() {
-  const advanceTotal = ADVANCE.qualified + ADVANCE.notQualified;
-  const advancePct = advanceTotal ? Math.round((ADVANCE.qualified / advanceTotal) * 100) : 0;
   return (
-    <div className="flex min-w-0 flex-col gap-3">
-    <Panel title="Commission Registry" aside={<GoButton label="View all" screen="regular-commission" />}>
-      <div className="flex items-center gap-3 rounded-xl border border-gray-100 bg-gray-50 px-4 py-4">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-gray-500 ring-1 ring-gray-200">
-          <BanknoteIcon className="h-5 w-5" />
-        </span>
-        <span className="flex min-w-0 flex-1 flex-col">
-          <span className="text-sm font-semibold text-gray-700">Qualified for Commission</span>
-          <span className="text-xs text-gray-400">{PERIOD}</span>
-        </span>
-        <span className="text-[28px] font-bold tabular-nums text-gray-800">{fmt(QUALIFIED.value)}</span>
-      </div>
-
-      <div className="flex flex-col divide-y divide-gray-100 rounded-xl border border-gray-100 px-3">
-        <StageBar label="Posted" value={POSTED.value} color="#6293f8" />
-        <StageBar label="Released" value={RELEASED.value} color="#07389d" />
-        <StageBar
-          label="For Compliance"
-          value={COMPLIANCE.value}
-          color="#f79009"
-          action={<GoButton label="Submit" screen="compliance" />}
-        />
-      </div>
-
-    </Panel>
-
-    {/* Separate card: the seller's advance commission. */}
-    <Panel title="My Advance Commission" className="flex-1" aside={<GoButton label="Open" screen="advance-commission" />}>
-      <div className="flex flex-1 flex-col justify-center gap-4">
-        <div className="flex flex-col gap-3">
-          <span className="flex items-end justify-between gap-2">
-            <span className="flex items-baseline gap-1.5">
-              <span className="text-[30px] font-bold leading-none tabular-nums text-primary-500">{ADVANCE.qualified}</span>
-              <span className="text-sm text-gray-500">of {advanceTotal} advances qualified</span>
-            </span>
-            <span className="rounded-full bg-[#eef4ff] px-2 py-0.5 text-xs font-semibold tabular-nums text-primary-500">{advancePct}%</span>
-          </span>
-          {/* One block per advance: qualified in blue, not qualified in amber. */}
-          <span className="flex h-9 gap-[3px]" role="img" aria-label={`${ADVANCE.qualified} of ${advanceTotal} advances qualified`}>
-            {Array.from({ length: advanceTotal }, (_, i) => (
-              <span key={i} className={`flex-1 rounded-[4px] ${i < ADVANCE.qualified ? "bg-primary-500" : "bg-[#fedf89]"}`} />
-            ))}
-          </span>
+    <Panel title="Commission Registry" subtitle={`Summary for ${PERIOD}`} className="flex-1">
+      {/* Plain counts: no target or total behind them, so no bars. Each row opens its list. */}
+      <div className="mt-2 flex flex-1 flex-col gap-6">
+        <div className="flex flex-1 flex-col gap-2.5">
+          <SectionHeading>Qualified Commission</SectionHeading>
+          <div className="flex flex-1 flex-col divide-y divide-gray-100 rounded-xl border border-gray-100">
+            <CountRow label="Qualified for Commission" value={QUALIFIED.value} screen="regular-commission" />
+            <CountRow label="Posted Commission" value={POSTED.value} screen="regular-commission" />
+            <CountRow label="Released Commission" value={RELEASED.value} screen="regular-commission" />
+            <CountRow label="For Compliance" value={COMPLIANCE.value} screen="compliance" attention />
+          </div>
         </div>
 
-        <div className="flex flex-col divide-y divide-gray-100 rounded-lg border border-gray-100 px-3">
-          <AdvanceRow label="Qualified" value={ADVANCE.qualified} badge="Active Status" color="#07389d" ok />
-          <AdvanceRow label="Not qualified" value={ADVANCE.notQualified} badge="Pending Review" color="#fedf89" ok={false} />
+        <div className="flex flex-col gap-2.5">
+          <span className="flex items-center justify-between gap-2">
+            <SectionHeading>My Advance Commission</SectionHeading>
+            <GoButton label="Open" screen="advance-commission" />
+          </span>
+          <div className="flex flex-1 flex-col gap-2">
+            <CountCard
+              label="Qualified Commission"
+              value={ADVANCE.qualified}
+              screen="advance-commission"
+              icon={AnimatedCheckCircleIcon}
+              badge={{ text: "Active Status", tone: "ok" }}
+            />
+            <CountCard
+              label="Not Qualified Commission"
+              value={ADVANCE.notQualified}
+              screen="advance-commission"
+              icon={AnimatedAlertIcon}
+              badge={{ text: "Pending Review", tone: "warn" }}
+            />
+          </div>
         </div>
       </div>
     </Panel>
-    </div>
   );
 }
