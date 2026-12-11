@@ -223,7 +223,7 @@ export default function RegularCommissionList() {
       ]}
     >
       <div className="flex h-full w-full flex-col">
-        <div className="shrink-0 px-5 py-3">
+        <div className="shrink-0 px-3 md:px-5 py-3">
           <div className="flex flex-col gap-1">
             <h1 className="text-base font-semibold text-gray-900">
               Regular Commission
@@ -235,7 +235,7 @@ export default function RegularCommissionList() {
         </div>
 
         {/* pb-4: same 16px gap between the seller card and the table card. */}
-        <div className="flex flex-col gap-4 px-5 pb-4">
+        <div className="flex flex-col gap-4 px-3 md:px-5 pb-4">
           {/* Highlighted caveat, same soft yellow as the selfie step's "Important" note. */}
           <div className="flex items-start gap-2 rounded-lg border border-yellow-200 bg-yellow-50 px-3 py-2 text-xs leading-[18px] text-yellow-900">
             <InfoIcon className="mt-px h-4 w-4 shrink-0 text-yellow-600" />
@@ -248,7 +248,7 @@ export default function RegularCommissionList() {
 
           {/* Compact seller bar: icon + seller ID on the left, the seller's
               ledger reports as small buttons (same light-blue look) on the right. */}
-          <div className="card flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-2.5">
+          <div className="card flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-3 md:px-4 py-2.5">
             <div className="flex min-w-0 items-center gap-2.5">
               <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary-25 text-primary-500">
                 <UserCheckIcon className="h-4 w-4" />
@@ -272,9 +272,9 @@ export default function RegularCommissionList() {
           </div>
         </div>
 
-        <div className="flex min-h-0 flex-1 flex-col px-5 pb-3 pt-0">
+        <div className="flex min-h-0 flex-1 flex-col px-3 md:px-5 pb-3 pt-0">
           <div className="card flex w-full flex-1 flex-col overflow-hidden">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 px-4 pt-1">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 px-3 md:px-4 pt-1">
               <RecordTabs
                 tabs={["My commission", "Teams Commission"]}
                 active={tab}
@@ -300,7 +300,7 @@ export default function RegularCommissionList() {
               <table className="w-full min-w-[1040px] border-collapse text-[13px]">
                 <thead className="table-head">
                   <tr className="text-left">
-                    <th className="w-10 px-4 py-2">
+                    <th className="w-10 px-3 md:px-4 py-2">
                       <Checkbox size="sm" />
                     </th>
                     <th className="px-2 py-2 font-semibold">Contract No.</th>
@@ -323,7 +323,7 @@ export default function RegularCommissionList() {
                       key={row.contractNo}
                       className="border-b border-gray-100 text-gray-600 transition-colors hover:bg-primary-25/50"
                     >
-                      <td className="px-4 py-1">
+                      <td className="px-3 md:px-4 py-1">
                         <Checkbox size="sm" />
                       </td>
                       <td className="px-2 py-1 font-medium text-gray-900">

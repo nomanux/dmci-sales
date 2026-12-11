@@ -48,7 +48,7 @@ function SectionTitle({ children }: { children: React.ReactNode }) {
 
 function UnitCard({ title, unit, index }: { title: string; unit: UnitBlock; index: number }) {
   return (
-    <motion.section variants={itemEnter} custom={index} className="card flex flex-col gap-4 p-5">
+    <motion.section variants={itemEnter} custom={index} className="card flex flex-col gap-4 p-3 md:p-5">
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-3">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
@@ -117,11 +117,11 @@ export default function UnitHoldingDetails() {
       orgBadge
     >
       <MotionConfig reducedMotion="user">
-        <motion.div initial="hidden" animate="show" className="flex w-full flex-col gap-5 px-5 py-3">
+        <motion.div initial="hidden" animate="show" className="flex w-full flex-col gap-5 px-3 md:px-5 py-3">
           <PageBackHeading title="Unit Holding Details" onBack={() => navigate({ screen: "unit-holding" })} />
 
           {/* Summary: holding ID and status, then the key facts */}
-          <motion.section variants={itemEnter} custom={0} className="card flex w-full flex-col gap-5 p-5">
+          <motion.section variants={itemEnter} custom={0} className="card flex w-full flex-col gap-5 p-3 md:p-5">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div className="flex flex-col gap-1">
                 <span className="text-sm font-medium text-gray-500">Unit Holding ID</span>
@@ -146,7 +146,7 @@ export default function UnitHoldingDetails() {
           </motion.section>
 
           {/* Holding: the three dates as a timeline, then the remaining fields */}
-          <motion.section variants={itemEnter} custom={1} className="card flex w-full flex-col gap-5 p-5">
+          <motion.section variants={itemEnter} custom={1} className="card flex w-full flex-col gap-5 p-3 md:p-5">
             <SectionTitle>Holding</SectionTitle>
 
             <ol className="grid grid-cols-1 gap-4 sm:grid-cols-3 sm:gap-0">

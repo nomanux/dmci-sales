@@ -74,7 +74,7 @@ export function ProfileNoticeBanner() {
   const [open, setOpen] = useState(true);
   if (!open) return null;
   return (
-    <div role="note" className="flex h-8 shrink-0 items-center gap-3 bg-primary-600 px-4 text-white sm:px-5">
+    <div role="note" className="flex h-8 shrink-0 items-center gap-3 bg-primary-600 px-3 text-white sm:px-5">
       <p className="flex flex-1 items-center justify-center gap-2 truncate text-xs sm:text-[13px]">
         <InfoIcon className="h-4 w-4 shrink-0" />
         <span className="truncate">
@@ -112,7 +112,7 @@ export function DashboardHeading() {
 
 export function Card({ title, aside, children, className = "" }: { title: string; aside?: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <section className={`flex min-w-0 flex-col gap-3 rounded-xl border border-gray-200 bg-white p-4 ${className}`}>
+    <section className={`flex min-w-0 flex-col gap-3 rounded-xl border border-gray-200 bg-white p-3 md:p-4 ${className}`}>
       <div className="flex items-baseline justify-between gap-3">
         <h2 className="text-[15px] font-semibold text-gray-900">{title}</h2>
         {aside}

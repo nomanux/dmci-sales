@@ -69,7 +69,7 @@ export default function ChangePasswordPage() {
         { label: "Change Password" },
       ]}
     >
-      <div className="flex w-full flex-col gap-4 px-5 py-3">
+      <div className="flex w-full flex-col gap-4 px-3 md:px-5 py-3">
         <PageBackHeading title="Change Password" />
 
         <form
@@ -77,11 +77,11 @@ export default function ChangePasswordPage() {
           noValidate
           className="card flex w-full flex-col overflow-hidden"
         >
-          <h3 className="border-b border-gray-200 px-5 py-3 text-base font-semibold text-gray-900">
+          <h3 className="border-b border-gray-200 px-3 md:px-5 py-3 text-base font-semibold text-gray-900">
             Password Details
           </h3>
 
-          <div className="flex max-w-xl flex-col gap-5 px-5 py-5">
+          <div className="flex max-w-xl flex-col gap-5 px-3 md:px-5 py-5">
             {saved && (
               <div
                 role="status"

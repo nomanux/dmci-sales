@@ -154,7 +154,7 @@ export default function LotteryUnitPicker() {
       orgBadge
     >
       <div className="flex h-full w-full flex-col">
-        <div className="shrink-0 px-5 py-3">
+        <div className="shrink-0 px-3 md:px-5 py-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-col gap-1">
               <h1 className="text-base font-semibold text-gray-900">
@@ -176,9 +176,9 @@ export default function LotteryUnitPicker() {
           </div>
         </div>
 
-        <div className="flex min-h-0 flex-1 flex-col px-5 pb-3 pt-0">
+        <div className="flex min-h-0 flex-1 flex-col px-3 md:px-5 pb-3 pt-0">
           <div className="card flex min-h-0 w-full flex-1 flex-col">
-            <div className="flex items-center justify-between gap-2 border-b border-gray-100 px-6 py-3">
+            <div className="flex items-center justify-between gap-2 border-b border-gray-100 px-3 md:px-6 py-3">
               <div className="flex items-center gap-2">
                 <input
                   type="text"
@@ -217,7 +217,7 @@ export default function LotteryUnitPicker() {
                 Refresh Unit Availability
               </Button>
             </div>
-            <div className="border-b border-gray-100 px-6 py-4">
+            <div className="border-b border-gray-100 px-3 md:px-6 py-4">
               <div className="flex flex-col gap-1">
                 <h2 className="text-base font-semibold text-gray-900">
                   Allegra Garden Palace - Amina
@@ -229,7 +229,7 @@ export default function LotteryUnitPicker() {
               </div>
             </div>
 
-            <div className="sticky top-0 z-10 flex items-center justify-between border-b border-gray-100 bg-gray-50 px-6 py-2">
+            <div className="sticky top-0 z-10 flex items-center justify-between border-b border-gray-100 bg-gray-50 px-3 md:px-6 py-2">
               <div className="grid grid-cols-[110px_1fr] text-xs font-semibold uppercase tracking-wide text-gray-500">
                 <span>Floor</span>
                 <span>Units</span>
@@ -312,7 +312,7 @@ export default function LotteryUnitPicker() {
                 return (
                   <div
                     key={floor.towerCode + floor.floorNumber}
-                    className="flex gap-4 border-b border-gray-100 px-6 py-4 last:border-b-0"
+                    className="flex gap-4 border-b border-gray-100 px-3 md:px-6 py-4 last:border-b-0"
                   >
                     <div className="flex w-[90px] shrink-0 flex-col items-center justify-center gap-0.5 rounded-md bg-blue-50 py-3 text-center">
                       <span className="text-xs font-medium text-gray-700">
@@ -440,7 +440,7 @@ export default function LotteryUnitPicker() {
         </RightDrawer>
 
         {selected && (
-          <div className="flex min-h-[68px] shrink-0 items-center justify-between border-t border-gray-200 bg-white px-6 py-4 shadow-[0_-1px_2px_rgba(10,13,18,0.05)]">
+          <div className="flex min-h-[68px] shrink-0 items-center justify-between border-t border-gray-200 bg-white px-3 md:px-6 py-4 shadow-[0_-1px_2px_rgba(10,13,18,0.05)]">
             <div className="flex items-center gap-3">
               <span className="text-sm text-gray-500">Selected Unit:</span>
               <span className="flex items-center gap-2 rounded-md bg-gray-50 px-3 py-1.5 text-sm font-medium text-gray-900">

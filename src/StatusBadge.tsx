@@ -149,7 +149,7 @@ export function TableCardHeader({
   rightSlot?: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-200 px-4 py-3">
+    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-200 px-3 py-3 md:px-4">
       <div className="flex min-w-0 basis-full items-center gap-4 sm:basis-auto">
         {title && (
           <h2 className="text-base font-semibold text-gray-900">{title}</h2>
@@ -176,7 +176,7 @@ export function RecordTabs({
   const reduceMotion = useReducedMotion();
 
   return (
-    <div className="flex items-center gap-6 border-b border-gray-100 px-6">
+    <div className="flex items-center gap-6 border-b border-gray-100 px-3 md:px-6">
       {tabs.map((tab) => (
         <button
           key={tab}

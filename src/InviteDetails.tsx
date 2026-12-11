@@ -116,7 +116,7 @@ export default function InviteDetails() {
       orgBadge
     >
       <div className="flex h-full w-full flex-col">
-        <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-auto px-5 py-3">
+        <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-auto px-3 md:px-5 py-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-3">
               <button
@@ -141,7 +141,7 @@ export default function InviteDetails() {
           <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
             <div className="flex flex-col gap-5">
               <section className="card overflow-hidden">
-                <div className="flex items-center justify-between border-b border-gray-200 px-5 py-3">
+                <div className="flex items-center justify-between border-b border-gray-200 px-3 md:px-5 py-3">
                   <h2 className="text-base font-semibold text-gray-900">Link Activity</h2>
                   {/* Only a live link is worth copying. */}
                   {invite.status === "Active" && (
@@ -150,7 +150,7 @@ export default function InviteDetails() {
                     </button>
                   )}
                 </div>
-                <div className="flex flex-col gap-5 px-5 py-4 md:flex-row md:items-start md:justify-between">
+                <div className="flex flex-col gap-5 px-3 md:px-5 py-4 md:flex-row md:items-start md:justify-between">
                   <StageTimeline steps={linkSteps(invite, () => invite.tisNo && navigate({ screen: "tis-details", itemId: invite.tisNo }))} />
                   <div className="w-full shrink-0 rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 md:w-[230px]">
                     <p className="text-sm text-gray-700">{EXPIRY[invite.status][0]}</p>
@@ -164,8 +164,8 @@ export default function InviteDetails() {
               </section>
 
               <section className="card overflow-hidden">
-                <h2 className="border-b border-gray-200 px-5 py-3 text-base font-semibold text-gray-900">Invitation Details</h2>
-                <dl className="m-0 grid grid-cols-1 gap-x-5 gap-y-4 px-5 py-4 sm:grid-cols-2 md:grid-cols-4">
+                <h2 className="border-b border-gray-200 px-3 md:px-5 py-3 text-base font-semibold text-gray-900">Invitation Details</h2>
+                <dl className="m-0 grid grid-cols-1 gap-x-5 gap-y-4 px-3 md:px-5 py-4 sm:grid-cols-2 md:grid-cols-4">
                   <div className="flex flex-col gap-1">
                     <dt className="text-sm text-gray-600">Application Type</dt>
                     <dd className="m-0">
@@ -193,7 +193,7 @@ export default function InviteDetails() {
           </div>
         </div>
 
-        <div className="flex shrink-0 items-center justify-end gap-3 border-t border-gray-200 bg-white px-5 py-3">
+        <div className="flex shrink-0 items-center justify-end gap-3 border-t border-gray-200 bg-white px-3 md:px-5 py-3">
           <Button variant="secondary" size="md" className="min-w-[160px]" onClick={backToList}>
             Cancel
           </Button>

@@ -255,9 +255,9 @@ const ROWS: RegistrationRow[] = [
 function LiveBatchBanner() {
   const closesIn = useCountdown(4 * 3600 + 9 * 60 + 13);
   return (
-    <div className="shrink-0 px-5 py-0">
+    <div className="shrink-0 px-3 md:px-5 py-0">
       <div className="flex w-full flex-col overflow-hidden rounded-xl border border-primary-500 shadow-[0_1px_2px_rgba(10,13,18,0.05)]">
-        <div className="flex flex-wrap items-center justify-between gap-3 bg-primary-600 px-5 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 bg-primary-600 px-3 md:px-5 py-3">
           <div className="flex items-center gap-3">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 text-xs font-semibold text-white">
               <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-success-500" />
@@ -274,7 +274,7 @@ function LiveBatchBanner() {
             </span>
           </div>
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-3 bg-primary-50 px-5 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 bg-primary-50 px-3 md:px-5 py-3">
           <div className="flex flex-wrap items-center gap-3 text-sm">
             <span className="rounded-md bg-primary-900 px-2 py-1 text-xs font-semibold text-white">
               OPENS
@@ -379,7 +379,7 @@ export default function LotteryRegistrationList() {
       orgBadge
     >
       <div className="flex h-full w-full flex-col">
-        <div className="shrink-0 px-5 py-3">
+        <div className="shrink-0 px-3 md:px-5 py-3">
           <div className="flex flex-col gap-1">
             <h1 className="text-base font-semibold text-gray-900">
               Lottery Registration
@@ -392,9 +392,9 @@ export default function LotteryRegistrationList() {
 
         <LiveBatchBanner />
 
-        <div className="flex min-h-0 flex-1 flex-col px-5 pb-3 pt-3">
+        <div className="flex min-h-0 flex-1 flex-col px-3 md:px-5 pb-3 pt-3">
           <div className="card flex w-full flex-1 flex-col overflow-hidden">
-            <div className="flex items-center gap-2 border-b border-gray-200 px-4 py-3">
+            <div className="flex items-center gap-2 border-b border-gray-200 px-3 md:px-4 py-3">
               <input
                 type="text"
                 placeholder="Search..."

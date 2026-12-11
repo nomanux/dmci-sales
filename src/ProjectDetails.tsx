@@ -20,7 +20,7 @@ import {
  */
 
 // Main page cards use the shared `.card` surface (tailwind.css).
-const MAIN_CARD = "card flex w-full flex-col gap-4 p-5";
+const MAIN_CARD = "card flex w-full flex-col gap-4 p-3 md:p-5";
 
 const RESOURCE_TABS: { label: string; screen: Screen }[] = [
   { label: "Tower", screen: "tower" },
@@ -430,7 +430,7 @@ export default function ProjectDetails() {
       ]}
       orgBadge
     >
-      <div className="flex w-full flex-col gap-5 px-5 py-3">
+      <div className="flex w-full flex-col gap-5 px-3 md:px-5 py-3">
         <PageBackHeading
           title="Project Details"
           onBack={() => navigate({ screen: "properties" })}

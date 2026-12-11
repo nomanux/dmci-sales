@@ -290,7 +290,7 @@ export default function UnitAvailabilityList() {
       orgBadge
     >
       <div className="flex h-full w-full flex-col">
-        <div className="shrink-0 px-5 py-3">
+        <div className="shrink-0 px-3 md:px-5 py-3">
           <div className="flex flex-col gap-1">
             <h1 className="text-base font-semibold text-gray-900">
               Unit Availability
@@ -301,7 +301,7 @@ export default function UnitAvailabilityList() {
           </div>
         </div>
 
-        <div className="flex min-h-0 flex-1 flex-col px-5 pb-3 pt-0">
+        <div className="flex min-h-0 flex-1 flex-col px-3 md:px-5 pb-3 pt-0">
           <div className="card flex w-full flex-1 flex-col overflow-hidden">
             <TableCardHeader
               leftSlot={
@@ -341,7 +341,7 @@ export default function UnitAvailabilityList() {
                 <table className="w-full min-w-[1040px] border-collapse whitespace-nowrap text-[13px] md:whitespace-normal">
                   <thead className="table-head">
                     <tr className="text-left">
-                      <th className="w-10 px-4 py-2">
+                      <th className="w-10 px-3 md:px-4 py-2">
                         <Checkbox size="sm" />
                       </th>
                       <th className="px-2 py-2 font-semibold">Project</th>
@@ -364,7 +364,7 @@ export default function UnitAvailabilityList() {
                         variants={rowVariants}
                         className="border-b border-gray-100 text-gray-600 transition-colors hover:bg-primary-25/50"
                       >
-                        <td className="px-4 py-1">
+                        <td className="px-3 md:px-4 py-1">
                           <Checkbox size="sm" />
                         </td>
                         <td className="px-2 py-1 font-medium text-gray-900">
@@ -425,7 +425,7 @@ export default function UnitAvailabilityList() {
                 exit="exit"
                 className="flex-1 min-h-0 overflow-auto [scrollbar-gutter:stable]"
               >
-                <motion.div variants={propertyListVariants} className="flex flex-col gap-8 p-6">
+                <motion.div variants={propertyListVariants} className="flex flex-col gap-8 p-3 md:p-6">
                   {[
                     { code: "AGP", name: "C- Amina", status: "Available" },
                     { code: "TWP", name: "C- Bella", status: "Available" },

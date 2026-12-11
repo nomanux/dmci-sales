@@ -254,13 +254,13 @@ function TableView({
     <div className="card flex h-full w-full flex-col overflow-hidden">
       <TableCardHeader
         leftSlot={
-          <div className="flex items-center gap-2">
+          <div className="flex w-full min-w-0 items-center gap-2 sm:w-auto">
             <input
               type="text"
               placeholder="Search..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-56 rounded-md border border-gray-300 px-2.5 py-1.5 text-xs placeholder-gray-500 focus:border-brand-400 focus:outline-none"
+              className="min-w-0 flex-1 rounded-md border border-gray-300 px-2.5 py-1.5 text-xs placeholder-gray-500 focus:border-brand-400 focus:outline-none sm:w-56 sm:flex-none"
             />
             <FilterTrigger
               activeFilterCount={activeFilterCount}
@@ -280,12 +280,12 @@ function TableView({
         variants={viewEnter}
         initial="hidden"
         animate="show"
-        className="flex-1 min-h-0 overflow-auto [scrollbar-gutter:stable]"
+        className="flex-1 min-h-0 overflow-auto md:[scrollbar-gutter:stable]"
       >
-        <table className="w-full min-w-[960px] border-collapse text-[13px]">
+        <table className="w-full min-w-[960px] border-collapse whitespace-nowrap text-[13px] md:whitespace-normal">
           <thead className="table-head">
             <tr className="shadow-[inset_0_-1px_0_0_#e5e7eb] bg-gray-50 text-left text-gray-500">
-              <th className="w-10 px-4 py-2">
+              <th className="w-10 px-3 py-2 md:px-4">
                 <Checkbox size="sm" />
               </th>
               <th className="px-2 py-2 font-semibold">Code</th>
@@ -305,7 +305,7 @@ function TableView({
                 custom={index}
                 className="border-b border-gray-100 text-gray-600 hover:bg-gray-50"
               >
-                <td className="px-4 py-2">
+                <td className="px-3 py-2 md:px-4">
                   <Checkbox size="sm" />
                 </td>
                 <td className="px-2 py-2 font-semibold text-gray-900">
@@ -393,13 +393,13 @@ function GridView({
     <div className="card flex h-full w-full flex-col overflow-hidden">
       <TableCardHeader
         leftSlot={
-          <div className="flex items-center gap-2">
+          <div className="flex w-full min-w-0 items-center gap-2 sm:w-auto">
             <input
               type="text"
               placeholder="Search..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-56 rounded-md border border-gray-300 px-2.5 py-1.5 text-xs placeholder-gray-500 focus:border-brand-400 focus:outline-none"
+              className="min-w-0 flex-1 rounded-md border border-gray-300 px-2.5 py-1.5 text-xs placeholder-gray-500 focus:border-brand-400 focus:outline-none sm:w-56 sm:flex-none"
             />
             <FilterTrigger
               activeFilterCount={activeFilterCount}
@@ -414,7 +414,7 @@ function GridView({
         variants={viewEnter}
         initial="hidden"
         animate="show"
-        className="grid flex-1 min-h-0 auto-rows-min grid-cols-[repeat(auto-fill,minmax(256px,1fr))] items-start gap-5 overflow-auto p-6 [scrollbar-gutter:stable]"
+        className="grid flex-1 min-h-0 auto-rows-min grid-cols-[repeat(auto-fill,minmax(min(256px,100%),1fr))] items-start gap-3 overflow-auto p-3 md:gap-5 md:p-6 md:[scrollbar-gutter:stable]"
       >
         {filteredCards.map((card, index) => (
           <motion.div
@@ -522,14 +522,14 @@ export default function PropertiesListView() {
       orgBadge
     >
       <div className="flex h-full w-full flex-col">
-        <div className="shrink-0 px-5 py-3">
+        <div className="shrink-0 px-3 py-3 md:px-5">
           <div className="flex flex-col gap-1">
             <h1 className="text-base font-semibold text-gray-900">Projects</h1>
             <p className="text-xs text-gray-600">89 Projects available</p>
           </div>
         </div>
 
-        <div className="flex min-h-0 flex-1 flex-col px-5 pb-3 pt-0">
+        <div className="flex min-h-0 flex-1 flex-col px-3 pb-3 pt-0 md:px-5">
           <MotionConfig reducedMotion="user">
           {view === "list" ? (
             <TableView

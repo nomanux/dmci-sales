@@ -56,10 +56,10 @@ export default function ForComplianceDetails() {
       ]}
       orgBadge
     >
-      <div className="flex w-full flex-col gap-4 px-5 py-3">
+      <div className="flex w-full flex-col gap-4 px-3 md:px-5 py-3">
         <PageBackHeading title="Compliance Details" onBack={() => navigate({ screen: "compliance" })} />
 
-        <section className="card flex w-full flex-col gap-4 p-5">
+        <section className="card flex w-full flex-col gap-4 p-3 md:p-5">
           <h3 className="text-base font-semibold text-gray-900">Information</h3>
           <div className="grid grid-cols-1 gap-x-10 gap-y-4 lg:grid-cols-2">
             <KeyValueList rows={leftRows} />

@@ -37,15 +37,15 @@ export default function AdvanceCommissionDetails() {
         { label: "Detail" },
       ]}
     >
-      <div className="flex w-full flex-col gap-4 px-5 py-3">
+      <div className="flex w-full flex-col gap-4 px-3 md:px-5 py-3">
         <PageBackHeading title="Advance Commission Detail" onBack={() => navigate({ screen: "advance-commission" })} />
 
-        <section className="card flex w-full flex-col gap-4 p-5">
+        <section className="card flex w-full flex-col gap-4 p-3 md:p-5">
           <h3 className="text-base font-semibold text-gray-900">Seller Information</h3>
           <KeyValueList rows={sellerRows} />
         </section>
 
-        <section className="card flex w-full flex-col gap-4 p-5">
+        <section className="card flex w-full flex-col gap-4 p-3 md:p-5">
           <h3 className="text-base font-semibold text-gray-900">Reservation Information</h3>
           <KeyValueList rows={reservationRows} />
         </section>

@@ -133,16 +133,16 @@ export default function ClientsList() {
       orgBadge
     >
       <div className="flex h-full w-full flex-col">
-        <div className="shrink-0 px-5 py-3">
+        <div className="shrink-0 px-3 md:px-5 py-3">
           <div className="flex flex-col gap-1">
             <h1 className="text-base font-semibold text-gray-900">Clients</h1>
             <p className="text-xs text-gray-600">{filteredRows.length} clients available</p>
           </div>
         </div>
 
-        <div className="flex min-h-0 flex-1 flex-col px-5 pb-3 pt-0">
+        <div className="flex min-h-0 flex-1 flex-col px-3 md:px-5 pb-3 pt-0">
           <div className="card flex w-full flex-1 flex-col overflow-hidden">
-            <div className="flex items-center gap-2 border-b border-gray-200 px-4 py-3">
+            <div className="flex items-center gap-2 border-b border-gray-200 px-3 md:px-4 py-3">
               <input
                 type="text"
                 placeholder="Search..."

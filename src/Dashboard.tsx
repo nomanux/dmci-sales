@@ -172,7 +172,7 @@ function ProfileNoticeBanner() {
   const [open, setOpen] = useState(true);
   if (!open) return null;
   return (
-    <div role="note" className="flex items-center gap-3 bg-primary-600 px-4 py-2 text-white sm:px-5">
+    <div role="note" className="flex items-center gap-3 bg-primary-600 px-3 py-2 text-white sm:px-5">
       <p className="flex flex-1 items-start justify-center gap-2 text-center text-xs sm:text-sm">
         <InfoIcon className="mt-0.5 h-4 w-4 shrink-0" />
         <span>
@@ -352,14 +352,14 @@ export default function Dashboard() {
   return (
     <Layout active="dashboard" breadcrumb={["Dashboard"]}>
       <ProfileNoticeBanner />
-      <div className="flex w-full flex-col gap-4 px-4 py-4 sm:gap-5 sm:px-5 sm:py-5">
+      <div className="flex w-full flex-col gap-4 px-3 py-4 sm:gap-5 sm:px-5 sm:py-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h1 className="text-lg font-semibold text-gray-900 sm:text-xl">Welcome back, {CURRENT_USER.name}</h1>
           <DashboardSwitch current="dashboard" />
         </div>
 
         {/* Unit Holding Overview */}
-        <section className="card flex w-full flex-col gap-5 rounded-lg p-4 sm:rounded-xl sm:p-6">
+        <section className="card flex w-full flex-col gap-5 rounded-lg p-3 sm:rounded-xl sm:p-6">
           <CardHeader title="Unit Holding Overview" subtitle={`Summary for ${PERIOD}`} />
 
           <div className="flex flex-col gap-4 sm:gap-5 lg:flex-row">
@@ -372,7 +372,7 @@ export default function Dashboard() {
         </section>
 
         {/* Unit Hold Summary by Sales Group */}
-        <section className="card flex w-full flex-col gap-5 rounded-lg p-4 sm:rounded-xl sm:p-6">
+        <section className="card flex w-full flex-col gap-5 rounded-lg p-3 sm:rounded-xl sm:p-6">
           <CardHeader
             title="Unit Hold Summary by Sales Group"
             subtitle="Number of unit holds by status for each Sales Group."
@@ -386,7 +386,7 @@ export default function Dashboard() {
         </section>
 
         {/* Commission Registry */}
-        <section className="card flex w-full flex-col gap-5 rounded-lg p-4 sm:rounded-xl sm:p-6">
+        <section className="card flex w-full flex-col gap-5 rounded-lg p-3 sm:rounded-xl sm:p-6">
           <CardHeader title="COMMISSION REGISTRY" subtitle={`Summary for ${PERIOD}`} />
 
           <div className="flex flex-col gap-3 sm:gap-5">

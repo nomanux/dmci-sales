@@ -45,15 +45,15 @@ export default function ProfilePage() {
         { label: "Profile" },
       ]}
     >
-      <div className="flex w-full flex-col gap-4 px-5 py-3">
+      <div className="flex w-full flex-col gap-4 px-3 md:px-5 py-3">
         <PageBackHeading title="Profile" />
 
         <section className="card flex w-full flex-col overflow-hidden">
-          <h3 className="border-b border-gray-200 px-5 py-3 text-base font-semibold text-gray-900">
+          <h3 className="border-b border-gray-200 px-3 md:px-5 py-3 text-base font-semibold text-gray-900">
             Profile Information
           </h3>
 
-          <div className="flex items-center gap-4 border-b border-gray-200 px-5 py-5">
+          <div className="flex items-center gap-4 border-b border-gray-200 px-3 md:px-5 py-5">
             <UserAvatar className="h-24 w-24 border-0 bg-gray-200 text-2xl text-brand-600" />
             <div className="flex min-w-0 flex-col gap-1">
               <span className="truncate text-lg font-semibold text-brand-600">
@@ -78,7 +78,7 @@ export default function ProfilePage() {
             </div>
           </div>
 
-          <div className="px-5 py-5">
+          <div className="px-3 md:px-5 py-5">
             <KeyValueList rows={rows} />
           </div>
         </section>

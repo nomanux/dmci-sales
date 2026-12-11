@@ -70,7 +70,7 @@ export default function ComputationSheet() {
       orgBadge
     >
       <div className="flex h-full w-full flex-col">
-        <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-5 py-3 [scrollbar-gutter:stable]">
+        <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-3 md:px-5 py-3 [scrollbar-gutter:stable]">
           <div className="flex w-full flex-wrap items-center justify-between gap-3">
             <h1 className="text-lg font-semibold text-gray-900">Computation Sheet</h1>
             <Button variant="primary" size="sm">
@@ -79,7 +79,7 @@ export default function ComputationSheet() {
             </Button>
           </div>
 
-          <div className="card w-full p-4">
+          <div className="card w-full p-3 md:p-4">
             <div className="flex max-w-5xl flex-col gap-5">
               {/* Reservation info */}
               <div className="grid grid-cols-1 gap-x-10 gap-y-2 sm:grid-cols-2">
@@ -151,7 +151,7 @@ export default function ComputationSheet() {
         </div>
 
         {/* Bottom action bar */}
-        <div className="flex w-full flex-wrap items-center justify-end gap-3 border-t border-gray-200 bg-white px-5 py-3">
+        <div className="flex w-full flex-wrap items-center justify-end gap-3 border-t border-gray-200 bg-white px-3 md:px-5 py-3">
           <Button variant="tertiary" size="sm">
             <RotateCcwIcon className="h-4 w-4" />
             Reset

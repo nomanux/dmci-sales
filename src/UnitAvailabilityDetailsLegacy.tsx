@@ -47,10 +47,10 @@ export default function UnitAvailabilityDetailsLegacy() {
       ]}
       orgBadge
     >
-      <div className="flex w-full flex-col gap-4 px-5 py-3">
+      <div className="flex w-full flex-col gap-4 px-3 md:px-5 py-3">
         <PageBackHeading title="Details" onBack={() => navigate({ screen: "unit-availability" })} />
 
-        <section className="card flex w-full flex-col gap-4 p-5">
+        <section className="card flex w-full flex-col gap-4 p-3 md:p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-xl font-semibold text-primary-500">{unitCode.toUpperCase()}</h2>
             <DownloadPdfButton />
@@ -66,12 +66,12 @@ export default function UnitAvailabilityDetailsLegacy() {
           </div>
         </section>
 
-        <section className="card flex w-full items-center justify-between px-6 py-5">
+        <section className="card flex w-full items-center justify-between px-3 md:px-6 py-5">
           <span className="text-sm text-gray-500">List Price:</span>
           <span className="text-base font-bold text-gray-900">Php 8,695,000.00</span>
         </section>
 
-        <div className="flex items-start gap-3 rounded-lg border border-primary-50 bg-blue-50 px-5 py-4 text-sm text-gray-700">
+        <div className="flex items-start gap-3 rounded-lg border border-primary-50 bg-blue-50 px-3 md:px-5 py-4 text-sm text-gray-700">
           <InfoIcon className="h-5 w-5 shrink-0 text-primary-500" />
           <p>
             <strong className="font-semibold text-gray-900">Disclaimer:</strong> Holding of this unit/parking slot is still

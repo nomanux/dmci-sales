@@ -133,14 +133,14 @@ export default function InviteLinkCard({
   if (bare) return body;
   return (
     <section className="card overflow-hidden">
-      <div className="flex items-center justify-between border-b border-gray-200 px-4 py-3">
+      <div className="flex items-center justify-between border-b border-gray-200 px-3 md:px-4 py-3">
         <h2 className="text-base font-semibold text-gray-900">Client Link</h2>
         <span className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-xs font-medium ${badge.className}`}>
           <span aria-hidden className={`h-1.5 w-1.5 rounded-full ${badge.dot}`} />
           {badge.label}
         </span>
       </div>
-      <div className="px-4 py-4">{body}</div>
+      <div className="px-3 md:px-4 py-4">{body}</div>
     </section>
   );
 }

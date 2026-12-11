@@ -287,7 +287,7 @@ export default function CreateInvitePage() {
       orgBadge
     >
       <div className="flex h-full w-full flex-col">
-        <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-auto px-5 py-3">
+        <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-auto px-3 md:px-5 py-3">
           <div className="flex items-center gap-3">
             <button
               type="button"
@@ -334,8 +334,8 @@ export default function CreateInvitePage() {
             {/* Form */}
             {/* No overflow-hidden: it clipped the dropdown lists of the bottom row. */}
             <section className="card">
-              <h2 className="border-b border-gray-200 px-5 py-3 text-base font-semibold text-gray-900">Invitation Details</h2>
-              <div className="flex flex-col gap-4 px-5 py-4">
+              <h2 className="border-b border-gray-200 px-3 md:px-5 py-3 text-base font-semibold text-gray-900">Invitation Details</h2>
+              <div className="flex flex-col gap-4 px-3 md:px-5 py-4">
                 <fieldset className="m-0 flex flex-col gap-1.5 border-0 p-0">
                   <legend className="mb-1.5 p-0 text-sm font-medium text-gray-700">Application Type</legend>
                   {/* The visible type cards share the row equally (two for now). */}
@@ -427,7 +427,7 @@ export default function CreateInvitePage() {
         </div>
 
         {/* Actions stay at the bottom while the form scrolls. */}
-        <div className="flex shrink-0 items-center justify-end gap-3 border-t border-gray-200 bg-white px-5 py-3">
+        <div className="flex shrink-0 items-center justify-end gap-3 border-t border-gray-200 bg-white px-3 md:px-5 py-3">
           {attempted && Object.keys(errors).length > 0 && (
             <span role="alert" className="mr-auto text-sm text-error-600">
               Fill in the fields marked in red.

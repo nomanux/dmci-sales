@@ -47,7 +47,7 @@ function FactTile({ label, value, icon: Icon }: Field & { icon: (props: { classN
 
 function FieldGroup({ title, fields }: { title: string; fields: Field[] }) {
   return (
-    <div className="flex flex-col gap-4 border-b border-gray-100 px-6 py-5 md:border-b-0 md:border-r last:border-r-0">
+    <div className="flex flex-col gap-4 border-b border-gray-100 px-3 md:px-6 py-5 md:border-b-0 md:border-r last:border-r-0">
       <h3 className="text-xs font-semibold uppercase tracking-wider text-gray-500">{title}</h3>
       <dl className="flex flex-col gap-3.5">
         {fields.map((f) => (
@@ -103,14 +103,14 @@ export default function UnitAvailabilityDetails() {
       ]}
       orgBadge
     >
-      <div className="flex w-full flex-col gap-5 px-5 py-3">
+      <div className="flex w-full flex-col gap-5 px-3 md:px-5 py-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <PageBackHeading title="Unit details" onBack={() => navigate({ screen: "unit-availability" })} />
           <DownloadPdfButton />
         </div>
 
         {/* Summary: photo, identity, key facts, price */}
-        <section aria-labelledby="unit-title" className="card flex w-full flex-col gap-7 p-5 lg:flex-row">
+        <section aria-labelledby="unit-title" className="card flex w-full flex-col gap-7 p-3 md:p-5 lg:flex-row">
           <div className="flex min-h-[260px] flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-gray-300 bg-gray-50 p-6 text-center lg:w-[400px] lg:shrink-0">
             <NoPhotoFigure className="w-full max-w-[200px]" />
             <p className="text-sm font-semibold text-gray-700">No unit photo yet</p>
@@ -163,7 +163,7 @@ export default function UnitAvailabilityDetails() {
 
         {/* Everything else, grouped */}
         <section aria-labelledby="spec-title" className="card w-full overflow-hidden">
-          <div className="border-b border-gray-200 px-6 py-4">
+          <div className="border-b border-gray-200 px-3 md:px-6 py-4">
             <h2 id="spec-title" className="text-lg font-semibold text-gray-900">
               Unit specifications
             </h2>

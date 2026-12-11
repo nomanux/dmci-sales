@@ -118,14 +118,14 @@ export default function UnitStyleTable({
       orgBadge
     >
       <div className="flex h-full w-full flex-col">
-        <div className="shrink-0 px-5 py-3">
+        <div className="shrink-0 px-3 md:px-5 py-3">
           <PageBackHeading
             title={title}
             onBack={() => navigate({ screen: "project-details", project })}
           />
         </div>
 
-        <div className="flex min-h-0 flex-1 flex-col px-5 pb-3 pt-0">
+        <div className="flex min-h-0 flex-1 flex-col px-3 md:px-5 pb-3 pt-0">
           <div className="card flex w-full flex-1 flex-col overflow-hidden">
             <TableCardHeader
               leftSlot={
@@ -142,7 +142,7 @@ export default function UnitStyleTable({
               <table className="w-full min-w-[960px] border-collapse text-[13px]">
                 <thead className="table-head">
                   <tr className="shadow-[inset_0_-1px_0_0_#e5e7eb] bg-gray-50 text-left text-gray-500">
-                    <th className="w-10 px-4 py-2">
+                    <th className="w-10 px-3 md:px-4 py-2">
                       <Checkbox size="sm" />
                     </th>
                     <th className="px-2 py-2 font-semibold">Project</th>
@@ -177,7 +177,7 @@ export default function UnitStyleTable({
                       key={index}
                       className="border-b border-gray-100 text-gray-600 hover:bg-gray-50"
                     >
-                      <td className="px-4 py-1">
+                      <td className="px-3 md:px-4 py-1">
                         <Checkbox size="sm" />
                       </td>
                       <td className="px-2 py-1 font-medium text-gray-900">

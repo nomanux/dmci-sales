@@ -41,7 +41,7 @@ export default function TisDetails() {
       ]}
       orgBadge
     >
-      <div className="flex w-full flex-col gap-3 px-5 py-3">
+      <div className="flex w-full flex-col gap-3 px-3 md:px-5 py-3">
         <div className="flex flex-wrap items-center gap-3">
           <button
             type="button"
@@ -64,8 +64,8 @@ export default function TisDetails() {
 
         <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
           <section className="card overflow-hidden">
-            <h2 className="border-b border-gray-200 px-5 py-3 text-base font-semibold text-gray-900">Progress</h2>
-            <ol className="m-0 list-none px-5 py-1">
+            <h2 className="border-b border-gray-200 px-3 md:px-5 py-3 text-base font-semibold text-gray-900">Progress</h2>
+            <ol className="m-0 list-none px-3 md:px-5 py-1">
               {STAGES.map((stage, i) => {
                 const state = tis.progress[i];
                 return (
@@ -113,7 +113,7 @@ function StepNumber({ n, state }: { n: number; state: StageState }) {
 
 function DetailCard({ title, rows }: { title: string; rows: string[][] }) {
   return (
-    <section className="card px-4 py-4">
+    <section className="card px-3 md:px-4 py-4">
       <h2 className="mb-2 text-base font-semibold text-gray-900">{title}</h2>
       <dl className="m-0">
         {rows.map(([k, v]) => (

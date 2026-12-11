@@ -125,7 +125,7 @@ export default function ParkingSlotList() {
       orgBadge
     >
       <div className="flex h-full w-full flex-col">
-        <div className="shrink-0 px-5 py-3">
+        <div className="shrink-0 px-3 md:px-5 py-3">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               {project && (
@@ -154,7 +154,7 @@ export default function ParkingSlotList() {
           </div>
         </div>
 
-        <div className="flex min-h-0 flex-1 flex-col px-5 pb-3 pt-0">
+        <div className="flex min-h-0 flex-1 flex-col px-3 md:px-5 pb-3 pt-0">
           <div className="card flex w-full flex-1 flex-col overflow-hidden">
             <TableCardHeader
               leftSlot={
