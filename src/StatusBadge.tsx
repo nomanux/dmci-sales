@@ -149,14 +149,14 @@ export function TableCardHeader({
   rightSlot?: React.ReactNode;
 }) {
   return (
-    <div className="flex items-center justify-between gap-2 border-b border-gray-200 px-4 py-3">
-      <div className="flex items-center gap-4">
+    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-200 px-4 py-3">
+      <div className="flex min-w-0 basis-full items-center gap-4 sm:basis-auto">
         {title && (
           <h2 className="text-base font-semibold text-gray-900">{title}</h2>
         )}
-        {leftSlot && <div className="flex items-center gap-2">{leftSlot}</div>}
+        {leftSlot && <div className="flex min-w-0 flex-1 items-center gap-2">{leftSlot}</div>}
       </div>
-      <div className="flex items-center gap-3">{rightSlot}</div>
+      <div className="ml-auto flex items-center gap-3">{rightSlot}</div>
     </div>
   );
 }

@@ -305,13 +305,13 @@ export default function UnitAvailabilityList() {
           <div className="card flex w-full flex-1 flex-col overflow-hidden">
             <TableCardHeader
               leftSlot={
-                <div className="flex items-center gap-2">
+                <div className="flex w-full min-w-0 items-center gap-2 sm:w-auto">
                   <input
                     type="text"
                     placeholder="Search..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-56 rounded-md border border-gray-300 px-2.5 py-1.5 text-xs placeholder-gray-500 focus:border-brand-400 focus:outline-none"
+                    className="min-w-0 flex-1 rounded-md border border-gray-300 px-2.5 py-1.5 text-xs placeholder-gray-500 focus:border-brand-400 focus:outline-none sm:w-56 sm:flex-none"
                   />
                   <FilterTrigger
                     activeFilterCount={activeFilterCount}
@@ -338,7 +338,7 @@ export default function UnitAvailabilityList() {
                 exit="exit"
                 className="flex-1 min-h-0 overflow-auto [scrollbar-gutter:stable]"
               >
-                <table className="w-full min-w-[1040px] border-collapse text-[13px]">
+                <table className="w-full min-w-[1040px] border-collapse whitespace-nowrap text-[13px] md:whitespace-normal">
                   <thead className="table-head">
                     <tr className="text-left">
                       <th className="w-10 px-4 py-2">
@@ -352,7 +352,7 @@ export default function UnitAvailabilityList() {
                       <th className="px-2 py-2 font-semibold">Unit Location</th>
                       <th className="px-2 py-2 text-right font-semibold">Price</th>
                       <th className="px-2 py-2 font-semibold">Property Unit</th>
-                      <th className="w-[272px] px-2 py-2 text-center font-semibold col-actions">
+                      <th className="w-[124px] px-2 py-2 text-center font-semibold col-actions md:w-[272px]">
                         Actions
                       </th>
                     </tr>

@@ -232,7 +232,7 @@ function Panel({
   className?: string;
 }) {
   return (
-    <section className={`flex min-w-0 flex-col gap-3 rounded-2xl border border-gray-200 bg-white p-4 ${className}`}>
+    <section className={`flex min-w-0 flex-col gap-3 rounded-2xl border border-gray-200 bg-white p-3 md:p-4 ${className}`}>
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="flex flex-col gap-0.5">
           <h2 className="flex items-center gap-1.5 text-lg font-semibold text-gray-900">
@@ -266,14 +266,14 @@ export default function Dashboard2() {
     document.addEventListener("pointerdown", onDown);
     return () => document.removeEventListener("pointerdown", onDown);
   }, [focus]);
-  const cell = "px-3 py-[11px]";
+  const cell = "px-2 py-2 md:px-3 md:py-[11px]";
   /** Highlight the chosen status's column in the table; dim the others. */
   const colTone = (key: HoldStatus) => (focus ? (focus === key ? "bg-[#f5f8ff] text-gray-900" : "text-gray-400") : "");
 
   return (
     <Layout active="dashboard" breadcrumb={["Dashboard 2"]}>
       <ProfileNoticeBanner />
-      <div className="flex w-full flex-col gap-3 px-5 py-3">
+      <div className="flex w-full flex-col gap-3 px-3 py-3 md:px-5">
         {/* Greeting and switch */}
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div className="flex flex-col gap-0.5">
@@ -296,7 +296,7 @@ export default function Dashboard2() {
             </div>
 
             {/* One card for the seller's hold status: tiles by status and the bars. */}
-            <div className="flex flex-col gap-3 rounded-2xl border border-gray-200 bg-white p-4">
+            <div className="flex flex-col gap-3 rounded-2xl border border-gray-200 bg-white p-3 md:p-4">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="flex flex-col gap-0.5">
                   <h2 className="text-lg font-semibold text-gray-900">Unit Hold Status Distribution</h2>
@@ -351,7 +351,7 @@ export default function Dashboard2() {
             className="flex-1"
           >
             <div className="w-full overflow-x-auto">
-              <table className="w-full min-w-[760px] border-collapse text-[13px]">
+              <table className="w-full min-w-[760px] border-collapse whitespace-nowrap text-[13px]">
                 <thead>
                   <tr className="border-b border-gray-200 text-left text-xs text-gray-500">
                     <th scope="col" className={`${cell} font-medium`}>Sales Group</th>

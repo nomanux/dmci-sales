@@ -32,7 +32,7 @@ export default function RowActionButton({
       type={type}
       className={
         (size === "segment"
-          ? "flex h-8 cursor-pointer items-center gap-1.5 rounded-md px-2.5 text-[13px] font-medium text-gray-600 " +
+          ? "flex h-8 cursor-pointer items-center gap-1.5 rounded-md px-2 text-[13px] font-medium text-gray-600 md:px-2.5 " +
             "transition-[background-color,color,transform] duration-150 ease-out " +
             "[&>svg]:shrink-0 [&>svg]:text-gray-400 [&>svg]:transition-colors [&>svg]:duration-150 " +
             "hover:bg-primary-25 hover:text-brand-500 hover:[&>svg]:text-brand-500 " +
@@ -44,10 +44,13 @@ export default function RowActionButton({
             " font-medium text-gray-400 transition-colors hover:bg-slate-100 hover:text-brand-500 disabled:cursor-not-allowed disabled:text-gray-300") +
         (className ? " " + className : "")
       }
+      aria-label={rest["aria-label"] ?? label}
+      title={size === "segment" ? label : undefined}
       {...rest}
     >
       {icon}
-      {label}
+      {/* In a row action group, phones show the icon only so the Actions column stays narrow. */}
+      {size === "segment" ? <span className="hidden md:inline">{label}</span> : label}
     </button>
   );
 }
