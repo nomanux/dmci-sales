@@ -69,3 +69,90 @@ export function AnimatedCarIcon({ className, active = false }: Props) {
     </svg>
   );
 }
+
+/** Banknote slides a little side to side; its centre coin pops. */
+export function AnimatedBanknoteIcon({ className, active = false }: Props) {
+  const still = !!useReducedMotion();
+  const state = active && !still ? "animate" : "normal";
+  return (
+    <svg className={className} {...svgProps} overflow="visible">
+      <motion.g
+        animate={state}
+        initial={false}
+        variants={{ normal: { x: 0 }, animate: { x: [0, 1.5, -1, 0], transition: { duration: 0.5, ease: "easeInOut" } } }}
+      >
+        <rect width="20" height="12" x="2" y="6" rx="2" />
+        <motion.circle
+          cx="12"
+          cy="12"
+          r="2"
+          style={{ transformOrigin: "12px 12px" }}
+          animate={state}
+          initial={false}
+          variants={{ normal: { scale: 1 }, animate: { scale: [1, 1.45, 1], transition: { duration: 0.45, delay: 0.05 } } }}
+        />
+        <path d="M6 12h.01" />
+        <path d="M18 12h.01" />
+      </motion.g>
+    </svg>
+  );
+}
+
+/** Warning circle gives a short shake while its "!" bounces. */
+export function AnimatedAlertIcon({ className, active = false }: Props) {
+  const still = !!useReducedMotion();
+  const state = active && !still ? "animate" : "normal";
+  return (
+    <motion.svg
+      className={className}
+      {...svgProps}
+      style={{ transformOrigin: "50% 50%" }}
+      animate={state}
+      initial={false}
+      variants={{ normal: { rotate: 0 }, animate: { rotate: [0, -12, 10, -6, 0], transition: { duration: 0.5 } } }}
+    >
+      <circle cx="12" cy="12" r="10" />
+      <motion.g animate={state} initial={false} variants={{ normal: { y: 0 }, animate: { y: [0, -1.5, 0], transition: { duration: 0.35, delay: 0.1 } } }}>
+        <path d="M12 8v4" />
+        <path d="M12 16h.01" />
+      </motion.g>
+    </motion.svg>
+  );
+}
+
+/** Check circle redraws its tick. */
+export function AnimatedCheckCircleIcon({ className, active = false }: Props) {
+  const still = !!useReducedMotion();
+  const state = active && !still ? "animate" : "normal";
+  return (
+    <svg className={className} {...svgProps}>
+      <path d="M21.8 10A10 10 0 1 1 17 3.34" />
+      <motion.path
+        d="m9 11 3 3L22 4"
+        animate={state}
+        initial={false}
+        variants={{ normal: { pathLength: 1, opacity: 1 }, animate: { pathLength: [0, 1], opacity: [0, 1], transition: { duration: 0.45, ease: "easeOut" } } }}
+      />
+    </svg>
+  );
+}
+
+/** Info icon wobbles; its dot bounces. */
+export function AnimatedInfoIcon({ className, active = false }: Props) {
+  const still = !!useReducedMotion();
+  const state = active && !still ? "animate" : "normal";
+  return (
+    <motion.svg
+      className={className}
+      {...svgProps}
+      style={{ transformOrigin: "50% 50%" }}
+      animate={state}
+      initial={false}
+      variants={{ normal: { rotate: 0 }, animate: { rotate: [0, -10, 8, 0], transition: { duration: 0.45 } } }}
+    >
+      <circle cx="12" cy="12" r="10" />
+      <path d="M12 16v-4" />
+      <motion.path d="M12 8h.01" animate={state} initial={false} variants={{ normal: { y: 0 }, animate: { y: [0, -2, 0], transition: { duration: 0.35, delay: 0.1 } } }} />
+    </motion.svg>
+  );
+}
