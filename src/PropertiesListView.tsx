@@ -414,7 +414,7 @@ function GridView({
         variants={viewEnter}
         initial="hidden"
         animate="show"
-        className="grid flex-1 min-h-0 auto-rows-min grid-cols-[repeat(auto-fill,minmax(min(256px,100%),1fr))] items-start gap-3 overflow-auto p-3 md:gap-5 md:p-6 md:[scrollbar-gutter:stable]"
+        className="grid flex-1 min-h-0 auto-rows-min grid-cols-[repeat(auto-fill,minmax(min(256px,100%),1fr))] items-start gap-3 overflow-auto bg-slate-100 p-3 md:gap-5 md:bg-transparent md:p-6 md:[scrollbar-gutter:stable]"
       >
         {filteredCards.map((card, index) => (
           <motion.div
